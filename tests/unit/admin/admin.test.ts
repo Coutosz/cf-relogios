@@ -54,13 +54,14 @@ const ALL_ACTIONS: [string, () => Promise<unknown>][] = [
   ["changeOrderStatus", () => orderActions.changeOrderStatus(ORDER_ID, initialFormState, formData({ to: "cancelled" }))],
   ["confirmReviewedPayment", () => orderActions.confirmReviewedPayment(ORDER_ID, initialFormState, formData({}))],
   ["updateOrderDetails", () => orderActions.updateOrderDetails(ORDER_ID, initialFormState, formData({}))],
+  ["anonymizeOrder", () => orderActions.anonymizeOrder(ORDER_ID, initialFormState, formData({ confirmAnonymize: "on" }))],
   ["saveShippingRates", () => shippingActions.saveShippingRates(initialFormState, formData({}))],
   ["saveSettings", () => settingsActions.saveSettings(initialFormState, formData({}))],
   ["updateDataRequestStatus", () => lgpdActions.updateDataRequestStatus(1, initialFormState, formData({ status: "done" }))],
   ["deleteSubscriber", () => lgpdActions.deleteSubscriber(1, initialFormState, formData({ confirm: "on" }))],
 ];
 
-const OWNER_ONLY = ["deleteProduct", "deleteCategory", "deleteCoupon", "confirmReviewedPayment", "saveSettings", "deleteSubscriber"];
+const OWNER_ONLY = ["deleteProduct", "deleteCategory", "deleteCoupon", "confirmReviewedPayment", "anonymizeOrder", "saveSettings", "deleteSubscriber"];
 
 describe("admin authorization", () => {
   it.each(ALL_ACTIONS)("%s redirects to the login page when signed out", async (_name, run) => {

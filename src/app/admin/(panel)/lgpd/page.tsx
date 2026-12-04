@@ -29,7 +29,10 @@ const STATUS_OPTIONS = [
 type Status = "open" | "in_progress" | "done" | "rejected";
 
 export default async function AdminLgpdPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  await requireAdmin();
+  const admin = await requireAdmin();
+  const isOwner = admin.role === "owner";
+  // Closing a request (done / rejected) is reserved to the owner.
+  const editableOptions = isOwner ? STATUS_OPTIONS : STATUS_OPTIONS.filter((o) => o.value === "open" || o.value === "in_progress");
   const raw = (await searchParams).status;
   const status = STATUS_OPTIONS.some((o) => o.value === raw) ? (raw as Status) : null;
   const db = await getDb();
@@ -78,11 +81,14 @@ export default async function AdminLgpdPage({ searchParams }: { searchParams: Pr
                 {r.name} · {r.email}
               </p>
               <p className="mt-2 whitespace-pre-wrap text-sm">{r.message}</p>
-              <AdminForm action={updateDataRequestStatus.bind(null, r.id)} label={`Atualizar solicitação ${r.id}`} className="mt-3 flex flex-wrap items-end gap-3">
-                <SelectField name="status" label="Situação" defaultValue={r.status} options={STATUS_OPTIONS} />
-                <SubmitButton variant="secondary">Atualizar</SubmitButton>
-                {r.resolvedAt ? <p className="text-xs text-mist">Encerrada em {formatDateTime(r.resolvedAt)}</p> : null}
-              </AdminForm>
+              {isOwner || r.status === "open" || r.status === "in_progress" ? (
+                <AdminForm action={updateDataRequestStatus.bind(null, r.id)} label={`Atualizar solicitação ${r.id}`} className="mt-3 flex flex-wrap items-end gap-3">
+                  <SelectField name="status" label="Situação" defaultValue={r.status} options={editableOptions} />
+                  <SubmitButton variant="secondary">Atualizar</SubmitButton>
+                  {!isOwner ? <p className="text-xs text-mist">Somente a dona pode concluir ou recusar.</p> : null}
+                </AdminForm>
+              ) : null}
+              {r.resolvedAt ? <p className="mt-2 text-xs text-mist">Encerrada em {formatDateTime(r.resolvedAt)}</p> : null}
             </li>
           ))}
         </ul>

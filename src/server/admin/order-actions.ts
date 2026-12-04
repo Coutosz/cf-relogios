@@ -8,8 +8,9 @@ import { audit, requireAdmin, requireOwner } from "@/server/auth/session";
 import { getDb } from "@/server/db/client";
 import { ORDER_STATUSES, orders, paymentEvents } from "@/server/db/schema";
 import { appendNote } from "@/server/orders/format";
+import { randomToken, sha256 } from "@/server/security/crypto";
 import { releaseOrderStock } from "@/server/orders/stock";
-import { canTransition, OWNER_ONLY_TARGETS, RELEASES_STOCK } from "@/server/orders/transitions";
+import { ANONYMIZABLE_STATUSES, canTransition, OWNER_ONLY_TARGETS, RELEASES_STOCK } from "@/server/orders/transitions";
 import { checkbox, fail, field, ok } from "./forms";
 
 const orderIdSchema = z.uuid();
@@ -118,4 +119,59 @@ export async function updateOrderDetails(orderId: string, _prev: AdminFormState,
   await audit(admin, checkbox(fd, "resolveReview") ? "order.review.resolve" : "order.update", "order", id);
   revalidateOrder(id);
   return ok("Pedido atualizado.");
+}
+
+/**
+ * SEC-12 — LGPD: replaces the customer's personal data on a finished order with placeholders
+ * (name, e-mail, phone, CPF, street address and CEP). Items, totals, payment records, city and
+ * UF are kept for accounting. The public order link stops working. Owner only, audited.
+ * Legal retention duties still apply (LGPD art. 16): check them before anonymizing.
+ */
+export async function anonymizeOrder(orderId: string, _prev: AdminFormState, fd: FormData): Promise<AdminFormState> {
+  const admin = await requireOwner();
+  const id = orderIdSchema.parse(orderId);
+  if (!checkbox(fd, "confirmAnonymize")) return fail("Marque a confirmação.", { confirmAnonymize: "Obrigatório." });
+
+  const db = await getDb();
+  const result = await db.transaction(async (tx): Promise<AdminFormState> => {
+    const [order] = await tx
+      .select({ status: orders.status, anonymizedAt: orders.anonymizedAt, adminNotes: orders.adminNotes })
+      .from(orders)
+      .where(eq(orders.id, id))
+      .for("update");
+    if (!order) return fail("Pedido não encontrado.");
+    if (order.anonymizedAt) return fail("Os dados deste pedido já foram anonimizados.");
+    if (!ANONYMIZABLE_STATUSES.includes(order.status)) {
+      return fail("Só é possível anonimizar pedidos finalizados: entregues, cancelados, expirados ou estornados.");
+    }
+    const now = new Date();
+    await tx
+      .update(orders)
+      .set({
+        customerName: "Cliente anonimizado",
+        customerEmail: "anonimizado@anonimizado.invalid",
+        customerPhone: "00000000000",
+        customerCpf: "00000000000",
+        shipCep: "00000000",
+        shipStreet: "Anonimizado",
+        shipNumber: "0",
+        shipComplement: null,
+        shipDistrict: "Anonimizado",
+        // The old link (and anything cached with it) can no longer open the order.
+        accessTokenHash: sha256(randomToken(32)),
+        anonymizedAt: now,
+        adminNotes: appendNote(
+          order.adminNotes,
+          "Dados pessoais do cliente anonimizados (LGPD). Revise as notas acima e apague dados pessoais digitados nelas, se houver.",
+          now,
+        ),
+      })
+      .where(eq(orders.id, id));
+    return ok("Dados pessoais anonimizados. Itens e valores foram mantidos.");
+  });
+  if (result.status === "success") {
+    await audit(admin, "order.anonymize", "order", id);
+    revalidateOrder(id);
+  }
+  return result;
 }

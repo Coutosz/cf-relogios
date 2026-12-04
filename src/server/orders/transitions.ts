@@ -23,6 +23,12 @@ export function canTransition(from: OrderStatus, to: OrderStatus): boolean {
 /** Transitions reserved to the store owner (money or stock is given back). */
 export const OWNER_ONLY_TARGETS: OrderStatus[] = ["cancelled", "refunded"];
 
+/**
+ * Final states: nothing else happens to the order by hand, so the customer's personal data may
+ * be anonymized on request (SEC-12). Items and totals are kept for accounting.
+ */
+export const ANONYMIZABLE_STATUSES: OrderStatus[] = ["delivered", "cancelled", "expired", "refunded"];
+
 /** Targets that give the items back to stock (exactly once, via `releaseOrderStock`). */
 export const RELEASES_STOCK: OrderStatus[] = ["cancelled", "refunded"];
 

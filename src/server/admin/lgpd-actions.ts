@@ -12,13 +12,22 @@ import { checkbox, fail, field, ok } from "./forms";
 const idSchema = z.coerce.number().int().positive().max(2_147_483_647);
 const STATUSES = ["open", "in_progress", "done", "rejected"] as const;
 
+/**
+ * Moves a data-subject request between states. Anyone in the panel may set it "open" or
+ * "in_progress"; closing it ("done" / "rejected") — or reopening a closed one — is reserved to
+ * the owner (SEC-12), who answers for the request. Audited.
+ */
 export async function updateDataRequestStatus(requestId: number, _prev: AdminFormState, fd: FormData): Promise<AdminFormState> {
-  const admin = await requireAdmin();
+  let admin = await requireAdmin();
   const id = idSchema.parse(requestId);
   const status = z.enum(STATUSES).safeParse(field(fd, "status"));
   if (!status.success) return fail("Situação inválida.");
   const closed = status.data === "done" || status.data === "rejected";
   const db = await getDb();
+  const [current] = await db.select({ status: dataSubjectRequests.status }).from(dataSubjectRequests).where(eq(dataSubjectRequests.id, id));
+  if (!current) return fail("Solicitação não encontrada.");
+  const wasClosed = current.status === "done" || current.status === "rejected";
+  if (closed || wasClosed) admin = await requireOwner();
   const rows = await db
     .update(dataSubjectRequests)
     .set({ status: status.data, resolvedAt: closed ? new Date() : null })

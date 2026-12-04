@@ -134,6 +134,12 @@ async function onApproved(ctx: OrderChange, payment: ProviderPayment) {
       // Late payment: never lose a paid order. Re-reserve the stock when possible.
       const reserved = order.stockReleased ? await reserveOrderStock(ctx.tx, order.id) : true;
       ctx.set(paid);
+      if (order.anonymizedAt) {
+        ctx.flag(
+          `Os dados pessoais deste pedido foram anonimizados: não há endereço para entrega. ` +
+            `Contate o comprador pelo Mercado Pago ou estorne o pagamento ${payment.id}.`,
+        );
+      }
       if (reserved) {
         ctx.flag(
           `Pagamento ${payment.id} aprovado depois de o pedido ficar "${order.status === "expired" ? "expirado" : "cancelado"}". ` +

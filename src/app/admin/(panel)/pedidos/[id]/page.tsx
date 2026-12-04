@@ -8,12 +8,12 @@ import { Badge, Card, DescriptionList, OrderStatusBadge, PageHeader, Table, Td, 
 import { formatCep, formatCpf, formatPhone } from "@/lib/br";
 import { formatBRL } from "@/lib/money";
 import { formatDateTime } from "@/server/admin/forms";
-import { changeOrderStatus, confirmReviewedPayment, updateOrderDetails } from "@/server/admin/order-actions";
+import { anonymizeOrder, changeOrderStatus, confirmReviewedPayment, updateOrderDetails } from "@/server/admin/order-actions";
 import { requireAdmin } from "@/server/auth/session";
 import { getDb } from "@/server/db/client";
 import { orderItems, orders, paymentEvents } from "@/server/db/schema";
 import { formatOrderNumber, UUID_RE } from "@/server/orders/format";
-import { ADMIN_TRANSITIONS, OWNER_ONLY_TARGETS, TRANSITION_LABEL } from "@/server/orders/transitions";
+import { ADMIN_TRANSITIONS, ANONYMIZABLE_STATUSES, OWNER_ONLY_TARGETS, TRANSITION_LABEL } from "@/server/orders/transitions";
 
 export const metadata: Metadata = { title: "Pedido" };
 
@@ -49,6 +49,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
             <OrderStatusBadge status={order.status} />
             {order.needsReview ? <Badge tone="danger">Requer atenção</Badge> : null}
             {order.paymentProvider === "fake" ? <Badge>Pagamento de teste</Badge> : null}
+            {order.anonymizedAt ? <Badge>Dados anonimizados</Badge> : null}
           </div>
         }
       />
@@ -195,6 +196,10 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
             />
           </Card>
 
+          {order.anonymizedAt ? (
+            <p className="text-xs text-mist">Dados pessoais anonimizados em {formatDateTime(order.anonymizedAt)} (LGPD). Itens e valores foram mantidos.</p>
+          ) : null}
+
           <Card title="Rastreio e notas internas">
             <AdminForm action={updateOrderDetails.bind(null, order.id)} label="Rastreio e notas" className="grid gap-3">
               <TextField name="trackingCode" label="Código de rastreio" maxLength={60} defaultValue={order.trackingCode} />
@@ -205,6 +210,25 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
               </div>
             </AdminForm>
           </Card>
+
+          {isOwner && !order.anonymizedAt && ANONYMIZABLE_STATUSES.includes(order.status) ? (
+            <Card
+              title="Excluir / anonimizar dados pessoais"
+              description="Para atender um pedido de eliminação (LGPD). Nome, e-mail, celular, CPF, endereço e CEP são substituídos; itens, valores, pagamentos, cidade e UF ficam para a contabilidade. O link do pedido deixa de funcionar."
+            >
+              <AdminForm action={anonymizeOrder.bind(null, order.id)} label="Anonimizar dados do cliente" className="grid gap-3">
+                <Checkbox
+                  name="confirmAnonymize"
+                  required
+                  label="Conferi que não há obrigação legal de guardar estes dados e quero anonimizá-los. Esta ação não pode ser desfeita."
+                  hint="Veja docs/seguranca/retencao-de-dados.md. Revise também as notas internas, que não são alteradas."
+                />
+                <div>
+                  <SubmitButton variant="danger">Anonimizar dados do cliente</SubmitButton>
+                </div>
+              </AdminForm>
+            </Card>
+          ) : null}
         </div>
       </div>
     </>
