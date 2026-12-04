@@ -39,7 +39,7 @@ export function NewsletterForm({ className, tone = "default" }: { className?: st
         <div
           className={cn(
             "flex items-stretch border-b transition-colors focus-within:border-gold",
-            emailErr ? "border-danger" : "border-line-strong",
+            emailErr ? "border-danger" : "border-control",
           )}
         >
           <input

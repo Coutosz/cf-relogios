@@ -200,7 +200,7 @@ export function QuantityStepper({
   onChange: (q: number) => void;
 }) {
   return (
-    <div className="inline-flex h-10 items-center border border-line-strong" role="group" aria-label={`Quantidade de ${label}`}>
+    <div className="inline-flex h-10 items-center border border-control" role="group" aria-label={`Quantidade de ${label}`}>
       <button
         type="button"
         className="inline-flex h-full w-10 items-center justify-center text-ivory transition-colors hover:text-gold disabled:text-mist/50"
@@ -267,7 +267,7 @@ function CouponField({ quote }: { quote: CartQuote }) {
           spellCheck={false}
           placeholder="CÓDIGO"
           aria-describedby={msg ? `${id}-msg` : undefined}
-          className="h-11 min-w-0 flex-1 border border-line bg-ink-3 px-3 text-[0.875rem] uppercase tracking-[0.12em] placeholder:text-mist/60 focus:border-gold focus:outline-none"
+          className="h-11 min-w-0 flex-1 border border-control bg-ink-3 px-3 text-[0.875rem] uppercase tracking-[0.12em] placeholder:text-mist/60 focus:border-gold focus:outline-none"
         />
         {couponCode ? (
           <button
@@ -276,12 +276,12 @@ function CouponField({ quote }: { quote: CartQuote }) {
               setCoupon("");
               setDraft("");
             }}
-            className="label h-11 border border-l-0 border-line px-4 text-mist hover:text-ivory"
+            className="label h-11 border border-l-0 border-control px-4 text-mist hover:text-ivory"
           >
             Remover
           </button>
         ) : (
-          <button type="submit" className="label h-11 border border-l-0 border-line px-4 text-ivory hover:text-gold">
+          <button type="submit" className="label h-11 border border-l-0 border-control px-4 text-ivory hover:text-gold">
             Aplicar
           </button>
         )}
@@ -330,9 +330,9 @@ function CepField({ quote }: { quote: CartQuote }) {
           value={draft}
           onChange={(e) => setDraft(formatCep(e.target.value))}
           aria-describedby={msg ? `${id}-msg` : `${id}-hint`}
-          className="tabular h-11 min-w-0 flex-1 border border-line bg-ink-3 px-3 text-[0.875rem] placeholder:text-mist/60 focus:border-gold focus:outline-none"
+          className="tabular h-11 min-w-0 flex-1 border border-control bg-ink-3 px-3 text-[0.875rem] placeholder:text-mist/60 focus:border-gold focus:outline-none"
         />
-        <button type="submit" className="label h-11 border border-l-0 border-line px-4 text-ivory hover:text-gold">
+        <button type="submit" className="label h-11 border border-l-0 border-control px-4 text-ivory hover:text-gold">
           Calcular
         </button>
       </div>

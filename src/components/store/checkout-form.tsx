@@ -516,7 +516,7 @@ function PayOption({
     <label
       className={cn(
         "relative flex cursor-pointer flex-col gap-3 border p-5 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold",
-        checked ? "border-gold bg-ink-3" : "border-line hover:border-line-strong",
+        checked ? "border-gold bg-ink-3" : "border-line-strong hover:border-mist",
       )}
     >
       <input type="radio" name="paymentMethod" value={value} checked={checked} onChange={onChange} className="sr-only" />
@@ -528,7 +528,7 @@ function PayOption({
         </span>
         <span
           aria-hidden="true"
-          className={cn("inline-flex h-4 w-4 items-center justify-center rounded-full border", checked ? "border-gold" : "border-line-strong")}
+          className={cn("inline-flex h-4 w-4 items-center justify-center rounded-full border", checked ? "border-gold" : "border-control")}
         >
           <span className={cn("h-2 w-2 rounded-full bg-gold transition-transform", checked ? "scale-100" : "scale-0")} />
         </span>

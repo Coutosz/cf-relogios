@@ -142,7 +142,7 @@ function SearchPanel({ open, onClose, categories }: { open: boolean; onClose: ()
             const q = inputRef.current?.value.trim() ?? "";
             router.push(q ? `/relogios?q=${encodeURIComponent(q)}` : "/relogios");
           }}
-          className="flex items-end gap-4 border-b border-line-strong pb-3 focus-within:border-gold"
+          className="flex items-end gap-4 border-b border-control pb-3 focus-within:border-gold"
         >
           <label htmlFor={inputId} className="sr-only">
             Buscar relógios

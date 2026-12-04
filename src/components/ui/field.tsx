@@ -8,8 +8,8 @@ import { AlertIcon, ChevronDownIcon } from "./icons";
  */
 
 const control =
-  "w-full border bg-ink-3 text-ivory placeholder:text-mist/70 transition-[border-color,box-shadow,background-color] duration-[160ms] " +
-  "hover:border-line-strong focus:border-gold focus:shadow-[0_0_0_1px_var(--color-gold)] focus:outline-none focus-visible:outline-none " +
+  "w-full border border-control bg-ink-3 text-ivory placeholder:text-mist/70 transition-[border-color,box-shadow,background-color] duration-[160ms] " +
+  "hover:border-mist focus:border-gold focus:shadow-[0_0_0_1px_var(--color-gold)] focus:outline-none focus-visible:outline-none " +
   "disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-danger aria-[invalid=true]:focus:shadow-[0_0_0_1px_var(--color-danger)]";
 
 type FieldShellProps = {
@@ -157,7 +157,7 @@ export function Checkbox({ label, error, id: idProp, className, ...props }: Chec
             type="checkbox"
             aria-invalid={error ? true : undefined}
             aria-describedby={errId}
-            className="peer absolute inset-0 h-5 w-5 cursor-pointer appearance-none border border-line-strong bg-ink-3 transition-colors checked:border-gold checked:bg-gold focus-visible:outline-1 focus-visible:outline-offset-3 focus-visible:outline-gold aria-[invalid=true]:border-danger"
+            className="peer absolute inset-0 h-5 w-5 cursor-pointer appearance-none border border-control bg-ink-3 transition-colors checked:border-gold checked:bg-gold focus-visible:outline-1 focus-visible:outline-offset-3 focus-visible:outline-gold aria-[invalid=true]:border-danger"
             {...props}
           />
           <svg

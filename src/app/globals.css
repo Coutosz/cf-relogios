@@ -12,7 +12,8 @@
   --color-ink-2: #151515; /* preto secundário — seções, cartões */
   --color-ink-3: #1c1b1a; /* superfícies elevadas (drawer, inputs) */
   --color-line: #2a2927; /* divisórias finas */
-  --color-line-strong: #3a3835; /* bordas de controles, hover */
+  --color-line-strong: #3a3835; /* divisórias de destaque, botões secundários */
+  --color-control: #75716b; /* contorno de campos e seletores (≥ 3:1 sobre ink, ink-2 e ink-3) */
   --color-gold: #c6a76a; /* dourado champanhe — acentos, foco, números-chave */
   --color-gold-soft: #d8c08f; /* hover sobre dourado */
   --color-gold-deep: #8f7646; /* traços finos sobre fundo escuro (não usar em texto) */
