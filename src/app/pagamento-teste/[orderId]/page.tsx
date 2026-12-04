@@ -46,9 +46,9 @@ export default async function FakeCheckoutPage({ params, searchParams }: Props) 
       <div className="mx-auto max-w-lg">
         <p
           role="alert"
-          className="border border-gold bg-ink-2 px-4 py-3 text-center text-sm font-semibold uppercase tracking-[0.2em] text-gold"
+          className="border border-gold bg-ink-2 px-4 py-3 text-center text-sm font-semibold tracking-[0.12em] text-gold"
         >
-          Ambiente de teste — nenhum valor é cobrado
+          AMBIENTE DE TESTE — nenhum valor é cobrado
         </p>
 
         <section aria-labelledby="titulo" className="mt-8 border border-line bg-ink-2 p-6">
