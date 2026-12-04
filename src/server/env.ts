@@ -34,6 +34,13 @@ const schema = z.object({
   /** Protects the cron endpoint that expires unpaid orders. */
   CRON_SECRET: z.string().min(24).optional(),
   UPLOAD_DIR: z.string().default(".data/uploads"),
+  /**
+   * How many reverse proxies you control sit in front of the app (they APPEND to
+   * X-Forwarded-For). The client IP used for rate limiting is the entry this many positions
+   * from the right; everything to its left can be forged by the client. 1 = platform edge or
+   * a single reverse proxy (Vercel, Render, nginx); 2 = e.g. Cloudflare in front of one of those.
+   */
+  TRUSTED_PROXY_HOPS: z.coerce.number().int().min(1).max(5).default(1),
 });
 
 export type Env = z.infer<typeof schema>;
@@ -55,12 +62,33 @@ export function env(): Env {
     if (value.PAYMENT_PROVIDER === "fake") {
       throw new Error("PAYMENT_PROVIDER=fake não é permitido em produção.");
     }
+    // Mercado Pago only notifies and redirects to a public HTTPS origin: without it, paid
+    // orders would never be confirmed and customers would be sent back to localhost.
+    if (value.PAYMENT_PROVIDER === "mercadopago" && !isPublicHttpsOrigin(value.SITE_URL)) {
+      throw new Error("SITE_URL precisa ser a origem HTTPS pública da loja em produção.");
+    }
   }
   cached = value;
   return value;
 }
 
 export const isProduction = () => env().NODE_ENV === "production";
+
+function isPublicHttpsOrigin(siteUrl: string): boolean {
+  try {
+    const url = new URL(siteUrl);
+    const host = url.hostname;
+    return (
+      url.protocol === "https:" &&
+      host !== "localhost" &&
+      !host.endsWith(".localhost") &&
+      host !== "127.0.0.1" &&
+      host !== "[::1]"
+    );
+  } catch {
+    return false;
+  }
+}
 
 /** Test helper: forget the cached environment so the next `env()` call re-reads process.env. */
 export function __resetEnvCache() {
