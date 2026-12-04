@@ -78,13 +78,13 @@ def main(font_path):
             continue
         d, adv, b = glyph_path(word, ch, dx=x)
         letters.append(d)
-        if i == 7:  # the O that carries the accent
+        if i == 6:  # "CF RELOGIOS"[6] — the O that carries the accent (Ó)
             o_box = b
         minx, maxx = min(minx, b[0]), max(maxx, b[2])
         x += adv + tracking
     cap = word["OS/2"].sCapHeight
     ox = (o_box[0] + o_box[2]) / 2
-    h_left, h_right = hand(ox - 40, -cap - 150, 38, 470, 74, 70)
+    h_left, h_right = hand(ox - 90, -cap - 120, 40, 560, 118, 80)
     word_view = (minx - 10, -cap - 520, maxx - minx + 20, cap + 560)
 
     # ---- Monogram: F nested in the C ----------------------------------------------
