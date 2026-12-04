@@ -1,36 +1,133 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CF Relógios — e-commerce premium de relógios
 
-## Getting Started
+Loja virtual completa para uma relojoaria brasileira (pt-BR, BRL), com identidade visual própria
+— *modern luxury + dark editorial + fotografia cinematográfica* —, checkout com **10% de desconto no PIX**
+calculado e validado no servidor, pagamento hospedado no **Mercado Pago** e painel administrativo protegido.
 
-First, run the development server:
+> **Ambiente de demonstração.** Produtos, preços, fretes e fotos deste repositório são **ilustrativos**:
+> as imagens são renders 3D originais (sem marcas de terceiros) e os dados da empresa aparecem como
+> `PREENCHER` até serem fornecidos. Nada foi inventado como se fosse real.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+<!-- screenshots -->
+
+## Destaques
+
+- **Regra do PIX no servidor** — 10% (configurável) aplicado uma única vez sobre os produtos elegíveis, sem
+  incidir no frete por padrão e sem acumular com cupons (vale o maior desconto, salvo configuração).
+  O total é recalculado a partir do banco antes de criar o pedido e de novo antes da cobrança.
+- **Pagamento seguro** — Mercado Pago Checkout Pro (o cartão nunca passa pela loja), webhook com assinatura
+  HMAC verificada, consulta do pagamento na API do provedor, conferência de valor/moeda/meio, idempotência
+  e prevenção de cobrança duplicada.
+- **Estoque consistente** — reserva atômica na criação do pedido, liberação exatamente uma vez em expiração,
+  recusa ou cancelamento; pagamento tardio é reconciliado e sinalizado para revisão.
+- **Painel administrativo** — produtos, variantes, imagens (upload validado e reprocessado), categorias,
+  pedidos com transições de status validadas, cupons, frete por UF, configurações do PIX, LGPD, newsletter
+  e trilha de auditoria. Autorização no servidor em todas as páginas, ações e rotas.
+- **Segurança** — CSP com nonce por requisição, cabeçalhos de segurança, sessões com token aleatório guardado
+  só como hash, Argon2id, limites de tentativas, validação com Zod em toda entrada, uploads re-encodados,
+  inventário automatizado de rotas e ações. Detalhes em [`docs/seguranca`](docs/seguranca/README.md).
+- **LGPD** — coleta mínima, consentimento explícito na newsletter, canal do titular (`/seus-dados`),
+  política de privacidade fiel ao que o código faz, retenção e resposta a incidentes documentadas.
+- **Experiência** — animações em CSS que respeitam `prefers-reduced-motion`, View Transitions, zoom de galeria
+  acessível por teclado, sons sutis sintetizados (desligados por padrão), formulários que funcionam sem
+  JavaScript, acessibilidade AA verificada com axe-core.
+
+## Tecnologias
+
+| Camada | Escolha |
+|---|---|
+| Framework | Next.js 16 (App Router, Server Components, Server Actions, `proxy.ts`) + React 19 |
+| Linguagem | TypeScript (strict) |
+| Estilo | Tailwind CSS v4 com tokens próprios · fontes self-hosted (Bodoni Moda + Instrument Sans) |
+| Dados | PostgreSQL via Drizzle ORM · PGlite (Postgres embutido) no desenvolvimento |
+| Validação | Zod (compartilhado entre cliente e servidor) |
+| Pagamentos | Mercado Pago Checkout Pro (REST) + dublê de testes local |
+| Imagens | sharp (uploads) · Blender (renders ilustrativos, pipeline em `tools/render`) |
+| Testes | Vitest (unitários e integração com banco em memória) · Playwright (ponta a ponta) |
+
+## Estrutura
+
+```
+src/
+  app/(store)/        páginas da loja (home, catálogo, produto, sacola, checkout, pedido, institucionais)
+  app/admin/          painel administrativo
+  app/api/            webhook do Mercado Pago, cron de expiração, newsletter
+  components/         brand · ui (design system) · store · sound · admin
+  config/store.ts     identificação do fornecedor (PREENCHER)
+  content/legal/      textos legais
+  lib/                código puro compartilhado (preços, dinheiro, CPF/CEP, carrinho, schemas)
+  server/             código exclusivo do servidor (db, auth, catálogo, carrinho, checkout, pagamentos, admin)
+  proxy.ts            CSP com nonce + proteção otimista do /admin
+drizzle/              migrações SQL
+scripts/              migrate · seed · create-admin
+tests/                unit · e2e · helpers
+tools/render/         pipeline Blender das fotos e geração da marca
+docs/                 arquitetura · pagamentos · segurança · design system · fotografia
+.claude/agents/       definições dos agentes especialistas usados no desenvolvimento
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Rodando localmente
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Requisitos: Node.js 22.12+ (sem banco de dados para instalar — o PGlite roda embutido).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+cp .env.example .env.local          # ajuste: PAYMENT_PROVIDER=fake para testar o fluxo completo
+npm run db:setup                    # migrações + catálogo ilustrativo
+npm run admin:create -- --email voce@exemplo.com   # cria o administrador (senha pedida no terminal)
+npm run dev                         # http://localhost:3000  ·  painel em /admin
+```
 
-## Learn More
+Com `PAYMENT_PROVIDER=fake`, o checkout leva a uma página de pagamento **de teste** (bloqueada em produção)
+onde é possível aprovar, recusar ou deixar o pagamento pendente.
 
-To learn more about Next.js, take a look at the following resources:
+### Qualidade
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run typecheck   # TypeScript
+npm run lint        # ESLint
+npm test            # Vitest
+npm run test:e2e    # Playwright (sobe um build de produção com banco próprio)
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Variáveis de ambiente
 
-## Deploy on Vercel
+Veja [`.env.example`](.env.example) — nenhum valor real fica no repositório.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Variável | Para quê |
+|---|---|
+| `SITE_URL` | Origem pública HTTPS da loja (retorno do pagamento, webhook, SEO) |
+| `DATABASE_URL` | PostgreSQL de produção (`sslmode=verify-full`); vazio = PGlite local |
+| `DEMO_MODE` | Mostra o aviso de catálogo ilustrativo |
+| `PAYMENT_PROVIDER` | `none` · `fake` (só local) · `mercadopago` |
+| `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET`, `MERCADOPAGO_SANDBOX` | Credenciais e modo do Mercado Pago |
+| `CRON_SECRET` | Protege `/api/cron/expire-orders` |
+| `UPLOAD_DIR` | Pasta das imagens enviadas pelo painel |
+| `TRUSTED_PROXY_HOPS` | Quantos proxies seus ficam na frente da aplicação (limites por IP) |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | Opcional: cria o primeiro admin no seed |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Publicação
+
+Resumo (detalhes e checklist em [`docs/seguranca/README.md`](docs/seguranca/README.md) e
+[`docs/pagamentos.md`](docs/pagamentos.md)):
+
+1. Provisionar um PostgreSQL gerenciado e definir `DATABASE_URL`.
+2. Definir as variáveis de produção (`SITE_URL` em HTTPS, segredos, credenciais do Mercado Pago, `DEMO_MODE=false`).
+3. `npm run build`, `npm run db:migrate` e `npm run admin:create` contra o banco de produção.
+4. Configurar o webhook no painel do Mercado Pago para `https://SEU-DOMINIO/api/webhooks/mercadopago`.
+5. Agendar `POST /api/cron/expire-orders` com `Authorization: Bearer $CRON_SECRET`.
+6. Uploads do painel: usar disco persistente (`UPLOAD_DIR`) ou adaptar `src/server/media/storage.ts` para um
+   armazenamento de objetos em plataformas serverless.
+
+## Como foi construído
+
+O projeto foi desenvolvido com o Claude Code coordenando agentes especializados, cada um com área de arquivos
+própria para evitar conflitos (definições em [`.claude/agents`](.claude/agents)):
+**Creative Director** (marca, design, animação, fotografia), **Full-Stack Engineer** (arquitetura, checkout,
+pagamentos, admin), **Security Engineer** (auditoria e correções) e **QA Engineer** (testes ponta a ponta,
+responsividade, acessibilidade).
+
+## Licença
+
+Código disponibilizado para avaliação de portfólio. A marca CF Relógios e as imagens são de uso exclusivo do
+proprietário.
