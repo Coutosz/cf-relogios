@@ -244,6 +244,12 @@ export const orders = pgTable(
     checkoutUrl: text("checkout_url"),
     idempotencyKey: text("idempotency_key").notNull().unique(),
     stockReleased: boolean("stock_released").notNull().default(false),
+    /**
+     * Set when something needs a human decision: payment amount/method mismatch,
+     * a late payment whose stock could not be re-reserved, a refund/chargeback at the
+     * provider… The reason is appended to `adminNotes`. Flagged orders never expire.
+     */
+    needsReview: boolean("needs_review").notNull().default(false),
     trackingCode: text("tracking_code"),
     adminNotes: text("admin_notes"),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
@@ -252,6 +258,7 @@ export const orders = pgTable(
   },
   (t) => [
     index("orders_status_idx").on(t.status),
+    index("orders_status_expires_idx").on(t.status, t.expiresAt),
     index("orders_created_idx").on(t.createdAt),
     index("orders_email_idx").on(t.customerEmail),
     check("orders_total_non_negative", sql`${t.totalCents} >= 0`),
@@ -296,7 +303,10 @@ export const paymentEvents = pgTable(
     paymentType: text("payment_type"),
     receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex("payment_events_dedupe").on(t.provider, t.providerPaymentId, t.status)],
+  (t) => [
+    uniqueIndex("payment_events_dedupe").on(t.provider, t.providerPaymentId, t.status),
+    index("payment_events_order_idx").on(t.orderId),
+  ],
 );
 
 /* ------------------------------------------------------------------ */

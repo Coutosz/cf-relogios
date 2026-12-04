@@ -1,4 +1,11 @@
 import "server-only";
+import { asc, eq, inArray } from "drizzle-orm";
+import { getDb } from "@/server/db/client";
+import { orderItems, orders, productImages, products } from "@/server/db/schema";
+import { fakeCheckoutPath } from "@/server/payments/fake";
+import { safeEqual, sha256 } from "@/server/security/crypto";
+import { expireOrder } from "./expiration";
+import { formatOrderNumber, maskCep, maskEmail, UUID_RE } from "./format";
 
 /**
  * CONTRACT (implementation owned by fullstack-engineer; page UI by creative-director).
@@ -49,8 +56,69 @@ export type PublicOrder = {
   isTestPayment: boolean;
 };
 
+const TOKEN_RE = /^[A-Za-z0-9_-]{20,128}$/;
+
 export async function getPublicOrder(orderId: string, token: string): Promise<PublicOrder | null> {
-  void orderId;
-  void token;
-  return null;
+  if (typeof orderId !== "string" || typeof token !== "string") return null;
+  if (!UUID_RE.test(orderId) || !TOKEN_RE.test(token)) return null;
+
+  const db = await getDb();
+  let [order] = await db.select().from(orders).where(eq(orders.id, orderId)).limit(1);
+  // Constant-time comparison of the token hash; same null answer for "no order" and "wrong token".
+  if (!order || !safeEqual(order.accessTokenHash, sha256(token))) return null;
+
+  // Show the truth right away instead of waiting for the expiration job.
+  if (order.status === "pending_payment" && order.expiresAt < new Date() && (await expireOrder(order.id))) {
+    [order] = await db.select().from(orders).where(eq(orders.id, orderId)).limit(1);
+  }
+
+  const items = await db.select().from(orderItems).where(eq(orderItems.orderId, orderId)).orderBy(asc(orderItems.id));
+  const productIds = [...new Set(items.map((i) => i.productId).filter((id): id is number => id !== null))];
+  const [productRows, imageRows] = productIds.length
+    ? await Promise.all([
+        db.select({ id: products.id, slug: products.slug, active: products.active }).from(products).where(inArray(products.id, productIds)),
+        db.select().from(productImages).where(inArray(productImages.productId, productIds)).orderBy(asc(productImages.position)),
+      ])
+    : [[], []];
+
+  const canResume = order.status === "pending_payment" && order.expiresAt > new Date();
+  const checkoutUrl = !canResume
+    ? null
+    : order.paymentProvider === "fake"
+      ? fakeCheckoutPath(order.id, token)
+      : order.checkoutUrl;
+
+  return {
+    id: order.id,
+    number: formatOrderNumber(order.number),
+    status: order.status,
+    paymentMethod: order.paymentMethod,
+    createdAt: order.createdAt.toISOString(),
+    paidAt: order.paidAt?.toISOString() ?? null,
+    expiresAt: order.expiresAt.toISOString(),
+    checkoutUrl,
+    trackingCode: order.trackingCode,
+    customerFirstName: order.customerName.trim().split(/\s+/)[0] ?? "",
+    maskedEmail: maskEmail(order.customerEmail),
+    shipping: { city: order.shipCity, uf: order.shipUf, cepMasked: maskCep(order.shipCep) },
+    items: items.map((item) => {
+      const product = productRows.find((p) => p.id === item.productId);
+      const image = imageRows.find((img) => img.productId === item.productId);
+      return {
+        name: item.productName,
+        variantName: item.variantName,
+        quantity: item.quantity,
+        unitPriceCents: item.unitPriceCents,
+        image: image ? { url: image.url, alt: image.alt || item.productName, width: image.width, height: image.height } : null,
+        slug: product?.active ? product.slug : null,
+      };
+    }),
+    subtotalCents: order.subtotalCents,
+    pixDiscountCents: order.pixDiscountCents,
+    couponDiscountCents: order.couponDiscountCents,
+    couponCode: order.couponCode,
+    shippingCents: order.shippingCents,
+    totalCents: order.totalCents,
+    isTestPayment: order.paymentProvider === "fake",
+  };
 }

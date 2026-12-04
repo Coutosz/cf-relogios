@@ -4,8 +4,9 @@ import { cartEntriesSchema } from "@/lib/cart/types";
 
 /**
  * Checkout input — shared by the client form (instant feedback) and the server
- * action (authoritative validation). Collects only what is needed to issue the
- * invoice (nota fiscal) and deliver the order.
+ * action (authoritative validation). Collects only what is needed to identify the
+ * buyer and deliver the order. The CPF is required for the shipping documentation
+ * (declaração de conteúdo / etiqueta) since the store currently sells as pessoa física.
  */
 const text = (min: number, max: number, message: string) =>
   z.string().trim().min(min, message).max(max, "Texto muito longo.");
@@ -41,6 +42,13 @@ export const checkoutSchema = z.object({
   uf: z.enum(UFS, { message: "Selecione o estado." }),
 
   acceptTerms: z.literal(true, { message: "É preciso aceitar os termos para continuar." }),
+
+  /**
+   * Optional: the total (cents) the customer saw in the order summary. When sent and the
+   * server total differs (price, stock or rule changed), the order is NOT created and the
+   * result comes back with `cartChanged: true` so the UI can refresh the quote.
+   */
+  expectedTotalCents: z.number().int().nonnegative().optional(),
 });
 
 export type CheckoutInput = z.input<typeof checkoutSchema>;

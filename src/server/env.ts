@@ -21,6 +21,14 @@ const schema = z.object({
   PAYMENT_PROVIDER: z.enum(["mercadopago", "fake", "none"]).default("none"),
   MERCADOPAGO_ACCESS_TOKEN: z.string().optional(),
   MERCADOPAGO_WEBHOOK_SECRET: z.string().optional(),
+  /**
+   * Forces sandbox mode (sandbox_init_point + "teste" labels). Sandbox is also inferred
+   * when the access token starts with "TEST-" (legacy test credentials).
+   */
+  MERCADOPAGO_SANDBOX: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
   /** Secret used to sign internal tokens (order access links). Min 32 chars. */
   APP_SECRET: z.string().min(32).optional(),
   /** Protects the cron endpoint that expires unpaid orders. */
@@ -53,3 +61,8 @@ export function env(): Env {
 }
 
 export const isProduction = () => env().NODE_ENV === "production";
+
+/** Test helper: forget the cached environment so the next `env()` call re-reads process.env. */
+export function __resetEnvCache() {
+  cached = undefined;
+}
