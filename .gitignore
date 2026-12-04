@@ -49,6 +49,10 @@ next-env.d.ts
 # keep the documented example env file
 !.env.example
 
+# Python caches (tools/render)
+__pycache__/
+*.pyc
+
 # Claude Code local settings (machine-specific)
 .claude/settings.local.json
 /.next-*/

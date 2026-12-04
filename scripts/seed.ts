@@ -28,8 +28,11 @@ import {
 const IMAGE_ALTS = ["vista frontal", "vista em três quartos", "detalhe do mostrador"];
 
 async function main() {
-  if (process.env.NODE_ENV === "production" && process.env.ALLOW_DEMO_SEED !== "true") {
-    throw new Error("Seed de demonstração bloqueado em produção (defina ALLOW_DEMO_SEED=true para forçar).");
+  // The demo seed overwrites products with the same slug: never run it against a real store
+  // (production build, or DEMO_MODE=false — e.g. a laptop pointed at the production DATABASE_URL).
+  const realStore = process.env.NODE_ENV === "production" || process.env.DEMO_MODE === "false";
+  if (realStore && process.env.ALLOW_DEMO_SEED !== "true") {
+    throw new Error("Seed de demonstração bloqueado em produção ou com DEMO_MODE=false (defina ALLOW_DEMO_SEED=true para forçar).");
   }
   const db = await getDb();
 

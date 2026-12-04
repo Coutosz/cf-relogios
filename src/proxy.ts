@@ -12,6 +12,8 @@ const ADMIN_COOKIE = process.env.NODE_ENV === "production" ? "__Host-cf_admin" :
 // Hosted checkout of the payment provider (form posts / redirects may target it).
 const PAYMENT_ORIGINS = "https://www.mercadopago.com.br https://sandbox.mercadopago.com.br";
 
+const PRIVATE_PREFIXES = ["/admin", "/pedido", "/checkout", "/pagamento-teste"];
+
 function buildCsp(nonce: string) {
   const isDev = process.env.NODE_ENV === "development";
   return [
@@ -52,7 +54,8 @@ export function proxy(request: NextRequest) {
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);
-  if (pathname.startsWith("/admin") || pathname.startsWith("/pedido") || pathname.startsWith("/checkout")) {
+  // Pages that carry a session or a secret link token (?t=…) must never be cached or indexed.
+  if (PRIVATE_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
     response.headers.set("Cache-Control", "no-store");
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
   }
