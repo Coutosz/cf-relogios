@@ -50,6 +50,12 @@ export function rateLimit(key: string, limit: number, windowMs: number): RateLim
   };
 }
 
+/** True when `key` already used up `limit` in its current window (does not count a hit). */
+export function isRateLimited(key: string, limit: number): boolean {
+  const bucket = store.get(key);
+  return bucket !== undefined && bucket.resetAt > Date.now() && bucket.count >= limit;
+}
+
 /**
  * Picks the client address from X-Forwarded-For.
  *
