@@ -19,6 +19,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Lets two dev servers run side by side during development (e.g. NEXT_DIST_DIR=.next-fs).
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
   reactStrictMode: true,
   // Native / WASM packages that must be loaded from node_modules at runtime.

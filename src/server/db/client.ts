@@ -27,7 +27,8 @@ async function connect(): Promise<Db> {
   const { mkdirSync } = await import("node:fs");
   const { PGlite } = await import("@electric-sql/pglite");
   const { drizzle } = await import("drizzle-orm/pglite");
-  mkdirSync(PGLITE_DIR, { recursive: true });
+  // "memory://" gives an ephemeral in-memory database (used by integration tests).
+  if (!PGLITE_DIR.startsWith("memory://")) mkdirSync(PGLITE_DIR, { recursive: true });
   const client = new PGlite(PGLITE_DIR);
   await client.waitReady;
   // Both drivers expose the same query builder API.
