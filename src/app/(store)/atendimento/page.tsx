@@ -78,9 +78,9 @@ export default function SupportPage() {
 
         <section aria-labelledby="fornecedor-h" className="mt-20 max-w-3xl">
           <h2 id="fornecedor-h" className="text-display-sm">
-            Identificação do fornecedor
+            Quem atende você
           </h2>
-          <p className="mt-3 text-[0.9375rem] text-mist">Informações exigidas para o comércio eletrônico (Decreto nº 7.962/2013).</p>
+          <p className="mt-3 text-[0.9375rem] text-mist">Identificação do fornecedor, exigida para o comércio eletrônico (Decreto nº 7.962/2013).</p>
           <SupplierDetails className="mt-6 border-t border-line text-[0.9375rem]" />
         </section>
       </div>

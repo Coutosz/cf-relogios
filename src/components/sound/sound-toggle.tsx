@@ -14,7 +14,8 @@ export function SoundToggle({ className }: { className?: string }) {
   const on = mounted && enabled;
   return (
     <IconButton
-      label={on ? "Desativar sons da interface" : "Ativar sons da interface"}
+      label="Sons da interface"
+      title={on ? "Sons ligados" : "Sons desligados"}
       aria-pressed={on}
       className={className}
       onClick={() => {

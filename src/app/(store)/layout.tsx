@@ -21,8 +21,12 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       >
         Pular para o conteúdo
       </a>
-      {config.demoMode ? <DemoNotice /> : null}
-      {config.pixEnabled ? <AnnouncementBar pixDiscountBps={config.pixDiscountBps} /> : null}
+      {config.demoMode || config.pixEnabled ? (
+        <aside aria-label="Avisos da loja">
+          {config.demoMode ? <DemoNotice /> : null}
+          {config.pixEnabled ? <AnnouncementBar pixDiscountBps={config.pixDiscountBps} /> : null}
+        </aside>
+      ) : null}
       <SiteHeader categories={cats} />
       <main id="conteudo" tabIndex={-1} className="min-h-[60vh] focus:outline-none">
         {children}

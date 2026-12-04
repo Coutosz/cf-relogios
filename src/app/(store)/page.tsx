@@ -31,7 +31,7 @@ function HeroImage() {
       <img
         {...rest}
         alt=""
-        className="enter-image absolute inset-0 h-full w-full object-cover object-[50%_100%] md:object-[64%_50%]"
+        className="enter-image absolute inset-0 h-full w-full object-cover object-[50%_100%] md:object-[60%_50%] lg:object-[64%_50%]"
       />
     </picture>
   );
@@ -49,14 +49,14 @@ export default async function HomePage() {
   return (
     <PageTransition>
       {/* Hero */}
-      <section aria-labelledby="hero-title" className="relative isolate flex flex-col overflow-hidden bg-ink md:block">
-        {/* Mobile: the photo sits below the copy; md+: full-bleed behind it. */}
-        <div className="relative order-2 -mt-24 aspect-[3/4] w-full md:absolute md:inset-0 md:mt-0 md:aspect-auto">
+      <section aria-labelledby="hero-title" className="relative isolate flex flex-col overflow-hidden bg-ink lg:block">
+        {/* Below lg the photo sits under the copy; lg+: full-bleed behind it. */}
+        <div className="relative order-2 -mt-24 aspect-[3/4] w-full md:-mt-16 md:aspect-[2/1] lg:absolute lg:inset-0 lg:mt-0 lg:aspect-auto">
           <HeroImage />
-          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-ink via-ink/10 to-ink/60 md:bg-gradient-to-r md:from-ink/85 md:via-ink/20 md:to-transparent" />
-          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-ink to-transparent md:h-40" />
+          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-ink via-ink/10 to-ink/60 lg:bg-gradient-to-r lg:from-ink/85 lg:via-ink/20 lg:to-transparent" />
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-ink to-transparent lg:h-40" />
         </div>
-        <div className="relative z-10 order-1 mx-auto flex w-full max-w-[var(--container-page)] flex-col px-5 pt-12 md:min-h-[min(calc(100svh-7rem),56rem)] md:justify-center md:pb-24 md:pt-16 lg:px-8">
+        <div className="relative z-10 order-1 mx-auto flex w-full max-w-[var(--container-page)] flex-col px-5 pt-12 md:pt-16 lg:min-h-[min(calc(100svh-7rem),56rem)] lg:justify-center lg:px-8 lg:pb-24">
           <div className="max-w-xl">
             <p className="eyebrow enter-rise flex items-center gap-3 text-gold" style={{ ["--i" as string]: 0 }}>
               <HandMark className="h-3.5 w-3.5" />
