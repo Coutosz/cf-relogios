@@ -47,6 +47,24 @@ const STEPS = [
 
 const EMPTY: Fields = { name: "", email: "", phone: "", cpf: "", cep: "", street: "", number: "", complement: "", district: "", city: "", uf: "" };
 
+/** Hosted checkout origins the store may send the customer to after placing an order. */
+const PAYMENT_ORIGINS = ["https://www.mercadopago.com.br", "https://sandbox.mercadopago.com.br"];
+
+/**
+ * Defense in depth: only follow same-origin paths or the payment provider's hosted checkout,
+ * even though the URL comes from our own server.
+ */
+function safeRedirect(url: string): string | null {
+  try {
+    const target = new URL(url, window.location.origin);
+    if (target.origin === window.location.origin) return target.pathname + target.search + target.hash;
+    if (target.protocol === "https:" && PAYMENT_ORIGINS.includes(target.origin)) return target.href;
+  } catch {
+    // fall through
+  }
+  return null;
+}
+
 function validateField(name: FieldName, value: string): string | undefined {
   const schema = checkoutSchema.shape[name];
   const res = schema.safeParse(value);
@@ -181,10 +199,15 @@ export function CheckoutForm({ paymentAvailable, sandbox }: Props) {
     setSubmit({ status: "sending" });
     const result = await placeOrder(input);
     if (result.ok) {
+      const target = safeRedirect(result.redirectUrl);
+      if (!target) {
+        setSubmit({ status: "error", message: "Não foi possível abrir o pagamento. Tente novamente." });
+        return;
+      }
       setSubmit({ status: "redirecting" });
       playSound("confirm");
       clearCart();
-      window.location.assign(result.redirectUrl);
+      window.location.assign(target);
       return;
     }
     if (result.fieldErrors) {
