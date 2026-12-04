@@ -46,7 +46,9 @@ describe("placing an order", () => {
       checkoutUrl: null,
     });
     expect(order.accessTokenHash).not.toContain(result.token);
-    expect(order.expiresAt.getTime()).toBeGreaterThan(Date.now() + 59 * 60_000);
+    // Default expiration is 30 minutes (SEC-09).
+    expect(order.expiresAt.getTime()).toBeGreaterThan(Date.now() + 29 * 60_000);
+    expect(order.expiresAt.getTime()).toBeLessThanOrEqual(Date.now() + 30 * 60_000);
 
     const db = await getDb();
     const items = await db.select().from(orderItems).where(eq(orderItems.orderId, result.orderId));
@@ -298,6 +300,8 @@ describe("public order page data", () => {
       items: [{ name: "Relógio Teste", quantity: 1, slug: "relogio-teste" }],
     });
     expect(view!.checkoutUrl).toBe(`/pagamento-teste/${placed.orderId}?t=${placed.token}`);
-    expect(JSON.stringify(view)).not.toMatch(/52998224725|91234|Paulista/);
+    const stored = await loadOrder(placed.orderId);
+    const json = JSON.stringify(view);
+    for (const secret of [stored.customerCpf, stored.customerEmail, "91234", "Paulista"]) expect(json).not.toContain(secret);
   });
 });

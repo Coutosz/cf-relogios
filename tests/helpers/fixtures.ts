@@ -42,14 +42,36 @@ export async function loadOrder(orderId: string) {
 }
 
 /** A valid checkout for CEP 01310-100 (São Paulo). The CPF is a syntactically valid test number. */
+/** A valid CPF (check digits computed) derived from `n`. */
+export function makeCpf(n: number): string {
+  const base = String(100_000_000 + (n % 800_000_000)).padStart(9, "0");
+  const digits = base.split("").map(Number);
+  const dv = (len: number) => {
+    let sum = 0;
+    for (let i = 0; i < len; i++) sum += digits[i]! * (len + 1 - i);
+    const rest = (sum * 10) % 11;
+    return rest === 10 ? 0 : rest;
+  };
+  digits.push(dv(9));
+  digits.push(dv(10));
+  return digits.join("");
+}
+
+let customerSeq = 0;
+
+/**
+ * Checkout data for a NEW customer on every call (distinct e-mail and CPF), because a customer
+ * may hold only MAX_PENDING_ORDERS_PER_CUSTOMER unpaid orders. Pass `email`/`cpf` to reuse one.
+ */
 export function checkoutInput(variantId: number, overrides: Partial<CheckoutInput> = {}): CheckoutInput {
+  customerSeq += 1;
   return {
     entries: [{ variantId, quantity: 1 }],
     paymentMethod: "pix",
     name: "Cliente Teste",
-    email: "cliente@example.com",
+    email: `cliente${customerSeq}@example.com`,
     phone: "(11) 91234-5678",
-    cpf: "529.982.247-25",
+    cpf: makeCpf(customerSeq * 7919),
     cep: "01310-100",
     street: "Avenida Paulista",
     number: "1000",

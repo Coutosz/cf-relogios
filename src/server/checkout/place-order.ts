@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { and, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import { and, count, eq, gt, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { checkoutSchema, type CheckoutData, type CheckoutInput, type PlaceOrderResult } from "@/lib/checkout/schema";
 import { quoteCart } from "@/server/cart/quote";
 import { getDb } from "@/server/db/client";
@@ -16,6 +16,18 @@ import { getStoreSettings, toPricingRules } from "@/server/settings";
 type FieldErrors = NonNullable<Extract<PlaceOrderResult, { ok: false }>["fieldErrors"]>;
 
 class CouponUnavailableError extends Error {}
+class TooManyPendingOrdersError extends Error {}
+
+/**
+ * SEC-09 (stock hoarding): unpaid orders hold stock until they expire, so one customer may keep
+ * at most this many `pending_payment` orders at a time — counted by e-mail OR CPF.
+ */
+export const MAX_PENDING_ORDERS_PER_CUSTOMER = 2;
+// Advisory-lock namespaces (pg_advisory_xact_lock(int, int)): checkouts of the same CPF / e-mail
+// run one at a time, so concurrent requests cannot both pass the limit. Always CPF first, then
+// e-mail, so two transactions can never wait on each other in a cycle.
+const LOCK_CPF = 9101;
+const LOCK_EMAIL = 9102;
 
 const fail = (error: string, extra: Omit<Extract<PlaceOrderResult, { ok: false }>, "ok" | "error"> = {}): PlaceOrderResult => ({
   ok: false,
@@ -95,6 +107,20 @@ export async function createOrderFromCheckout(raw: CheckoutInput): Promise<Place
   let created: { id: string; number: number };
   try {
     created = await db.transaction(async (tx) => {
+      await tx.execute(sql`select pg_advisory_xact_lock(${sql.raw(String(LOCK_CPF))}, hashtext(${data.cpf}))`);
+      await tx.execute(sql`select pg_advisory_xact_lock(${sql.raw(String(LOCK_EMAIL))}, hashtext(${data.email}))`);
+      const [open] = await tx
+        .select({ pending: count() })
+        .from(orders)
+        .where(
+          and(
+            eq(orders.status, "pending_payment"),
+            gt(orders.expiresAt, new Date()),
+            or(eq(orders.customerEmail, data.email), eq(orders.customerCpf, data.cpf)),
+          ),
+        );
+      if ((open?.pending ?? 0) >= MAX_PENDING_ORDERS_PER_CUSTOMER) throw new TooManyPendingOrdersError();
+
       const [order] = await tx
         .insert(orders)
         .values({
@@ -173,6 +199,12 @@ export async function createOrderFromCheckout(raw: CheckoutInput): Promise<Place
   } catch (error) {
     if (error instanceof OutOfStockError) {
       return fail("Um dos itens acabou de esgotar. Revise o carrinho.", { cartChanged: true });
+    }
+    if (error instanceof TooManyPendingOrdersError) {
+      return fail(
+        "Já existe pedido aguardando pagamento com este e-mail ou CPF. Conclua o pagamento pelo link do pedido " +
+          `ou aguarde ele expirar (em até ${settings.orderExpirationMinutes} minutos) para fazer um novo pedido.`,
+      );
     }
     if (error instanceof CouponUnavailableError) {
       const message = "Este cupom atingiu o limite de usos.";

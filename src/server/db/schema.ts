@@ -149,7 +149,7 @@ export const storeSettings = pgTable("store_settings", {
   /** Minimum paid units for a product to appear in "Mais vendidos". */
   bestsellerMinUnits: integer("bestseller_min_units").notNull().default(5),
   /** Minutes before an unpaid order expires and its stock is released. */
-  orderExpirationMinutes: integer("order_expiration_minutes").notNull().default(60),
+  orderExpirationMinutes: integer("order_expiration_minutes").notNull().default(30),
   /** Max card installments to advertise. Null = do not advertise installments. */
   maxInstallments: integer("max_installments"),
   ...timestamps,
@@ -252,6 +252,11 @@ export const orders = pgTable(
     needsReview: boolean("needs_review").notNull().default(false),
     trackingCode: text("tracking_code"),
     adminNotes: text("admin_notes"),
+    /**
+     * When the customer's personal data (name, e-mail, phone, CPF, street address) was
+     * replaced by placeholders (LGPD request). Items, totals, city and UF are kept.
+     */
+    anonymizedAt: timestamp("anonymized_at", { withTimezone: true }),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     paidAt: timestamp("paid_at", { withTimezone: true }),
     ...timestamps,
@@ -261,6 +266,7 @@ export const orders = pgTable(
     index("orders_status_expires_idx").on(t.status, t.expiresAt),
     index("orders_created_idx").on(t.createdAt),
     index("orders_email_idx").on(t.customerEmail),
+    index("orders_cpf_idx").on(t.customerCpf),
     check("orders_total_non_negative", sql`${t.totalCents} >= 0`),
   ],
 );
