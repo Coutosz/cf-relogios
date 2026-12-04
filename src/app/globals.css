@@ -1,26 +1,28 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * CF Relógios — design tokens (shared contract).
+ * Token NAMES are stable and used by both the storefront and the admin panel.
+ * The creative-director owns their VALUES and everything else in this file.
+ */
+@theme {
+  --color-ink: #0b0b0b; /* preto principal */
+  --color-ink-2: #151515; /* preto secundário */
+  --color-ink-3: #1d1d1d; /* superfícies elevadas */
+  --color-line: #2a2a2a; /* divisórias */
+  --color-gold: #c6a76a; /* dourado champanhe */
+  --color-ivory: #f3f0e9; /* branco quente */
+  --color-mist: #929292; /* cinza secundário */
+  --color-success: #7fa88b;
+  --color-danger: #d27a6c;
+
+  /* Filled by next/font variables in the root layout. */
+  --font-serif: var(--font-display), ui-serif, Georgia, serif;
+  --font-sans: var(--font-text), ui-sans-serif, system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+html {
+  color-scheme: dark;
+  background: var(--color-ink);
+  color: var(--color-ivory);
 }
