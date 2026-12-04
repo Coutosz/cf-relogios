@@ -4,43 +4,57 @@ import { newsletterSubscribers } from "@/server/db/schema";
 import { rateLimitByIp } from "@/server/security/rate-limit";
 
 /**
- * One-click newsletter unsubscribe: GET (link in e-mails) or POST (RFC 8058 List-Unsubscribe-Post).
- * Always answers the same way, so it never reveals whether a token or e-mail exists.
+ * Newsletter unsubscribe (SEC-11).
+ *  - GET never changes anything: link scanners and mail filters open links automatically, so the
+ *    link only leads to /newsletter/cancelar, a page with a "Cancelar inscrição" button.
+ *  - POST cancels: the button on that page (token in the form body) or a mail client's one-click
+ *    unsubscribe (RFC 8058: POST to the List-Unsubscribe URL, token in the query string).
+ * Answers are always the same, so they never reveal whether a token or e-mail exists.
  */
-async function unsubscribe(request: Request): Promise<Response> {
-  const limit = await rateLimitByIp("unsubscribe", 30, 60_000);
-  if (!limit.ok) return new Response("Muitas requisições.", { status: 429 });
+const TOKEN_RE = /^[A-Za-z0-9_-]{16,64}$/;
+const PAGE = "/newsletter/cancelar";
 
+/** Relative Location: correct behind proxies whatever host the request URL carries. */
+function seeOther(location: string) {
+  return new Response(null, {
+    status: 303,
+    headers: { Location: location, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" },
+  });
+}
+
+const tooMany = () => new Response("Muitas requisições.", { status: 429, headers: { "Cache-Control": "no-store" } });
+
+export async function GET(request: Request): Promise<Response> {
+  const limit = await rateLimitByIp("unsubscribe", 30, 60_000);
+  if (!limit.ok) return tooMany();
   const token = new URL(request.url).searchParams.get("token") ?? "";
-  if (/^[A-Za-z0-9_-]{16,64}$/.test(token)) {
+  return seeOther(TOKEN_RE.test(token) ? `${PAGE}?token=${encodeURIComponent(token)}` : PAGE);
+}
+
+export async function POST(request: Request): Promise<Response> {
+  const limit = await rateLimitByIp("unsubscribe", 30, 60_000);
+  if (!limit.ok) return tooMany();
+
+  let token = new URL(request.url).searchParams.get("token") ?? "";
+  if (!token) {
+    const type = request.headers.get("content-type") ?? "";
+    if (type.startsWith("application/x-www-form-urlencoded") || type.startsWith("multipart/form-data")) {
+      // Small bodies only (the form carries just the token); unknown length is not read.
+      const length = Number(request.headers.get("content-length") ?? Number.NaN);
+      if (Number.isFinite(length) && length <= 4096) {
+        const body = await request.formData().catch(() => null);
+        const value = body?.get("token");
+        token = typeof value === "string" ? value : "";
+      }
+    }
+  }
+
+  if (TOKEN_RE.test(token)) {
     const db = await getDb();
     await db
       .update(newsletterSubscribers)
       .set({ unsubscribedAt: new Date() })
       .where(and(eq(newsletterSubscribers.unsubscribeToken, token), isNull(newsletterSubscribers.unsubscribedAt)));
   }
-  return page();
+  return seeOther(`${PAGE}?concluido=1`);
 }
-
-function page() {
-  const html = `<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>Inscrição cancelada · CF Relógios</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0b0b;color:#f3f0e9;font:16px/1.6 system-ui,sans-serif}
-main{max-width:32rem;padding:2rem;text-align:center}h1{font:400 1.75rem Georgia,serif;margin:0 0 1rem}p{color:#a3a3a3}a{color:#c6a76a}</style></head>
-<body><main><h1>Inscrição cancelada</h1>
-<p>Se este link corresponde a uma inscrição ativa, ela foi cancelada e você não receberá mais nossos e-mails de novidades.</p>
-<p><a href="/">Voltar para a loja</a></p></main></body></html>`;
-  return new Response(html, {
-    status: 200,
-    headers: {
-      "Content-Type": "text/html; charset=utf-8",
-      "Cache-Control": "no-store",
-      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
-      "X-Robots-Tag": "noindex",
-    },
-  });
-}
-
-export const GET = unsubscribe;
-export const POST = unsubscribe;

@@ -12,7 +12,7 @@ const ADMIN_COOKIE = process.env.NODE_ENV === "production" ? "__Host-cf_admin" :
 // Hosted checkout of the payment provider (form posts / redirects may target it).
 const PAYMENT_ORIGINS = "https://www.mercadopago.com.br https://sandbox.mercadopago.com.br";
 
-const PRIVATE_PREFIXES = ["/admin", "/pedido", "/checkout", "/pagamento-teste"];
+const PRIVATE_PREFIXES = ["/admin", "/pedido", "/checkout", "/pagamento-teste", "/newsletter/cancelar"];
 
 function buildCsp(nonce: string) {
   const isDev = process.env.NODE_ENV === "development";

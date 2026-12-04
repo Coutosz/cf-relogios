@@ -49,7 +49,7 @@ const SERVER_ACTION_FILES = [
 /** Route handlers and how each one is protected. */
 const ROUTE_HANDLERS: Record<string, string> = {
   "src/app/api/cron/expire-orders/route.ts": "Bearer CRON_SECRET (constant time)",
-  "src/app/api/newsletter/unsubscribe/route.ts": "random token + rate limit, same answer always",
+  "src/app/api/newsletter/unsubscribe/route.ts": "GET only redirects to the confirmation page; POST: random token + rate limit, same answer always",
   "src/app/api/webhooks/mercadopago/route.ts": "HMAC x-signature + re-fetch from the API",
   "src/app/media/[...path]/route.ts": "read-only, strict path allow-list",
 };

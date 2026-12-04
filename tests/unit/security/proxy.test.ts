@@ -41,7 +41,7 @@ describe("proxy: Content-Security-Policy", () => {
 });
 
 describe("proxy: private pages", () => {
-  it.each(["/pedido/8f6c2a1e-1b2c-4d3e-9f00-123456789abc?t=abc", "/checkout", "/admin/login", "/pagamento-teste/x?t=abc"])(
+  it.each(["/pedido/8f6c2a1e-1b2c-4d3e-9f00-123456789abc?t=abc", "/checkout", "/admin/login", "/pagamento-teste/x?t=abc", "/newsletter/cancelar?token=abc"])(
     "%s is never cached nor indexed",
     (path) => {
       const res = run(path);
