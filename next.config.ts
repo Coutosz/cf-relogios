@@ -1,0 +1,50 @@
+import type { NextConfig } from "next";
+
+/**
+ * Static security headers. The Content-Security-Policy is set per request in
+ * `src/proxy.ts`, because it carries a fresh nonce for every page render.
+ */
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "X-Frame-Options", value: "DENY" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+  },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  ...(process.env.NODE_ENV === "production"
+    ? [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" }]
+    : []),
+];
+
+const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  reactStrictMode: true,
+  // Native / WASM packages that must be loaded from node_modules at runtime.
+  serverExternalPackages: ["@electric-sql/pglite", "@node-rs/argon2", "sharp"],
+  images: {
+    formats: ["image/avif", "image/webp"],
+    deviceSizes: [640, 750, 828, 1080, 1280, 1600, 1920],
+    imageSizes: [96, 160, 256, 384, 512],
+    localPatterns: [{ pathname: "/products/**" }, { pathname: "/brand/**" }, { pathname: "/media/**" }],
+  },
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "6mb", // product image uploads in the admin panel
+    },
+  },
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
+  turbopack: {
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
+};
+
+export default nextConfig;
