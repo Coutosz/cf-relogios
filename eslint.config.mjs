@@ -12,6 +12,11 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Parallel dev build folders and local data.
+    ".next-*/**",
+    ".data/**",
+    "test-results/**",
+    "playwright-report/**",
   ]),
 ]);
 

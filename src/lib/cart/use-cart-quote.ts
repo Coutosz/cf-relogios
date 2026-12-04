@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { getCartQuote } from "@/server/cart/actions";
 import { useCart } from "./store";
 import type { CartQuote } from "./types";
@@ -11,9 +11,14 @@ type QuoteState =
   | { status: "ready"; quote: CartQuote; error: null }
   | { status: "error"; quote: CartQuote | null; error: string };
 
+type Resolved = { key: string; quote: CartQuote | null; error: string | null };
+
 /**
- * Keeps an up-to-date server quote for the current cart. Debounced, cancels
+ * Keeps an up-to-date server quote for the current cart. Debounced, ignores
  * stale responses, and drops variants the server reports as removed.
+ *
+ * The status is derived from "which request does the latest response belong to",
+ * so the effect never sets state synchronously (only after the server answers).
  */
 export function useCartQuote(options: { includeShipping?: boolean; enabled?: boolean } = {}) {
   const { includeShipping = false, enabled = true } = options;
@@ -22,35 +27,45 @@ export function useCartQuote(options: { includeShipping?: boolean; enabled?: boo
   const paymentMethod = useCart((s) => s.paymentMethod);
   const cep = useCart((s) => s.cep);
   const drop = useCart((s) => s.drop);
-  const [state, setState] = useState<QuoteState>({ status: "idle", quote: null, error: null });
-  const requestId = useRef(0);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [resolved, setResolved] = useState<Resolved>({ key: "", quote: null, error: null });
+
+  const shippingCep = includeShipping && cep.length === 8 ? cep : undefined;
+  const key = JSON.stringify([entries, couponCode, paymentMethod, shippingCep ?? null, refreshKey]);
+  const active = enabled && entries.length > 0;
 
   useEffect(() => {
-    if (!enabled) return;
-    if (entries.length === 0) {
-      setState({ status: "idle", quote: null, error: null });
-      return;
-    }
-    const id = ++requestId.current;
-    setState((prev) => ({ status: "loading", quote: prev.quote, error: null }));
+    if (!active) return;
+    let cancelled = false;
     const timer = setTimeout(async () => {
       const res = await getCartQuote({
         entries,
         paymentMethod,
         couponCode: couponCode || undefined,
-        cep: includeShipping && cep.length === 8 ? cep : undefined,
+        cep: shippingCep,
       });
-      if (id !== requestId.current) return;
+      if (cancelled) return;
       if (!res.ok) {
-        setState((prev) => ({ status: "error", quote: prev.quote, error: res.error }));
+        setResolved((prev) => ({ key, quote: prev.quote, error: res.error }));
         return;
       }
       if (res.data.removedVariantIds.length) drop(res.data.removedVariantIds);
-      setState({ status: "ready", quote: res.data, error: null });
+      setResolved({ key, quote: res.data, error: null });
     }, 180);
-    return () => clearTimeout(timer);
-  }, [entries, couponCode, paymentMethod, cep, includeShipping, enabled, drop, refreshKey]);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [active, key, entries, couponCode, paymentMethod, shippingCep, drop]);
 
-  return { ...state, refresh: () => setRefreshKey((k) => k + 1) };
+  const refresh = () => setRefreshKey((k) => k + 1);
+
+  let state: QuoteState;
+  if (!active) state = { status: "idle", quote: null, error: null };
+  else if (resolved.key !== key) state = { status: "loading", quote: resolved.quote, error: null };
+  else if (resolved.error !== null) state = { status: "error", quote: resolved.quote, error: resolved.error };
+  else if (resolved.quote) state = { status: "ready", quote: resolved.quote, error: null };
+  else state = { status: "loading", quote: null, error: null };
+
+  return { ...state, refresh };
 }
