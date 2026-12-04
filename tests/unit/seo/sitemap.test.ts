@@ -38,6 +38,7 @@ describe("sitemap.xml", () => {
       expect.arrayContaining([
         "https://www.exemplo.com.br/",
         "https://www.exemplo.com.br/relogios",
+        "https://www.exemplo.com.br/colecoes",
         "https://www.exemplo.com.br/politica-de-privacidade",
         "https://www.exemplo.com.br/colecoes/classicos",
         "https://www.exemplo.com.br/relogios/relogio-ebano",

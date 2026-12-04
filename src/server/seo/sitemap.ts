@@ -11,6 +11,7 @@ import { env } from "@/server/env";
  *   /                      home
  *   /relogios              catalog
  *   /relogios/{slug}       product page
+ *   /colecoes              collections index
  *   /colecoes/{slug}       category page
  *   /seus-dados            LGPD requests
  *   /{legal slug}          legal pages (politica-de-privacidade, entrega, …)
@@ -27,6 +28,7 @@ export async function buildSitemap(now = new Date()): Promise<MetadataRoute.Site
   const entries: MetadataRoute.Sitemap = [
     { url: `${base}/`, lastModified: now, changeFrequency: "daily", priority: 1 },
     { url: `${base}/relogios`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${base}/colecoes`, lastModified: now, changeFrequency: "weekly", priority: 0.6 },
     ...LEGAL_SLUGS.map((slug) => ({
       url: `${base}/${slug}`,
       lastModified: new Date(`${legalDocs[slug].updatedAt}T12:00:00-03:00`),
