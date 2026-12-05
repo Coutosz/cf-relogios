@@ -6,6 +6,7 @@ const KEYS = [
   "NODE_ENV",
   "DATABASE_URL",
   "APP_SECRET",
+  "CRON_SECRET",
   "PAYMENT_PROVIDER",
   "SITE_URL",
   "TRUSTED_PROXY_HOPS",
@@ -25,7 +26,6 @@ function set(values: Partial<Record<(typeof KEYS)[number], string>>) {
 const PROD = {
   NODE_ENV: "production",
   DATABASE_URL: "postgres://user:pass@db.example:5432/loja?sslmode=verify-full",
-  APP_SECRET: "x".repeat(48),
 };
 
 beforeEach(() => {
@@ -40,11 +40,16 @@ afterEach(() => {
 });
 
 describe("production environment", () => {
-  it("requires a database and the app secret", () => {
-    set({ NODE_ENV: "production", APP_SECRET: PROD.APP_SECRET });
+  it("requires a database", () => {
+    set({ NODE_ENV: "production" });
     expect(() => env()).toThrow(/DATABASE_URL/);
-    set({ NODE_ENV: "production", DATABASE_URL: PROD.DATABASE_URL });
-    expect(() => env()).toThrow(/APP_SECRET/);
+    set(PROD);
+    expect(env().DATABASE_URL).toBe(PROD.DATABASE_URL);
+  });
+
+  it("no longer knows APP_SECRET (SEC-17: it was never used); a leftover value is ignored", () => {
+    set({ ...PROD, APP_SECRET: "curto" });
+    expect("APP_SECRET" in env()).toBe(false);
   });
 
   it("never allows the fake payment provider", () => {
@@ -76,8 +81,8 @@ describe("production environment", () => {
   });
 
   it("never puts secret values in the validation error", () => {
-    set({ APP_SECRET: "segredo-curto" });
-    expect(() => env()).toThrow(/APP_SECRET/);
+    set({ CRON_SECRET: "segredo-curto" });
+    expect(() => env()).toThrow(/CRON_SECRET/);
     try {
       env();
     } catch (error) {

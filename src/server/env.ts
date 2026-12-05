@@ -29,8 +29,6 @@ const schema = z.object({
     .enum(["true", "false"])
     .default("false")
     .transform((v) => v === "true"),
-  /** Secret used to sign internal tokens (order access links). Min 32 chars. */
-  APP_SECRET: z.string().min(32).optional(),
   /** Protects the cron endpoint that expires unpaid orders. */
   CRON_SECRET: z.string().min(24).optional(),
   UPLOAD_DIR: z.string().default(".data/uploads"),
@@ -58,7 +56,6 @@ export function env(): Env {
   const value = parsed.data;
   if (value.NODE_ENV === "production") {
     if (!value.DATABASE_URL) throw new Error("DATABASE_URL é obrigatória em produção.");
-    if (!value.APP_SECRET) throw new Error("APP_SECRET é obrigatória em produção.");
     if (value.PAYMENT_PROVIDER === "fake") {
       throw new Error("PAYMENT_PROVIDER=fake não é permitido em produção.");
     }

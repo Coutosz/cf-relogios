@@ -116,7 +116,7 @@ funcionou e o que mudou.
 1. Considere o segredo **comprometido**, mesmo que o commit seja removido em seguida.
 2. Gere um novo e troque no provedor: `MERCADOPAGO_ACCESS_TOKEN` (renovar credenciais no painel do
    Mercado Pago), `MERCADOPAGO_WEBHOOK_SECRET` (gerar nova assinatura no painel de Webhooks),
-   `CRON_SECRET`, `APP_SECRET`, senha do banco em `DATABASE_URL`.
+   `CRON_SECRET`, senha do banco em `DATABASE_URL`.
 3. Faça novo deploy e confira que o antigo não funciona mais.
 4. Revise o período de exposição: pagamentos/estornos no Mercado Pago, acessos ao banco, chamadas ao cron.
 5. Remover do histórico do Git (reescrita) é opcional e não substitui a troca do segredo.

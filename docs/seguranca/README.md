@@ -44,7 +44,7 @@ consulta à API valem, o corpo da notificação não); proxy/plataforma → apli
 | Tema | Controle | Onde |
 | --- | --- | --- |
 | Segredos | Só em variáveis de ambiente; `.env*` no `.gitignore` (exceto `.env.example`, sem valores); validação com Zod que mostra só o **nome** da variável inválida; nada de `NEXT_PUBLIC_*` | `src/server/env.ts`, `.gitignore`, teste `tests/unit/security/inventory.test.ts` |
-| Produção “falha fechada” | Sem `DATABASE_URL`/`APP_SECRET` não sobe; `PAYMENT_PROVIDER=fake` recusado; com Mercado Pago exige `SITE_URL` HTTPS pública | `src/server/env.ts`, `tests/unit/security/env.test.ts` |
+| Produção “falha fechada” | Sem `DATABASE_URL` não sobe; `PAYMENT_PROVIDER=fake` recusado; com Mercado Pago exige `SITE_URL` HTTPS pública | `src/server/env.ts`, `tests/unit/security/env.test.ts` |
 | Login do painel | argon2id (19 MiB, 2 iterações); limite por IP (20/15 min) e por e-mail (5/15 min); erro genérico; verificação com hash fictício para e-mail inexistente | `src/server/admin/auth-actions.ts`, `src/server/auth/password.ts` |
 | Sessão | Token aleatório de 256 bits no cookie (`HttpOnly`, `SameSite=Strict`, `Secure` e prefixo `__Host-` em produção), só o SHA-256 no banco, validade de 8 h, sessões apagadas ao redefinir senha | `src/server/auth/session.ts`, `scripts/create-admin.ts` |
 | Autorização | `requireAdmin()` em toda página, layout e server action do painel; `requireOwner()` para configurações, auditoria e ações destrutivas; o `proxy.ts` só redireciona (UX) | `src/server/auth/session.ts`; teste que **enumera** todas as ações exportadas: `tests/unit/security/inventory.test.ts` e `tests/unit/admin/admin.test.ts` |
@@ -100,7 +100,7 @@ Marque cada item antes de vender de verdade. Nenhum item é feito automaticament
 **Segredos**
 - [ ] Gerar valores novos e fortes (nunca reaproveitar os de desenvolvimento):
       `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"` para
-      `APP_SECRET` e `CRON_SECRET`.
+      `CRON_SECRET`.
 - [ ] `MERCADOPAGO_ACCESS_TOKEN` e `MERCADOPAGO_WEBHOOK_SECRET` **de produção**, cadastrados só no
       painel de variáveis do provedor de hospedagem. `MERCADOPAGO_SANDBOX=false`.
 - [ ] Ninguém cola segredos em issues, PRs, chats ou logs. O repositório é público: se um segredo
