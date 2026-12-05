@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { AutoRefresh } from "@/components/store/auto-refresh";
 import { PageTransition } from "@/components/store/page-transition";
@@ -50,40 +51,15 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/pe
   const sp = await searchParams;
   const token = typeof sp.t === "string" ? sp.t : "";
   const order = token ? await getPublicOrder(id, token) : null;
+  // Wrong id or token: a real 404 (not-found.tsx keeps the friendly copy; the proxy keeps no-store).
+  if (!order) notFound();
 
   return (
     <PageTransition>
-      <div className="sheet-frame">{order ? <OrderView order={order} /> : <OrderNotFound />}</div>
-    </PageTransition>
-  );
-}
-
-function OrderNotFound() {
-  return (
-    <div className="max-w-2xl pt-8 lg:pt-14">
-      <p className="eyebrow flex gap-2 text-mist">
-        <span className="text-gold">Pedido</span>
-        <span aria-hidden="true">—</span>
-        <span>Link inválido</span>
-      </p>
-      <h1 className="caps-x mt-5 text-display-md text-ivory">
-        <span className="enter-mask">
-          <span className="enter-type">Pedido não encontrado</span>
-        </span>
-      </h1>
-      <p className="enter-fade mt-5 text-lede leading-relaxed text-mist">
-        Confira se o link está completo, igual ao que você recebeu ao finalizar a compra. Se continuar sem abrir, fale com
-        o atendimento e informe o número do pedido.
-      </p>
-      <div className="mt-9 flex flex-wrap gap-3">
-        <ButtonLink href="/atendimento" variant="secondary">
-          Falar com o atendimento
-        </ButtonLink>
-        <ButtonLink href="/relogios" variant="ghost">
-          Ver relógios
-        </ButtonLink>
+      <div className="sheet-frame">
+        <OrderView order={order} />
       </div>
-    </div>
+    </PageTransition>
   );
 }
 
