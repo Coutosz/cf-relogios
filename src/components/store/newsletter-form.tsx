@@ -23,7 +23,7 @@ export function NewsletterForm({ className, tone = "default" }: { className?: st
 
   if (state.status === "success") {
     return (
-      <div className={cn("flex items-start gap-3 border border-gold/40 p-5", className)} role="status">
+      <div className={cn("flex items-start gap-3 border-y border-gold-deep py-4", className)} role="status">
         <CheckIcon size={18} className="mt-0.5 shrink-0 text-gold" />
         <p className="text-[0.9375rem] text-ivory">{state.message}</p>
       </div>
@@ -56,7 +56,7 @@ export function NewsletterForm({ className, tone = "default" }: { className?: st
             aria-describedby={emailErr ? `${id}-email-err` : undefined}
             className={cn(
               "w-full min-w-0 flex-1 bg-transparent py-3 text-ivory placeholder:text-mist/60 focus:outline-none",
-              tone === "feature" ? "font-serif text-[1.5rem]" : "text-[1rem]",
+              tone === "feature" ? "font-display text-[1.5rem] [font-stretch:115%]" : "text-[1rem]",
             )}
           />
           <Button

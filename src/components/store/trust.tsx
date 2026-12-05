@@ -1,50 +1,42 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/components/ui/cn";
-import { LockIcon, PixIcon, ReturnIcon, ShieldIcon } from "@/components/ui/icons";
 import { formatBps } from "@/lib/money";
 
-type Item = { icon: ReactNode; title: string; text: ReactNode };
+type Item = { key: string; title: string; text: ReactNode };
 
 /**
- * Trust elements — only facts that hold by design or by law: the PIX rule configured in the
- * store, the hosted payment flow, the 7-day withdrawal right (CDC art. 49) and the exchange policy.
+ * Buying facts — only what holds by design or by law: the PIX rule configured in the store,
+ * shipping by CEP, the hosted payment flow and the 7-day withdrawal right (CDC art. 49).
  */
 export function trustItems({ pixEnabled, pixDiscountBps }: { pixEnabled: boolean; pixDiscountBps: number }): Item[] {
   const items: Item[] = [];
   if (pixEnabled) {
     items.push({
-      icon: <PixIcon size={20} />,
-      title: `${formatBps(pixDiscountBps)} de desconto no PIX`,
-      text: "Nos produtos elegíveis. O valor com desconto aparece na sacola e é confirmado no checkout.",
+      key: "pix",
+      title: `PIX −${formatBps(pixDiscountBps)}`,
+      text: "Nos produtos elegíveis. O valor aparece na sacola e é confirmado no checkout.",
     });
   }
   items.push(
     {
-      icon: <LockIcon size={20} />,
-      title: "Pagamento em ambiente seguro",
-      text: "O pagamento é concluído no ambiente do provedor de pagamento. Não recebemos os dados do seu cartão.",
+      key: "frete",
+      title: "Frete pelo CEP",
+      text: "Calculado na sacola, antes do pagamento, e mostrado separado do preço.",
     },
     {
-      icon: <ReturnIcon size={20} />,
+      key: "pagamento",
+      title: "Pagamento no provedor",
+      text: "Você paga no ambiente do provedor de pagamento. Não recebemos os dados do cartão.",
+    },
+    {
+      key: "arrependimento",
       title: "7 dias para desistir",
       text: (
         <>
-          Direito de arrependimento em compras on-line, contado do recebimento (CDC, art. 49).{" "}
+          Contados do recebimento (CDC, art. 49).{" "}
           <Link href="/trocas-e-devolucoes" className="link-underline text-ivory/90 hover:text-ivory">
-            Como funciona
-          </Link>
-        </>
-      ),
-    },
-    {
-      icon: <ShieldIcon size={20} />,
-      title: "Política de trocas clara",
-      text: (
-        <>
-          Regras de troca e devolução publicadas antes da compra.{" "}
-          <Link href="/trocas-e-devolucoes" className="link-underline text-ivory/90 hover:text-ivory">
-            Ler a política
+            Trocas e devoluções
           </Link>
         </>
       ),
@@ -53,6 +45,7 @@ export function trustItems({ pixEnabled, pixDiscountBps }: { pixEnabled: boolean
   return items;
 }
 
+/** Numbered fact rows (grid on wide screens, stacked list in narrow columns). */
 export function TrustList({
   pixEnabled,
   pixDiscountBps,
@@ -65,24 +58,31 @@ export function TrustList({
   className?: string;
 }) {
   const items = trustItems({ pixEnabled, pixDiscountBps });
+  const grid = layout === "grid";
   return (
-    <ul
+    <ol
       className={cn(
-        layout === "grid" ? "grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-4" : "flex flex-col divide-y divide-line",
+        grid ? "grid border-t border-line sm:grid-cols-2 lg:grid-cols-4" : "flex flex-col border-t border-line",
         className,
       )}
     >
-      {items.map((it) => (
-        <li key={it.title} className={cn("flex gap-4", layout === "grid" ? "bg-ink p-6 lg:p-8" : "py-4")}>
-          <span className="mt-0.5 shrink-0 text-gold">{it.icon}</span>
+      {items.map((it, i) => (
+        <li
+          key={it.key}
+          className={cn(
+            "border-b border-line",
+            grid ? "py-6 sm:px-6 sm:[&:nth-child(odd)]:pl-0 lg:border-b-0 lg:border-l lg:px-6 lg:py-8 lg:first:border-l-0 lg:first:pl-0" : "grid grid-cols-[2rem_minmax(0,1fr)] py-4",
+          )}
+        >
+          <span className="num block text-[0.75rem] text-gold">{String(i + 1).padStart(2, "0")}</span>
           <div>
-            <p className={cn("text-ivory", layout === "grid" ? "font-serif text-[1.25rem] leading-tight" : "text-[0.9375rem]")}>
+            <p className={cn("text-ivory", grid ? "caps-x mt-4 text-[1.125rem] leading-tight" : "text-[0.9375rem] font-medium")}>
               {it.title}
             </p>
-            <p className="mt-2 text-[0.8125rem] leading-relaxed text-mist">{it.text}</p>
+            <p className={cn("text-[0.8125rem] leading-relaxed text-mist", grid ? "mt-3 max-w-[30ch]" : "mt-1")}>{it.text}</p>
           </div>
         </li>
       ))}
-    </ul>
+    </ol>
   );
 }

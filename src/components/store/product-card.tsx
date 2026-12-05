@@ -1,73 +1,95 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/components/ui/cn";
 import { PixBadge, PriceBlock } from "@/components/ui/price";
 import type { ProductCard as ProductCardData } from "@/server/catalog/types";
 
+/** Name shared by the card photo and the product page stage (React <ViewTransition> morph). */
+export const watchTransitionName = (slug: string) => `watch-${slug}`;
+
 /**
- * Catalog card: the second photo fades in on hover/focus (CSS only), PIX price first.
- * The whole card is one link; the heading level is configurable for the page outline.
+ * Catalog card, set like an entry of a technical sheet: index and collection in mono, the photo
+ * on its dark plate (crop marks and the second photo on hover/focus), the name in expanded
+ * capitals and the prices in mono. The whole card is one link.
  */
 export function ProductCard({
   product,
+  index,
   priority = false,
   headingLevel = "h3",
-  sizes = "(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 46vw",
+  morph = true,
+  sizes = "(min-width: 1440px) 20rem, (min-width: 1280px) 23vw, (min-width: 768px) 31vw, 46vw",
 }: {
   product: ProductCardData;
+  index?: number;
   priority?: boolean;
   headingLevel?: "h2" | "h3";
+  /** Takes part in the card → product page photo morph (one card per slug on a page). */
+  morph?: boolean;
   sizes?: string;
 }) {
   const Heading = headingLevel;
   const hasPix = product.pixEligible && product.pixPriceCents < product.priceCents;
+
+  const plate = (
+    <div className="plate plate-vignette aspect-[4/5]">
+      {product.image ? (
+        <Image
+          src={product.image.url}
+          alt={product.image.alt || product.name}
+          fill
+          sizes={sizes}
+          priority={priority}
+          className={cn(
+            "object-cover transition-[transform,opacity] duration-[900ms] ease-luxe group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100",
+            !product.inStock && "opacity-55 grayscale-[0.5]",
+            product.hoverImage && "group-hover:opacity-0 group-focus-visible:opacity-0",
+          )}
+        />
+      ) : (
+        <div className="label absolute inset-0 flex items-center justify-center text-mist">Sem foto</div>
+      )}
+      {product.hoverImage ? (
+        <Image
+          src={product.hoverImage.url}
+          alt=""
+          aria-hidden="true"
+          fill
+          sizes={sizes}
+          className="scale-[1.02] object-cover opacity-0 transition-[transform,opacity] duration-[900ms] ease-luxe group-hover:scale-100 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
+        />
+      ) : null}
+      <div className="pointer-events-none absolute inset-x-2.5 top-2.5 z-[2] flex items-start justify-between gap-2">
+        {hasPix && product.inStock ? <PixBadge bps={product.pixDiscountBps} className="bg-night/60" /> : <span />}
+        {!product.inStock ? (
+          <Badge tone="muted" className="bg-night/60 text-paper/80">
+            Esgotado
+          </Badge>
+        ) : null}
+      </div>
+    </div>
+  );
+
   return (
     <article className="group relative">
-      <Link href={`/relogios/${product.slug}`} className="block focus-visible:outline-offset-4">
-        <div className="relative aspect-[4/5] overflow-hidden bg-ink-2">
-          {product.image ? (
-            <Image
-              src={product.image.url}
-              alt={product.image.alt || product.name}
-              fill
-              sizes={sizes}
-              priority={priority}
-              className={cn(
-                "object-cover transition-[transform,opacity] duration-[900ms] ease-luxe group-hover:scale-[1.035] motion-reduce:transition-none motion-reduce:group-hover:scale-100",
-                !product.inStock && "opacity-60 grayscale-[0.4]",
-                product.hoverImage && "group-hover:opacity-0 group-focus-visible:opacity-0",
-              )}
-            />
-          ) : (
-            <div className="absolute inset-0 flex items-center justify-center text-mist">Sem foto</div>
-          )}
-          {product.hoverImage ? (
-            <Image
-              src={product.hoverImage.url}
-              alt=""
-              aria-hidden="true"
-              fill
-              sizes={sizes}
-              className="scale-[1.02] object-cover opacity-0 transition-[transform,opacity] duration-[900ms] ease-luxe group-hover:scale-100 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
-            />
-          ) : null}
-          <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-            {hasPix && product.inStock ? <PixBadge bps={product.pixDiscountBps} className="bg-ink/70 backdrop-blur-sm" /> : <span />}
-            {!product.inStock ? (
-              <Badge tone="muted" className="bg-ink/70 backdrop-blur-sm">
-                Esgotado
-              </Badge>
-            ) : null}
-          </div>
-          <span
-            aria-hidden="true"
-            className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-gold transition-transform duration-[600ms] ease-luxe group-hover:scale-x-100 motion-reduce:transition-none"
-          />
+      <Link href={`/relogios/${product.slug}`} className="block focus-visible:outline-offset-[10px]">
+        <div className="eyebrow mb-3 flex items-baseline justify-between gap-3 text-mist">
+          <span className="num text-gold">{index !== undefined ? String(index + 1).padStart(2, "0") : "—"}</span>
+          {product.category ? <span className="truncate">{product.category.name}</span> : null}
         </div>
-        <div className="mt-4 flex flex-col gap-1.5">
-          {product.category ? <p className="eyebrow text-mist">{product.category.name}</p> : null}
-          <Heading className="font-serif text-[1.375rem] leading-tight text-ivory transition-colors group-hover:text-gold-soft">
+        <div className="cropmarks">
+          {morph ? (
+            <ViewTransition name={watchTransitionName(product.slug)} share="morph" default="none">
+              {plate}
+            </ViewTransition>
+          ) : (
+            plate
+          )}
+        </div>
+        <div className="mt-4 flex flex-col gap-2.5">
+          <Heading className="caps-x text-[1.125rem] leading-none text-ivory transition-colors group-hover:text-gold sm:text-[1.25rem]">
             {product.name}
           </Heading>
           <PriceBlock
@@ -75,7 +97,6 @@ export function ProductCard({
             pixPriceCents={product.pixPriceCents}
             pixEligible={product.pixEligible}
             pixDiscountBps={product.pixDiscountBps}
-            className="mt-1"
           />
         </div>
       </Link>
@@ -83,22 +104,45 @@ export function ProductCard({
   );
 }
 
+/**
+ * Product grid drawn on hairlines: each cell has a rule on its left (except the first of a row)
+ * and a rule on top, so the catalog reads like a printed index.
+ */
 export function ProductGrid({
   products,
   priorityCount = 0,
   headingLevel,
+  morph = true,
+  numbered = true,
   className,
 }: {
   products: ProductCardData[];
   priorityCount?: number;
   headingLevel?: "h2" | "h3";
+  morph?: boolean;
+  numbered?: boolean;
+  /** Only `xl:grid-cols-*` style overrides; the rule pattern assumes 2 / 3 / 4 columns. */
   className?: string;
 }) {
   return (
-    <ul className={cn("grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-6 xl:grid-cols-4 xl:gap-x-8", className)}>
+    <ul className={cn("-mx-2.5 grid grid-cols-2 sm:-mx-3 md:grid-cols-3 xl:-mx-4 xl:grid-cols-4", className)}>
       {products.map((p, i) => (
-        <li key={p.id} className="enter-card" style={{ ["--i" as string]: Math.min(i, 8) }}>
-          <ProductCard product={p} priority={i < priorityCount} headingLevel={headingLevel} />
+        <li
+          key={p.id}
+          className={cn(
+            "border-t border-l border-line px-2.5 pt-3 pb-9 sm:px-3 xl:px-4 xl:pb-12",
+            "max-md:[&:nth-child(2n+1)]:border-l-transparent",
+            "md:max-xl:[&:nth-child(3n+1)]:border-l-transparent",
+            "xl:[&:nth-child(4n+1)]:border-l-transparent",
+          )}
+        >
+          <ProductCard
+            product={p}
+            index={numbered ? i : undefined}
+            priority={i < priorityCount}
+            headingLevel={headingLevel}
+            morph={morph}
+          />
         </li>
       ))}
     </ul>

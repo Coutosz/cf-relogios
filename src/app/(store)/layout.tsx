@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { AnnouncementBar, DemoNotice } from "@/components/store/bars";
+import { StoreNotices } from "@/components/store/bars";
 import { CartDrawer } from "@/components/store/cart-drawer";
 import { SiteFooter } from "@/components/store/site-footer";
 import { SiteHeader } from "@/components/store/site-header";
@@ -21,17 +21,12 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       >
         Pular para o conteúdo
       </a>
-      {config.demoMode || config.pixEnabled ? (
-        <aside aria-label="Avisos da loja">
-          {config.demoMode ? <DemoNotice /> : null}
-          {config.pixEnabled ? <AnnouncementBar pixDiscountBps={config.pixDiscountBps} /> : null}
-        </aside>
-      ) : null}
+      <StoreNotices demoMode={config.demoMode} pixEnabled={config.pixEnabled} pixDiscountBps={config.pixDiscountBps} />
       <SiteHeader categories={cats} />
       <main id="conteudo" tabIndex={-1} className="min-h-[60vh] focus:outline-none">
         {children}
       </main>
-      <SiteFooter pixEnabled={config.pixEnabled} pixDiscountBps={config.pixDiscountBps} />
+      <SiteFooter pixEnabled={config.pixEnabled} pixDiscountBps={config.pixDiscountBps} demoMode={config.demoMode} />
       <CartDrawer />
       <Toaster />
     </>

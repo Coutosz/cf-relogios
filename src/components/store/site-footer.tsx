@@ -1,12 +1,10 @@
 import Link from "next/link";
 import { Monogram, Wordmark } from "@/components/brand/logo";
-import { MinuteTrack } from "@/components/brand/motifs";
-import { CardIcon, LockIcon, PixIcon } from "@/components/ui/icons";
+import { SoundToggle } from "@/components/sound/sound-toggle";
 import { store, supplierLabels } from "@/config/store";
 import { formatBps } from "@/lib/money";
 import { Filled } from "./filled";
 import { NewsletterForm } from "./newsletter-form";
-import { NotOnHome } from "./not-on-home";
 
 const COLUMNS = [
   {
@@ -37,7 +35,12 @@ const COLUMNS = [
   },
 ] as const;
 
-/** Supplier identification (Decreto 7.962/2013, art. 2º) — reused on /atendimento and /sobre. */
+const factRow = "grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline gap-x-3 border-b border-line py-2 first:border-t";
+
+/**
+ * Supplier identification (Decreto 7.962/2013, art. 2º) — reused on /atendimento and /sobre.
+ * Set as a spec table: mono labels on the left, values on the right, hairlines between rows.
+ */
 export function SupplierDetails({ className, compact = false }: { className?: string; compact?: boolean }) {
   const labels = supplierLabels();
   const a = store.address;
@@ -64,42 +67,57 @@ export function SupplierDetails({ className, compact = false }: { className?: st
   return (
     <dl className={className}>
       {rows.map((r) => (
-        <div key={r.label} className={compact ? "flex flex-wrap gap-x-2 gap-y-1 py-1" : "grid gap-1 border-b border-line py-3 sm:grid-cols-[10rem_1fr]"}>
-          <dt className={compact ? "text-mist" : "label text-mist"}>{compact ? `${r.label}:` : r.label}</dt>
-          <dd className="text-ivory/90">{r.value}</dd>
+        <div
+          key={r.label}
+          className={
+            compact ? factRow : "grid gap-1 border-b border-line py-3 first:border-t sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4"
+          }
+        >
+          <dt className="label text-mist">{r.label}</dt>
+          <dd className="min-w-0 text-ivory/90">{r.value}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
-export function SiteFooter({ pixEnabled, pixDiscountBps }: { pixEnabled: boolean; pixDiscountBps: number }) {
+export function SiteFooter({
+  pixEnabled,
+  pixDiscountBps,
+  demoMode,
+}: {
+  pixEnabled: boolean;
+  pixDiscountBps: number;
+  demoMode: boolean;
+}) {
   const year = new Date().getFullYear();
   return (
-    <footer className="relative mt-24 border-t border-line bg-ink-2 lg:mt-32">
-      <div className="mx-auto max-w-[var(--container-page)] px-5 lg:px-8">
-        <div className="grid gap-14 py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-24 lg:py-20">
-          <div className="min-w-0">
-            <Monogram decorative className="h-12 w-12 text-gold" />
-            <NotOnHome
-              fallback={
-                <p className="mt-8 max-w-md font-serif text-display-sm leading-[1.1]">Relógios com presença.</p>
-              }
-            >
-              <h2 className="mt-8 max-w-md font-serif text-display-sm leading-[1.1]">
-                Lançamentos e novidades da CF Relógios no seu e-mail.
-              </h2>
-              <p className="mt-4 max-w-md text-[0.9375rem] text-mist">
-                Só enviamos com a sua autorização. Você pode cancelar quando quiser.
-              </p>
-              <NewsletterForm className="mt-8 max-w-md" />
-            </NotOnHome>
+    <footer
+      className="relative mt-24 border-t border-line bg-ink-2 lg:mt-32"
+      style={{ backgroundImage: "var(--grain)", backgroundSize: "180px 180px" }}
+    >
+      <div className="sheet-frame">
+        {/* Row 1 — newsletter + site map */}
+        <div className="grid gap-14 py-14 lg:grid-cols-12 lg:gap-8 lg:py-20">
+          <div className="min-w-0 lg:col-span-5">
+            <Monogram decorative className="h-11 w-11 text-ivory" />
+            <h2 className="caps-x mt-8 max-w-sm text-[1.5rem] leading-[1.05] sm:text-[1.75rem]">Novidades por e-mail</h2>
+            <p className="mt-3 max-w-sm text-[0.9375rem] text-mist">Só com a sua autorização. Cancele quando quiser.</p>
+            <NewsletterForm className="mt-8 max-w-sm" />
           </div>
-          <nav aria-label="Rodapé" className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:pt-2">
-            {COLUMNS.map((col) => (
+          <nav
+            aria-label="Rodapé"
+            className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 lg:col-span-6 lg:col-start-7 lg:pt-1"
+          >
+            {COLUMNS.map((col, i) => (
               <div key={col.title}>
-                <h3 className="eyebrow text-mist">{col.title}</h3>
-                <ul className="mt-5 flex flex-col gap-3">
+                <h3 className="eyebrow flex gap-2 text-mist">
+                  <span className="text-gold" aria-hidden="true">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  {col.title}
+                </h3>
+                <ul className="mt-5 flex flex-col gap-3 border-t border-line pt-5">
                   {col.links.map((l) => (
                     <li key={l.href}>
                       <Link href={l.href} className="link-draw text-[0.9375rem] text-ivory/85 transition-colors hover:text-ivory">
@@ -113,42 +131,49 @@ export function SiteFooter({ pixEnabled, pixDiscountBps }: { pixEnabled: boolean
           </nav>
         </div>
 
-        <MinuteTrack tone="line" />
-
-        <div className="grid gap-10 py-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-24">
-          <section aria-labelledby="rodape-pagamento">
+        {/* Row 2 — commercial facts + supplier identification */}
+        <div className="grid gap-12 border-t border-line py-12 lg:grid-cols-12 lg:gap-8">
+          <section aria-labelledby="rodape-pagamento" className="lg:col-span-5">
             <h3 id="rodape-pagamento" className="eyebrow text-mist">
               Pagamento
             </h3>
-            <ul className="mt-5 flex flex-col gap-3 text-[0.875rem] text-ivory/85">
+            <dl className="mt-5 text-[0.8125rem]">
               {pixEnabled ? (
-                <li className="flex items-center gap-3">
-                  <PixIcon size={18} className="shrink-0 text-gold" />
-                  PIX com {formatBps(pixDiscountBps)} de desconto nos produtos elegíveis
-                </li>
+                <div className={factRow}>
+                  <dt className="label text-gold">PIX</dt>
+                  <dd className="text-ivory/90">−{formatBps(pixDiscountBps)} nos produtos elegíveis</dd>
+                </div>
               ) : null}
-              <li className="flex items-center gap-3">
-                <CardIcon size={18} className="shrink-0 text-gold" />
-                Cartão de crédito
-              </li>
-              <li className="flex items-center gap-3">
-                <LockIcon size={18} className="shrink-0 text-gold" />
-                Pagamento concluído no ambiente seguro do provedor; não armazenamos dados de cartão.
-              </li>
-            </ul>
+              <div className={factRow}>
+                <dt className="label text-mist">Cartão</dt>
+                <dd className="text-ivory/90">Crédito, no ambiente do provedor</dd>
+              </div>
+              <div className={factRow}>
+                <dt className="label text-mist">Dados</dt>
+                <dd className="text-ivory/90">Não guardamos dados de cartão</dd>
+              </div>
+            </dl>
+            <div className="mt-8 flex items-center justify-between gap-4 border-y border-line">
+              <span className="eyebrow text-mist">Sons da interface · desligados por padrão</span>
+              <SoundToggle className="-mr-3" />
+            </div>
           </section>
-          <section aria-labelledby="rodape-fornecedor">
+          <section aria-labelledby="rodape-fornecedor" className="lg:col-span-6 lg:col-start-7">
             <h3 id="rodape-fornecedor" className="eyebrow text-mist">
-              Identificação do fornecedor
+              Fornecedor
             </h3>
             <SupplierDetails compact className="mt-5 text-[0.8125rem]" />
           </section>
         </div>
 
-        <div className="flex flex-col items-start justify-between gap-6 border-t border-line py-8 sm:flex-row sm:items-center">
-          <Wordmark decorative tone="mono" className="h-3 w-auto text-ivory/70" />
-          <p className="text-[0.75rem] text-mist">
-            © {year} {store.brandName}. Todos os direitos reservados.
+        {/* Row 3 — signature */}
+        <div className="flex flex-col gap-5 border-t border-line py-8 sm:flex-row sm:items-center sm:justify-between">
+          <Wordmark decorative className="h-[0.7rem] w-auto text-ivory/80" />
+          <p className="eyebrow flex flex-wrap gap-x-5 gap-y-1 text-mist">
+            <span>
+              © {year} {store.brandName}
+            </span>
+            {demoMode ? <span>Fotos: renders 3D ilustrativos</span> : null}
           </p>
         </div>
       </div>
