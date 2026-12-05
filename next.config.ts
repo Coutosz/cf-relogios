@@ -31,11 +31,6 @@ const nextConfig: NextConfig = {
     imageSizes: [96, 160, 256, 384, 512],
     localPatterns: [{ pathname: "/products/**" }, { pathname: "/brand/**" }, { pathname: "/media/**" }],
   },
-  experimental: {
-    serverActions: {
-      bodySizeLimit: "6mb", // product image uploads in the admin panel
-    },
-  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

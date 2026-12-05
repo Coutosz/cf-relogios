@@ -43,7 +43,6 @@ const ALL_ACTIONS: [string, () => Promise<unknown>][] = [
   ["deleteProduct", () => productActions.deleteProduct(1, initialFormState, formData({ confirm: "on" }))],
   ["createVariant", () => productActions.createVariant(1, initialFormState, formData({}))],
   ["updateVariant", () => productActions.updateVariant(1, initialFormState, formData({}))],
-  ["uploadProductImage", () => productActions.uploadProductImage(1, initialFormState, formData({}))],
   ["updateProductImage", () => productActions.updateProductImage(1, initialFormState, formData({}))],
   ["createCategory", () => categoryActions.createCategory(initialFormState, formData({}))],
   ["updateCategory", () => categoryActions.updateCategory(1, initialFormState, formData({}))],

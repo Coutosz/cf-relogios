@@ -8,7 +8,7 @@ import type { AdminFormState } from "@/components/admin/form-state";
 import { audit, requireAdmin, requireOwner } from "@/server/auth/session";
 import { getDb } from "@/server/db/client";
 import { categories, orderItems, productImages, products, productVariants, type ProductSpec } from "@/server/db/schema";
-import { deleteMediaFile, processProductImage, saveProductImage, UploadError } from "@/server/media/storage";
+import { deleteMediaFile } from "@/server/media/storage";
 import {
   checkbox,
   fail,
@@ -23,6 +23,7 @@ import {
   zOptionalText,
   zSlug,
 } from "./forms";
+import { altSchema, refreshIllustrativeFlag } from "./product-images";
 
 const idSchema = z.coerce.number().int().positive().max(2_147_483_647);
 
@@ -292,51 +293,7 @@ export async function updateVariant(variantId: number, _prev: AdminFormState, fd
 
 /* ------------------------------- images ------------------------------- */
 
-const altSchema = z.string().trim().min(3, "Descreva a imagem (texto alternativo).").max(200, "Máximo de 200 caracteres.");
-
-/** Real photos replace the illustrative flag; it comes back only when no uploaded photo is left. */
-async function refreshIllustrativeFlag(productId: number) {
-  const db = await getDb();
-  const images = await db.select({ url: productImages.url }).from(productImages).where(eq(productImages.productId, productId));
-  const hasUploaded = images.some((i) => i.url.startsWith("/media/"));
-  await db.update(products).set({ illustrativeImages: !hasUploaded }).where(eq(products.id, productId));
-}
-
-export async function uploadProductImage(productId: number, _prev: AdminFormState, fd: FormData): Promise<AdminFormState> {
-  const admin = await requireAdmin();
-  const id = idSchema.parse(productId);
-  const alt = altSchema.safeParse(field(fd, "alt"));
-  if (!alt.success) return fail("Revise os campos destacados.", { alt: alt.error.issues[0]!.message });
-  const file = fd.get("file");
-  if (!(file instanceof File) || file.size === 0) return fail("Selecione uma imagem.", { file: "Selecione uma imagem." });
-
-  const db = await getDb();
-  const [exists] = await db.select({ id: products.id }).from(products).where(eq(products.id, id));
-  if (!exists) return fail("Produto não encontrado.");
-
-  let url: string;
-  let size: { width: number; height: number };
-  try {
-    if (file.size > 5 * 1024 * 1024) throw new UploadError("A imagem deve ter no máximo 5 MB.");
-    const processed = await processProductImage(Buffer.from(await file.arrayBuffer()));
-    url = await saveProductImage(processed);
-    size = { width: processed.width, height: processed.height };
-  } catch (error) {
-    if (error instanceof UploadError) return fail(error.message, { file: error.message });
-    throw error;
-  }
-
-  const images = await db.select({ position: productImages.position }).from(productImages).where(eq(productImages.productId, id));
-  const position = images.reduce((max, i) => Math.max(max, i.position + 1), 0);
-  const [row] = await db
-    .insert(productImages)
-    .values({ productId: id, url, alt: alt.data, width: size.width, height: size.height, position })
-    .returning({ id: productImages.id });
-  await refreshIllustrativeFlag(id);
-  await audit(admin, "image.upload", "product_image", row!.id);
-  revalidateCatalog();
-  return ok("Imagem enviada e convertida para WebP.");
-}
+// Uploads go through POST /api/admin/products/[id]/images (SEC-14: own body limit and Origin check).
 
 export async function updateProductImage(imageId: number, _prev: AdminFormState, fd: FormData): Promise<AdminFormState> {
   const admin = await requireAdmin();

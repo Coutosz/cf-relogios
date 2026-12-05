@@ -48,6 +48,7 @@ const SERVER_ACTION_FILES = [
 
 /** Route handlers and how each one is protected. */
 const ROUTE_HANDLERS: Record<string, string> = {
+  "src/app/api/admin/products/[id]/images/route.ts": "Origin = SITE_URL (CSRF) + requireAdmin() + own 5 MB body limit",
   "src/app/api/cron/expire-orders/route.ts": "Bearer CRON_SECRET (constant time)",
   "src/app/api/newsletter/unsubscribe/route.ts": "GET only redirects to the confirmation page; POST: random token + rate limit, same answer always",
   "src/app/api/webhooks/mercadopago/route.ts": "HMAC x-signature + re-fetch from the API",
@@ -71,6 +72,20 @@ describe("attack surface inventory", () => {
     for (const page of pages) {
       expect(readFileSync(page, "utf8"), rel(page)).toMatch(/await require(Admin|Owner)\(\)/);
     }
+  });
+
+  it("keeps admin route handlers behind requireAdmin() and an Origin check", () => {
+    const routes = Object.keys(ROUTE_HANDLERS).filter((f) => f.startsWith("src/app/api/admin/"));
+    expect(routes.length).toBeGreaterThan(0);
+    for (const route of routes) {
+      const code = readFileSync(path.join(ROOT, route), "utf8");
+      expect(code, route).toMatch(/await requireAdmin\(\)/);
+      expect(code, route).toMatch(/headers\.get\("origin"\)/);
+    }
+  });
+
+  it("leaves the server action body limit at Next's default (uploads have their own route)", () => {
+    expect(readFileSync(path.join(ROOT, "next.config.ts"), "utf8")).not.toMatch(/bodySizeLimit/);
   });
 
   it("never exposes server environment variables to the browser bundle", () => {

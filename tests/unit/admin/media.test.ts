@@ -8,11 +8,13 @@ import { formData, signInAs } from "../../helpers/admin";
 import { resetTestDb, setupTestDb } from "../../helpers/db";
 import { seedStore, setEnv } from "../../helpers/fixtures";
 import { mockRequest } from "../../helpers/next-headers";
+import { POST as uploadPOST } from "@/app/api/admin/products/[id]/images/route";
 import { GET as mediaGET } from "@/app/media/[...path]/route";
 import { initialFormState } from "@/components/admin/form-state";
-import { updateProductImage, uploadProductImage } from "@/server/admin/product-actions";
+import { updateProductImage } from "@/server/admin/product-actions";
+import { imageUploadNotice } from "@/server/admin/product-images";
 import { getDb } from "@/server/db/client";
-import { productImages, products } from "@/server/db/schema";
+import { adminAuditLog, productImages, products } from "@/server/db/schema";
 import { MAX_UPLOAD_BYTES, processProductImage, resolveMediaPath, UploadError } from "@/server/media/storage";
 import { __resetRateLimits } from "@/server/security/rate-limit";
 
@@ -21,9 +23,11 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }
 
 let uploadDir: string;
 
+const ORIGIN = "https://loja.example";
+
 beforeAll(async () => {
   uploadDir = await mkdtemp(path.join(os.tmpdir(), "cf-uploads-"));
-  setEnv({ UPLOAD_DIR: uploadDir });
+  setEnv({ UPLOAD_DIR: uploadDir, SITE_URL: ORIGIN });
   await setupTestDb();
 });
 afterAll(async () => {
@@ -33,8 +37,16 @@ beforeEach(async () => {
   await resetTestDb();
   __resetRateLimits();
   mockRequest.reset();
-  setEnv({ UPLOAD_DIR: uploadDir });
+  setEnv({ UPLOAD_DIR: uploadDir, SITE_URL: ORIGIN });
 });
+
+/** POST /api/admin/products/[id]/images as the admin's browser would send it. */
+function upload(productId: number | string, fields: Record<string, string | File>, headers: Record<string, string> = { origin: ORIGIN }) {
+  const request = new Request(`${ORIGIN}/api/admin/products/${productId}/images`, { method: "POST", body: formData(fields), headers });
+  return uploadPOST(request, { params: Promise.resolve({ id: String(productId) }) });
+}
+
+const location = (res: Response) => res.headers.get("location");
 
 const solid = (width: number, height: number) => sharp({ create: { width, height, channels: 3, background: { r: 180, g: 140, b: 60 } } });
 
@@ -107,8 +119,10 @@ describe("image upload and /media route", () => {
 
     const jpeg = await solid(800, 1000).jpeg().toBuffer();
     const file = new File([new Uint8Array(jpeg)], "../../foto.php.jpg", { type: "application/x-php" });
-    const res = await uploadProductImage(product.id, initialFormState, formData({ alt: "Relógio de frente", file }));
-    expect(res.status).toBe("success");
+    const res = await upload(product.id, { alt: "Relógio de frente", file });
+    expect(res.status).toBe(303);
+    expect(location(res)).toBe(`/admin/produtos/${product.id}?imagem=enviada#imagens`);
+    expect(await db.select().from(adminAuditLog).where(eq(adminAuditLog.action, "image.upload"))).toHaveLength(1);
 
     const [image] = await db.select().from(productImages).where(eq(productImages.productId, product.id));
     expect(image).toMatchObject({ alt: "Relógio de frente", width: 800, height: 1000, position: 0 });
@@ -135,8 +149,8 @@ describe("image upload and /media route", () => {
     const { product } = await seedStore();
     await signInAs("staff");
     const file = new File(["<script>alert(1)</script>"], "foto.jpg", { type: "image/jpeg" });
-    const res = await uploadProductImage(product.id, initialFormState, formData({ alt: "Foto", file }));
-    expect(res).toMatchObject({ status: "error", fieldErrors: { file: expect.any(String) } });
+    const res = await upload(product.id, { alt: "Foto", file });
+    expect(location(res)).toBe(`/admin/produtos/${product.id}?imagem=invalida#imagens`);
     expect(await (await getDb()).select().from(productImages)).toHaveLength(0);
   });
 
@@ -144,5 +158,74 @@ describe("image upload and /media route", () => {
     const res = await mediaGET(new Request("http://localhost/media/x"), { params: Promise.resolve({ path: ["..", "..", "package.json"] }) });
     expect(res.status).toBe(404);
     expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+  });
+});
+
+describe("SEC-14: upload route POST /api/admin/products/[id]/images", () => {
+  const jpeg = () => solid(40, 50).jpeg().toBuffer();
+  const photo = async () => new File([new Uint8Array(await jpeg())], "foto.jpg", { type: "image/jpeg" });
+
+  it("sends anonymous requests to the login page (303, so the browser does not re-POST)", async () => {
+    const { product } = await seedStore();
+    const res = await upload(product.id, { alt: "Foto de frente", file: await photo() });
+    expect(res.status).toBe(303);
+    expect(location(res)).toBe("/admin/login");
+    expect(await (await getDb()).select().from(productImages)).toHaveLength(0);
+  });
+
+  it("refuses requests from another origin or without Origin (CSRF), even with a valid session", async () => {
+    const { product } = await seedStore();
+    await signInAs("owner");
+    const attempts: Record<string, string>[] = [{ origin: "https://atacante.example" }, { origin: "null" }, { origin: "http://loja.example" }, {}];
+    for (const headers of attempts) {
+      const res = await upload(product.id, { alt: "Foto de frente", file: await photo() }, headers);
+      expect(res.status, JSON.stringify(headers)).toBe(403);
+    }
+    expect(await (await getDb()).select().from(productImages)).toHaveLength(0);
+  });
+
+  it("enforces its own 5 MB body limit (declared length and counted stream)", async () => {
+    const { product } = await seedStore();
+    await signInAs("owner");
+    const big = new File([new Uint8Array(MAX_UPLOAD_BYTES + 128 * 1024)], "grande.jpg", { type: "image/jpeg" });
+
+    // Declared too large: refused before reading.
+    const declared = await upload(product.id, { alt: "Foto", file: await photo() }, { origin: ORIGIN, "content-length": String(50 * 1024 * 1024) });
+    expect(declared.status).toBe(413);
+    // No Content-Length (streamed) or a false small one: the reader stops at the limit.
+    expect((await upload(product.id, { alt: "Foto", file: big })).status).toBe(413);
+    expect((await upload(product.id, { alt: "Foto", file: big }, { origin: ORIGIN, "content-length": "1000" })).status).toBe(413);
+    // A browser form navigation gets the product page with the message instead.
+    const nav = await upload(product.id, { alt: "Foto", file: big }, { origin: ORIGIN, "sec-fetch-mode": "navigate" });
+    expect(nav.status).toBe(303);
+    expect(location(nav)).toBe(`/admin/produtos/${product.id}?imagem=grande#imagens`);
+    // Just over 5 MB of file fits the multipart margin but is still refused by the image check.
+    const justOver = new File([new Uint8Array(MAX_UPLOAD_BYTES + 1)], "quase.jpg", { type: "image/jpeg" });
+    expect(location(await upload(product.id, { alt: "Foto", file: justOver }))).toBe(`/admin/produtos/${product.id}?imagem=grande#imagens`);
+    expect(await (await getDb()).select().from(productImages)).toHaveLength(0);
+  });
+
+  it("validates the form and the product", async () => {
+    const { product } = await seedStore();
+    await signInAs("staff");
+    expect(location(await upload(product.id, { alt: "x", file: await photo() }))).toBe(`/admin/produtos/${product.id}?imagem=alt#imagens`);
+    expect(location(await upload(product.id, { alt: "Foto de frente" }))).toBe(`/admin/produtos/${product.id}?imagem=arquivo#imagens`);
+    expect((await upload(999_999, { alt: "Foto de frente", file: await photo() })).status).toBe(404);
+    expect((await upload("1;drop", { alt: "Foto de frente", file: await photo() })).status).toBe(404);
+
+    const json = new Request(`${ORIGIN}/api/admin/products/${product.id}/images`, {
+      method: "POST",
+      body: JSON.stringify({ alt: "Foto" }),
+      headers: { origin: ORIGIN, "content-type": "application/json" },
+    });
+    expect((await uploadPOST(json, { params: Promise.resolve({ id: String(product.id) }) })).status).toBe(415);
+    expect(await (await getDb()).select().from(productImages)).toHaveLength(0);
+  });
+
+  it("maps result codes to the notices on the product page", () => {
+    expect(imageUploadNotice("enviada")).toEqual({ ok: true, message: expect.stringMatching(/WebP/) });
+    expect(imageUploadNotice("grande")).toEqual({ ok: false, message: expect.stringMatching(/5 MB/) });
+    expect(imageUploadNotice("formato")?.ok).toBe(false);
+    for (const code of [undefined, "", "toString", "constructor", "<script>", ["enviada"]]) expect(imageUploadNotice(code)).toBeNull();
   });
 });

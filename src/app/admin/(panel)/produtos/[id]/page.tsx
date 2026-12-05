@@ -15,8 +15,8 @@ import {
   updateProduct,
   updateProductImage,
   updateVariant,
-  uploadProductImage,
 } from "@/server/admin/product-actions";
+import { imageUploadNotice } from "@/server/admin/product-images";
 import { requireAdmin } from "@/server/auth/session";
 import { getDb } from "@/server/db/client";
 import { categories, orderItems, productImages, products, productVariants } from "@/server/db/schema";
@@ -46,7 +46,9 @@ export default async function EditProductPage({ params, searchParams }: Props) {
   const orderCount = orderRows[0]?.orderCount ?? 0;
   const isOwner = admin.role === "owner";
   const illustrativeLeft = images.filter((i) => !i.url.startsWith("/media/")).length;
-  const created = (await searchParams).ok === "criado";
+  const query = await searchParams;
+  const created = query.ok === "criado";
+  const uploadNotice = imageUploadNotice(query.imagem);
 
   return (
     <>
@@ -117,6 +119,7 @@ export default async function EditProductPage({ params, searchParams }: Props) {
         </Card>
 
         <Card
+          id="imagens"
           title="Imagens"
           description="JPEG, PNG ou WebP de até 5 MB. As imagens são verificadas, convertidas para WebP (máx. 2000 px) e têm os metadados (EXIF/GPS) removidos."
         >
@@ -127,6 +130,7 @@ export default async function EditProductPage({ params, searchParams }: Props) {
               Ainda há {illustrativeLeft} imagem(ns) ilustrativa(s) neste produto. Exclua-as para que a loja mostre só fotos reais.
             </p>
           ) : null}
+          {uploadNotice ? <Notice tone={uploadNotice.ok ? "success" : "danger"}>{uploadNotice.message}</Notice> : null}
           <ul className="grid gap-3">
             {images.map((img, index) => (
               <li key={img.id} className="border border-line p-3">
@@ -160,10 +164,13 @@ export default async function EditProductPage({ params, searchParams }: Props) {
               </li>
             ))}
           </ul>
-          <AdminForm
-            action={uploadProductImage.bind(null, product.id)}
-            label="Enviar imagem"
+          {/* Plain form to the upload route (SEC-14): works without JavaScript; the route answers
+              with a 303 back here carrying ?imagem=<resultado>. */}
+          <form
+            method="post"
+            action={`/api/admin/products/${product.id}/images`}
             encType="multipart/form-data"
+            aria-label="Enviar imagem"
             className="mt-4 grid gap-3 border border-dashed border-line p-3 md:grid-cols-[1fr_1fr_auto] md:items-end"
           >
             <FileField name="file" label="Arquivo" accept="image/jpeg,image/png,image/webp" required />
@@ -171,7 +178,7 @@ export default async function EditProductPage({ params, searchParams }: Props) {
             <div>
               <SubmitButton>Enviar</SubmitButton>
             </div>
-          </AdminForm>
+          </form>
         </Card>
 
         {isOwner ? (

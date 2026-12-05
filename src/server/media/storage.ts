@@ -21,15 +21,30 @@ const ALLOWED_FORMATS = new Set(["jpeg", "png", "webp"]);
 const MEDIA_FOLDERS = new Set(["products"]);
 const FILE_RE = /^[A-Za-z0-9_-]{16,64}\.webp$/;
 
+/** Upload problems the admin can fix; the code travels in the redirect after an upload. */
+export const UPLOAD_ERRORS = {
+  arquivo: "Selecione uma imagem.",
+  grande: "A imagem deve ter no máximo 5 MB.",
+  invalida: "Arquivo não reconhecido como imagem válida (use JPEG, PNG ou WebP).",
+  formato: "Formato não permitido. Use JPEG, PNG ou WebP.",
+  processamento: "Não foi possível processar a imagem (arquivo corrompido ou grande demais).",
+} as const;
+export type UploadErrorCode = keyof typeof UPLOAD_ERRORS;
+
 export class UploadError extends Error {
   name = "UploadError";
+  readonly code: UploadErrorCode;
+  constructor(code: UploadErrorCode) {
+    super(UPLOAD_ERRORS[code]);
+    this.code = code;
+  }
 }
 
 export type ProcessedImage = { data: Buffer; width: number; height: number };
 
 export async function processProductImage(input: Buffer): Promise<ProcessedImage> {
-  if (input.length === 0) throw new UploadError("Selecione uma imagem.");
-  if (input.length > MAX_UPLOAD_BYTES) throw new UploadError("A imagem deve ter no máximo 5 MB.");
+  if (input.length === 0) throw new UploadError("arquivo");
+  if (input.length > MAX_UPLOAD_BYTES) throw new UploadError("grande");
 
   let format: string | undefined;
   try {
@@ -37,10 +52,10 @@ export async function processProductImage(input: Buffer): Promise<ProcessedImage
     format = meta.format;
     if (!meta.width || !meta.height) throw new Error("no size");
   } catch {
-    throw new UploadError("Arquivo não reconhecido como imagem válida (use JPEG, PNG ou WebP).");
+    throw new UploadError("invalida");
   }
   if (!format || !ALLOWED_FORMATS.has(format)) {
-    throw new UploadError("Formato não permitido. Use JPEG, PNG ou WebP.");
+    throw new UploadError("formato");
   }
 
   try {
@@ -51,7 +66,7 @@ export async function processProductImage(input: Buffer): Promise<ProcessedImage
       .toBuffer({ resolveWithObject: true });
     return { data, width: info.width, height: info.height };
   } catch {
-    throw new UploadError("Não foi possível processar a imagem (arquivo corrompido ou grande demais).");
+    throw new UploadError("processamento");
   }
 }
 

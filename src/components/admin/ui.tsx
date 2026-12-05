@@ -14,9 +14,21 @@ export function PageHeader({ title, description, actions }: { title: string; des
   );
 }
 
-export function Card({ title, description, children, className = "" }: { title?: string; description?: ReactNode; children: ReactNode; className?: string }) {
+export function Card({
+  id,
+  title,
+  description,
+  children,
+  className = "",
+}: {
+  id?: string;
+  title?: string;
+  description?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <section className={`border border-line bg-ink-2 p-5 ${className}`} aria-label={title}>
+    <section id={id} className={`border border-line bg-ink-2 p-5 ${className}`} aria-label={title}>
       {title ? <h2 className="mb-1 text-sm font-semibold uppercase tracking-wider text-ivory">{title}</h2> : null}
       {description ? <p className="mb-4 text-xs text-mist">{description}</p> : title ? <div className="mb-4" /> : null}
       {children}
