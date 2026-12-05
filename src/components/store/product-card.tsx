@@ -89,7 +89,7 @@ export function ProductCard({
           )}
         </div>
         <div className="mt-4 flex flex-col gap-2.5">
-          <Heading className="caps-x text-[1.125rem] leading-none text-ivory transition-colors group-hover:text-gold sm:text-[1.25rem]">
+          <Heading className="title-x text-[1.1875rem] text-ivory transition-colors group-hover:text-gold sm:text-[1.375rem]">
             {product.name}
           </Heading>
           <PriceBlock
@@ -114,6 +114,8 @@ export function ProductGrid({
   headingLevel,
   morph = true,
   numbered = true,
+  startIndex = 0,
+  layout = "wide",
   className,
 }: {
   products: ProductCardData[];
@@ -121,24 +123,29 @@ export function ProductGrid({
   headingLevel?: "h2" | "h3";
   morph?: boolean;
   numbered?: boolean;
-  /** Only `xl:grid-cols-*` style overrides; the rule pattern assumes 2 / 3 / 4 columns. */
+  /** Number of the first card (catalog pages continue the count). */
+  startIndex?: number;
+  /** wide: 2 / 3 / 4 columns · sidebar (next to the filters): 2 / 3 columns. */
+  layout?: "wide" | "sidebar";
   className?: string;
 }) {
+  const wide = layout === "wide";
   return (
-    <ul className={cn("-mx-2.5 grid grid-cols-2 sm:-mx-3 md:grid-cols-3 xl:-mx-4 xl:grid-cols-4", className)}>
+    <ul className={cn("-mx-2.5 grid grid-cols-2 sm:-mx-3 md:grid-cols-3 xl:-mx-4", wide && "xl:grid-cols-4", className)}>
       {products.map((p, i) => (
         <li
           key={p.id}
           className={cn(
             "border-t border-l border-line px-2.5 pt-3 pb-9 sm:px-3 xl:px-4 xl:pb-12",
             "max-md:[&:nth-child(2n+1)]:border-l-transparent",
-            "md:max-xl:[&:nth-child(3n+1)]:border-l-transparent",
-            "xl:[&:nth-child(4n+1)]:border-l-transparent",
+            wide
+              ? "md:max-xl:[&:nth-child(3n+1)]:border-l-transparent xl:[&:nth-child(4n+1)]:border-l-transparent"
+              : "md:[&:nth-child(3n+1)]:border-l-transparent",
           )}
         >
           <ProductCard
             product={p}
-            index={numbered ? i : undefined}
+            index={numbered ? startIndex + i : undefined}
             priority={i < priorityCount}
             headingLevel={headingLevel}
             morph={morph}

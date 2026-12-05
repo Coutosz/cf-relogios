@@ -51,8 +51,8 @@ export function SiteHeader({ categories }: { categories: Category[] }) {
             <MenuIcon size={22} />
           </IconButton>
           <Link href="/" aria-label="CF Relógios — início" className="group flex items-center gap-2.5 py-2">
-            <Monogram decorative cut="small" className="hidden h-7 w-7 text-ivory sm:block" />
-            <Wordmark decorative className="h-[0.7rem] w-auto text-ivory transition-opacity group-hover:opacity-80 sm:h-[0.8rem]" />
+            <Monogram decorative cut="small" className="h-7 w-7 shrink-0 text-ivory" />
+            <Wordmark decorative className="h-[0.78rem] w-auto text-ivory transition-opacity group-hover:opacity-80 sm:h-[0.85rem]" />
           </Link>
         </div>
 

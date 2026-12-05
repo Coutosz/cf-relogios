@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ViewTransition, type ReactNode } from "react";
-import { MinuteTrack } from "@/components/brand/motifs";
 import { buttonClasses } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon, FilterIcon, SearchIcon } from "@/components/ui/icons";
@@ -24,19 +23,25 @@ type CatalogViewProps = {
   /** Set on collection pages: the category is part of the path, not a filter. */
   fixedCategory?: string;
   header: ReactNode;
+  /** Page size used by the query (keeps the card numbering continuous across pages). */
+  pageSize?: number;
 };
 
-export function CatalogView({ basePath, params, result, categories, fixedCategory, header }: CatalogViewProps) {
+const floating = "border border-line-strong bg-ink-2 shadow-[0_28px_60px_-30px_rgb(0_0_0/0.55)]";
+const pad = (n: number) => String(n).padStart(2, "0");
+
+export function CatalogView({ basePath, params, result, categories, fixedCategory, header, pageSize = 12 }: CatalogViewProps) {
   const href = (patch: Partial<CatalogParams>) => catalogHref(basePath, params, patch);
   const showCategories = !fixedCategory && categories.length > 0;
   const activeCount = activeFilterCount(params, showCategories);
   const currentSort = SORT_OPTIONS.find((o) => o.value === params.ordem) ?? SORT_OPTIONS[0]!;
   const stateKey = catalogHref(basePath, params, { pagina: params.pagina });
 
+  let group = 0;
   const filters = (
     <div className="flex flex-col gap-9">
       {showCategories ? (
-        <FilterGroup title="Coleção">
+        <FilterGroup index={pad(++group)} title="Coleção">
           <FilterLink href={href({ colecao: "" })} active={!params.colecao}>
             Todas
           </FilterLink>
@@ -47,7 +52,7 @@ export function CatalogView({ basePath, params, result, categories, fixedCategor
           ))}
         </FilterGroup>
       ) : null}
-      <FilterGroup title="Preço">
+      <FilterGroup index={pad(++group)} title="Preço">
         <FilterLink href={href({ preco: "" })} active={!params.preco}>
           Qualquer preço
         </FilterLink>
@@ -57,7 +62,7 @@ export function CatalogView({ basePath, params, result, categories, fixedCategor
           </FilterLink>
         ))}
       </FilterGroup>
-      <FilterGroup title="Disponibilidade">
+      <FilterGroup index={pad(++group)} title="Disponibilidade">
         <FilterLink href={href({ estoque: !params.estoque })} active={params.estoque} kind="check">
           Somente em estoque
         </FilterLink>
@@ -66,10 +71,10 @@ export function CatalogView({ basePath, params, result, categories, fixedCategor
   );
 
   return (
-    <div className="mx-auto max-w-[var(--container-page)] px-5 pt-10 lg:px-8 lg:pt-16">
+    <div className="sheet-frame">
       {header}
 
-      <div className="mt-10 flex flex-col gap-4 border-y border-line py-4 md:flex-row md:items-center md:justify-between">
+      <div className="mt-10 flex flex-col gap-2 border-y border-line-strong py-2 md:flex-row md:items-center md:justify-between md:gap-6">
         <form action={basePath} method="get" role="search" className="flex min-w-0 flex-1 items-center gap-3 md:max-w-md">
           <label htmlFor="busca" className="sr-only">
             Buscar relógios
@@ -82,9 +87,9 @@ export function CatalogView({ basePath, params, result, categories, fixedCategor
             defaultValue={params.q}
             key={params.q}
             maxLength={80}
-            placeholder="Buscar por nome ou estilo"
+            placeholder="Nome ou estilo"
             enterKeyHint="search"
-            className="h-11 min-w-0 flex-1 bg-transparent text-[0.9375rem] text-ivory placeholder:text-mist/70 focus:outline-none"
+            className="h-11 min-w-0 flex-1 bg-transparent text-[0.9375rem] text-ivory placeholder:text-mist/80 focus:outline-none"
           />
           {params.colecao && !fixedCategory ? <input type="hidden" name="colecao" value={params.colecao} /> : null}
           {params.preco ? <input type="hidden" name="preco" value={params.preco} /> : null}
@@ -95,16 +100,14 @@ export function CatalogView({ basePath, params, result, categories, fixedCategor
           </button>
         </form>
 
-        <div className="flex items-center justify-between gap-4 md:justify-end">
+        <div className="flex items-center justify-between gap-4 border-t border-line pt-1 md:justify-end md:border-0 md:pt-0">
           <details key={`f-${stateKey}`} className="group/f relative lg:hidden">
             <summary className="label flex h-11 cursor-pointer list-none items-center gap-2 text-ivory [&::-webkit-details-marker]:hidden">
               <FilterIcon size={17} />
               Filtros{activeCount ? ` (${activeCount})` : ""}
               <ChevronDownIcon size={14} className="transition-transform group-open/f:rotate-180" />
             </summary>
-            <div className="absolute left-0 top-full z-30 mt-2 w-[min(20rem,calc(100vw-2.5rem))] border border-line bg-ink-2 p-6 shadow-2xl">
-              {filters}
-            </div>
+            <div className={cn("absolute left-0 top-full z-30 mt-2 w-[min(20rem,calc(100vw-2.5rem))] p-6", floating)}>{filters}</div>
           </details>
 
           <details key={`s-${stateKey}`} className="group/s relative">
@@ -112,14 +115,17 @@ export function CatalogView({ basePath, params, result, categories, fixedCategor
               <span className="text-mist">Ordenar:</span> {currentSort.label}
               <ChevronDownIcon size={14} className="transition-transform group-open/s:rotate-180" />
             </summary>
-            <ul className="absolute right-0 top-full z-30 mt-2 w-56 border border-line bg-ink-2 py-2 shadow-2xl">
-              {SORT_OPTIONS.map((o) => (
+            <ul className={cn("absolute right-0 top-full z-30 mt-2 w-60 py-2", floating)}>
+              {SORT_OPTIONS.map((o, i) => (
                 <li key={o.value}>
                   <Link
                     href={href({ ordem: o.value })}
                     aria-current={o.value === params.ordem ? "true" : undefined}
-                    className="flex h-11 items-center justify-between px-4 text-[0.9375rem] text-ivory/85 hover:bg-ink-3 hover:text-ivory aria-[current=true]:text-gold"
+                    className="flex h-11 items-center gap-3 px-4 text-[0.9375rem] text-ivory/85 hover:bg-ink-3 hover:text-ivory aria-[current=true]:text-gold"
                   >
+                    <span aria-hidden="true" className="num text-[0.6875rem] text-mist">
+                      {pad(i + 1)}
+                    </span>
                     {o.label}
                     {o.value === params.ordem ? <span className="sr-only">(selecionado)</span> : null}
                   </Link>
@@ -130,21 +136,25 @@ export function CatalogView({ basePath, params, result, categories, fixedCategor
         </div>
       </div>
 
-      <div className="mt-10 grid gap-12 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-14">
+      <div className="mt-8 grid gap-10 lg:mt-10 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
         <aside aria-label="Filtros" className="hidden lg:block">
-          <div className="sticky top-28">{filters}</div>
+          <div className="sticky top-24">{filters}</div>
         </aside>
 
         <section aria-labelledby="resultado" className="min-w-0">
-          <div className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-3">
-            <p id="resultado" className="text-[0.875rem] text-mist" aria-live="polite">
-              {result.total === 0
-                ? "Nenhum relógio encontrado"
-                : `${result.total} ${result.total === 1 ? "relógio" : "relógios"}`}
+          <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+            <p id="resultado" className="eyebrow text-mist" aria-live="polite">
+              {result.total === 0 ? (
+                "Nenhum relógio encontrado"
+              ) : (
+                <>
+                  <span className="text-ivory">{pad(result.total)}</span> {result.total === 1 ? "relógio" : "relógios"}
+                </>
+              )}
               {params.q ? (
                 <>
                   {" "}
-                  para <span className="text-ivory">“{params.q}”</span>
+                  para <span className="text-ivory normal-case">“{params.q}”</span>
                 </>
               ) : null}
             </p>
@@ -154,7 +164,13 @@ export function CatalogView({ basePath, params, result, categories, fixedCategor
           <ViewTransition key={stateKey} enter="grid-swap" exit="grid-swap" default="none">
             <div>
               {result.items.length ? (
-                <ProductGrid products={result.items} priorityCount={4} headingLevel="h2" />
+                <ProductGrid
+                  products={result.items}
+                  priorityCount={4}
+                  headingLevel="h2"
+                  layout="sidebar"
+                  startIndex={(result.page - 1) * pageSize}
+                />
               ) : (
                 <EmptyState basePath={basePath} hasFilters={activeCount > 0 || Boolean(params.q)} />
               )}
@@ -170,11 +186,16 @@ export function CatalogView({ basePath, params, result, categories, fixedCategor
   );
 }
 
-function FilterGroup({ title, children }: { title: string; children: ReactNode }) {
+function FilterGroup({ index, title, children }: { index: string; title: string; children: ReactNode }) {
   return (
     <div>
-      <h2 className="eyebrow text-mist">{title}</h2>
-      <ul className="mt-4 flex flex-col gap-1">{children}</ul>
+      <h2 className="eyebrow flex gap-2 border-b border-line pb-3 text-mist">
+        <span aria-hidden="true" className="text-gold">
+          {index}
+        </span>
+        {title}
+      </h2>
+      <ul className="mt-3 flex flex-col">{children}</ul>
     </div>
   );
 }
@@ -203,7 +224,7 @@ function FilterLink({
           className={cn(
             "relative inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center border transition-colors",
             kind === "radio" ? "rounded-full" : "",
-            active ? "border-gold" : "border-line-strong group-hover/l:border-mist",
+            active ? "border-gold" : "border-control group-hover/l:border-ivory",
           )}
         >
           <span
@@ -214,7 +235,7 @@ function FilterLink({
             )}
           />
         </span>
-        {children}
+        <span className="transition-transform duration-[220ms] ease-precise group-hover/l:translate-x-0.5">{children}</span>
         {active ? <span className="sr-only">(selecionado)</span> : null}
       </Link>
     </li>
@@ -258,15 +279,13 @@ function ActiveChips({ basePath, params, categories }: { basePath: string; param
 
 function EmptyState({ basePath, hasFilters }: { basePath: string; hasFilters: boolean }) {
   return (
-    <div className="flex flex-col items-center border border-line px-6 py-20 text-center">
-      <MinuteTrack className="w-40" />
-      <p className="mt-10 font-serif text-display-sm">Nada por aqui — ainda.</p>
+    <div className="flex flex-col items-start border-t border-line-strong py-16">
+      <p className="eyebrow text-gold">00 resultados</p>
+      <p className="caps-x mt-5 text-display-sm text-ivory">Nenhum relógio encontrado</p>
       <p className="mt-3 max-w-sm text-[0.9375rem] text-mist">
-        {hasFilters
-          ? "Nenhum relógio corresponde a esta combinação. Ajuste os filtros ou veja a coleção completa."
-          : "Ainda não há relógios publicados nesta seção."}
+        {hasFilters ? "Ajuste os filtros ou veja o catálogo completo." : "Ainda não há relógios publicados nesta seção."}
       </p>
-      <div className="mt-8 flex flex-wrap justify-center gap-3">
+      <div className="mt-8 flex flex-wrap gap-3">
         {hasFilters ? (
           <Link href={basePath} className={buttonClasses({ variant: "secondary" })}>
             Limpar filtros
@@ -289,9 +308,9 @@ function Pagination({ href, page, pageCount }: { href: (n: number) => string; pa
     if (i > 0 && n - pages[i - 1]! > 1) withGaps.push("gap");
     withGaps.push(n);
   });
-  const cell = "inline-flex h-11 min-w-11 items-center justify-center px-3 text-[0.9375rem] transition-colors";
+  const cell = "num inline-flex h-11 min-w-11 items-center justify-center px-3 text-[0.875rem] transition-colors";
   return (
-    <nav aria-label="Paginação" className="mt-16 flex items-center justify-center gap-1 border-t border-line pt-8">
+    <nav aria-label="Paginação" className="mt-12 flex items-center justify-between gap-1 border-t border-line-strong pt-6">
       {page > 1 ? (
         <Link href={href(page - 1)} className={cn(cell, "text-ivory hover:text-gold")} aria-label="Página anterior">
           <ChevronLeftIcon size={16} />
@@ -313,9 +332,12 @@ function Pagination({ href, page, pageCount }: { href: (n: number) => string; pa
                 href={href(n)}
                 aria-current={n === page ? "page" : undefined}
                 aria-label={`Página ${n}`}
-                className={cn(cell, "tabular text-ivory/80 hover:text-ivory aria-[current=page]:border-b aria-[current=page]:border-gold aria-[current=page]:text-gold")}
+                className={cn(
+                  cell,
+                  "text-ivory/80 hover:text-ivory aria-[current=page]:border-t aria-[current=page]:border-gold aria-[current=page]:text-gold",
+                )}
               >
-                {n}
+                {pad(n)}
               </Link>
             </li>
           ),
