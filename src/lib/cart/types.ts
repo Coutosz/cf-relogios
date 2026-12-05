@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import type { CouponStatus, PaymentMethod, PricingResult } from "@/lib/pricing";
 
 /** What the browser stores: only identifiers and quantities — never prices. */

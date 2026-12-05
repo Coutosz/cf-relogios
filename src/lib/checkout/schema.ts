@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { isValidCpf, isValidPhone, onlyDigits, UFS } from "@/lib/br";
 import { cartEntriesSchema } from "@/lib/cart/types";
 
