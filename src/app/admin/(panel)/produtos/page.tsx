@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { and, asc, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, or, sql, type SQL } from "drizzle-orm";
 import { inputClass, buttonClass } from "@/components/admin/styles";
 import { Badge, ButtonLink, EmptyState, Notice, PageHeader, Pagination, Table, Td, Th } from "@/components/admin/ui";
 import { formatBRL } from "@/lib/money";
 import { requireAdmin } from "@/server/auth/session";
+import { foldedContains } from "@/server/catalog/text-search";
 import { getDb } from "@/server/db/client";
 import { categories, productImages, products, productVariants } from "@/server/db/schema";
 
@@ -24,8 +25,8 @@ export default async function AdminProductsPage({ searchParams }: Props) {
 
   const where: SQL[] = [];
   if (q) {
-    const term = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
-    where.push(or(ilike(products.name, term), ilike(products.slug, term))!);
+    // Same matching as the store: ignores case and accents ("ambar" finds "Âmbar").
+    where.push(or(foldedContains(products.name, q), foldedContains(products.slug, q))!);
   }
   if (status === "ativos") where.push(eq(products.active, true));
   if (status === "inativos") where.push(eq(products.active, false));

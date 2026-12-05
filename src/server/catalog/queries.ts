@@ -1,18 +1,14 @@
 import "server-only";
-import { and, asc, count, desc, eq, gte, ilike, inArray, lte, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import { cache } from "react";
 import { pixUnitPrice } from "@/lib/pricing";
 import { getDb } from "@/server/db/client";
 import { categories, orderItems, orders, productImages, products, productVariants } from "@/server/db/schema";
 import { getPricingRules } from "@/server/settings";
+import { foldedColumn, foldedContains } from "./text-search";
 import type { CatalogQuery, ProductCard, ProductDetail } from "./types";
 
 export type { CatalogQuery, ProductCard, ProductDetail } from "./types";
-
-/** Escapes LIKE wildcards so user input is matched literally. */
-function likeTerm(term: string) {
-  return `%${term.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
-}
 
 type ProductRow = typeof products.$inferSelect & {
   category: typeof categories.$inferSelect | null;
@@ -67,7 +63,8 @@ export async function listProducts(query: CatalogQuery) {
   const where: SQL[] = [eq(products.active, true)];
   const term = query.q?.trim().slice(0, 80);
   if (term) {
-    where.push(or(ilike(products.name, likeTerm(term)), ilike(products.shortDescription, likeTerm(term)))!);
+    // Ignores case, accents and hyphens ("ebano" finds "Ébano"); wildcards are matched literally.
+    where.push(or(foldedContains(products.name, term), foldedContains(products.shortDescription, term))!);
   }
   if (query.category) {
     const cat = await db.select({ id: categories.id }).from(categories).where(eq(categories.slug, query.category));
@@ -91,7 +88,8 @@ export async function listProducts(query: CatalogQuery) {
       case "newest":
         return [desc(products.createdAt), desc(products.id)];
       case "name":
-        return [asc(products.name)];
+        // Portuguese-friendly A–Z on any collation ("Âmbar" before "Basalto", not after "Z").
+        return [asc(foldedColumn(products.name)), asc(products.id)];
       default:
         return [desc(products.featured), desc(products.createdAt), asc(products.id)];
     }
