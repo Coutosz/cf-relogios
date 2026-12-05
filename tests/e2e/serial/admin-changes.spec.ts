@@ -108,10 +108,10 @@ test.describe("painel → loja", () => {
     const png = await sharp({ create: { width: 800, height: 1000, channels: 3, background: { r: 30, g: 30, b: 34 } } })
       .png()
       .toBuffer();
-    const upload = admin.getByRole("form", { name: "Enviar imagem" });
-    await upload.getByLabel("Arquivo").setInputFiles({ name: "ensaio-1.png", mimeType: "image/png", buffer: png });
-    await upload.getByLabel("Texto alternativo", { exact: true }).fill("Ensaio 1 — foto de teste");
-    await upload.getByRole("button", { name: "Enviar" }).click();
+    const upload = adminForm(admin, "Enviar imagem");
+    await upload.field("Arquivo").setInputFiles({ name: "ensaio-1.png", mimeType: "image/png", buffer: png });
+    await upload.field("Texto alternativo").fill("Ensaio 1 — foto de teste");
+    await upload.submit("Enviar").click();
     await admin.waitForURL(/imagem=/);
     await expect(admin.getByRole("main").getByRole("img", { name: "Ensaio 1 — foto de teste" }).first()).toBeVisible();
 
