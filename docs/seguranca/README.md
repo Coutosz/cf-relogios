@@ -47,21 +47,21 @@ consulta à API valem, o corpo da notificação não); proxy/plataforma → apli
 | Produção “falha fechada” | Sem `DATABASE_URL` não sobe; `PAYMENT_PROVIDER=fake` recusado; com Mercado Pago exige `SITE_URL` HTTPS pública | `src/server/env.ts`, `tests/unit/security/env.test.ts` |
 | Login do painel | argon2id (19 MiB, 2 iterações); limite por IP (20/15 min) e por e-mail (5/15 min); erro genérico; verificação com hash fictício para e-mail inexistente | `src/server/admin/auth-actions.ts`, `src/server/auth/password.ts` |
 | Sessão | Token aleatório de 256 bits no cookie (`HttpOnly`, `SameSite=Strict`, `Secure` e prefixo `__Host-` em produção), só o SHA-256 no banco, validade de 8 h, sessões apagadas ao redefinir senha | `src/server/auth/session.ts`, `scripts/create-admin.ts` |
-| Autorização | `requireAdmin()` em toda página, layout e server action do painel; `requireOwner()` para configurações, auditoria e ações destrutivas; o `proxy.ts` só redireciona (UX) | `src/server/auth/session.ts`; teste que **enumera** todas as ações exportadas: `tests/unit/security/inventory.test.ts` e `tests/unit/admin/admin.test.ts` |
+| Autorização | `requireAdmin()` em toda página, layout, server action e rota do painel; `requireOwner()` para configurações, auditoria e ações destrutivas; o `proxy.ts` só redireciona (UX) | `src/server/auth/session.ts`; teste que **enumera** todas as ações exportadas: `tests/unit/security/inventory.test.ts` e `tests/unit/admin/admin.test.ts` |
 | Auditoria | `admin_audit_log` (quem, ação, entidade, quando — sem dados pessoais) | `src/server/auth/session.ts` |
 | IDOR em pedidos | `/pedido/{uuid}?t={token}`: token de 256 bits, banco guarda só o SHA-256, comparação em tempo constante, mesma resposta para “não existe” e “token errado”, dados mascarados | `src/server/orders/public.ts` |
 | Validação de entrada | Zod em checkout, carrinho, newsletter, LGPD e formulários do painel; ids ligados (`bind`) revalidados no servidor | `src/lib/checkout/schema.ts`, `src/lib/cart/types.ts`, `src/server/**/actions.ts` |
 | SQL | Só Drizzle parametrizado; `LIKE` com `\`, `%` e `_` escapados nas buscas | `src/server/catalog/queries.ts`, páginas do painel |
 | XSS | React escapa a saída; único `dangerouslySetInnerHTML` é o JSON-LD do produto, com `<` escapado | `src/app/(store)/relogios/[slug]/page.tsx` |
 | CSP | Nonce novo por requisição + `'strict-dynamic'`, sem `'unsafe-eval'` em produção, `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'none'`, `upgrade-insecure-requests`. Todas as páginas são renderizadas por requisição (necessário para o nonce) | `src/proxy.ts`, `tests/unit/security/proxy.test.ts` |
-| Cabeçalhos | HSTS (produção), `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, COOP; `no-store` + `noindex` em `/admin`, `/pedido`, `/checkout`, `/pagamento-teste`; sem `X-Powered-By` | `next.config.ts`, `src/proxy.ts` |
+| Cabeçalhos | HSTS (produção), `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, COOP; `no-store` + `noindex` em `/admin`, `/pedido`, `/checkout`, `/pagamento-teste`, `/newsletter/cancelar`; sem `X-Powered-By` | `next.config.ts`, `src/proxy.ts` |
 | CORS | Nenhuma rota envia `Access-Control-Allow-Origin` (negado por padrão) | — |
-| CSRF | Server actions: verificação de origem do Next.js + cookie `SameSite=Strict`; rotas que mudam estado exigem segredo (cron), assinatura (webhook) ou token aleatório (descadastro) | — |
+| CSRF | Server actions: verificação de origem do Next.js + cookie `SameSite=Strict`; upload do painel: `Origin` igual à origem de `SITE_URL` + cookie `SameSite=Strict`; rotas que mudam estado exigem segredo (cron), assinatura (webhook) ou token aleatório (descadastro, só por `POST`) | `src/app/api/admin/products/[id]/images/route.ts` |
 | Pagamentos | Webhook: HMAC-SHA256 em tempo constante, `ts` com tolerância de 10 min, pagamento **buscado de novo na API**; valor (centavos), moeda (BRL), meio (PIX) e referência conferidos; idempotência por índice único `(provider, payment_id, status)` na mesma transação; segundo pagamento aprovado vira revisão (cobrança duplicada); nenhum dado de cartão passa pela loja | `src/server/payments/**`, `src/app/api/webhooks/mercadopago/route.ts` |
 | Dublê de pagamento | `/pagamento-teste` responde 404 em produção; pedido precisa ser do provedor `fake` e o token conferido | `src/server/payments/fake-checkout.ts` |
 | Cron | `Authorization: Bearer ${CRON_SECRET}` comparado em tempo constante; 503 sem segredo | `src/app/api/cron/expire-orders/route.ts` |
-| Uploads | Decodificação com sharp (JPEG/PNG/WebP, ≤ 5 MB, ≤ 50 MP), reencode WebP sem EXIF/GPS, nome aleatório, sem SVG; servidos com caminho em lista de permissão, `nosniff`, `CSP: default-src 'none'; sandbox` | `src/server/media/storage.ts`, `src/app/media/[...path]/route.ts` |
-| Limite de tentativas | Login, checkout, cotação, CEP, newsletter, LGPD, descadastro, dublê. IP lido da direita do `X-Forwarded-For` (`TRUSTED_PROXY_HOPS`), IPv6 agrupado por /64, número de chaves limitado | `src/server/security/rate-limit.ts`, `tests/unit/security/rate-limit.test.ts` |
+| Uploads | Rota própria `POST /api/admin/products/{id}/images` com limite de corpo de 5 MB + margem (Content-Length e stream contado); server actions no limite padrão de 1 MB. Decodificação com sharp (JPEG/PNG/WebP, ≤ 5 MB, ≤ 50 MP), reencode WebP sem EXIF/GPS, nome aleatório, sem SVG; servidos com caminho em lista de permissão, `nosniff`, `CSP: default-src 'none'; sandbox` | `src/app/api/admin/products/[id]/images/route.ts`, `src/server/media/storage.ts`, `src/app/media/[...path]/route.ts` |
+| Limite de tentativas | Login, checkout, cotação, cupons inválidos (15 por IP/15 min; depois o código é ignorado), CEP, newsletter, LGPD, descadastro, dublê. Até 2 pedidos aguardando pagamento por e-mail/CPF. IP lido da direita do `X-Forwarded-For` (`TRUSTED_PROXY_HOPS`), IPv6 agrupado por /64, número de chaves limitado | `src/server/security/rate-limit.ts`, `tests/unit/security/rate-limit.test.ts` |
 | Logs | Erros registram só nome do erro/HTTP status; tokens, segredos, e-mail e CPF não são logados pelo código da loja (ver risco residual R6) | `src/server/checkout/actions.ts`, `src/server/payments/webhook.ts` |
 | Seed de demonstração | Bloqueado com `NODE_ENV=production` **ou** `DEMO_MODE=false` (salvo `ALLOW_DEMO_SEED=true`) | `scripts/seed.ts` |
 
@@ -79,9 +79,10 @@ ou um `route.ts` novo — revise-o e atualize a lista.
 | `src/server/payments/fake-actions.ts` | Só fora de produção, token do pedido, limite por IP |
 | `src/server/admin/auth-actions.ts` | Limite por IP e por e-mail, argon2id |
 | `src/server/admin/*-actions.ts` (demais) | `requireAdmin()` / `requireOwner()` antes de qualquer leitura de dados |
+| `POST /api/admin/products/{id}/images` | `Origin` = `SITE_URL`, `requireAdmin()`, só multipart, corpo ≤ 5 MB + margem |
 | `POST /api/webhooks/mercadopago` | Assinatura HMAC + consulta à API |
 | `GET/POST /api/cron/expire-orders` | Bearer `CRON_SECRET` |
-| `GET/POST /api/newsletter/unsubscribe?token=…` | Token aleatório, limite por IP, resposta sempre igual |
+| `GET/POST /api/newsletter/unsubscribe?token=…` | `GET` só redireciona para `/newsletter/cancelar` (não muda nada); `POST` cancela: token aleatório, limite por IP, resposta sempre igual |
 | `GET /media/products/{nome}.webp` | Somente leitura, caminho estrito |
 
 ## 3. Checklist de produção
@@ -142,16 +143,16 @@ Marque cada item antes de vender de verdade. Nenhum item é feito automaticament
 
 | Id | Risco | Mitigação atual / recomendação |
 | --- | --- | --- |
-| R1 | Reserva abusiva de estoque: pedidos não pagos seguram unidades até expirar (padrão 60 min); 8 pedidos/10 min por IP | Reduzir a expiração (ex.: 30 min para PIX), limitar pedidos pendentes simultâneos por e-mail/CPF e a quantidade por item conforme o estoque; acompanhar pedidos expirados |
+| R1 | Reserva abusiva de estoque: pedidos não pagos seguram unidades até expirar | **Mitigado (SEC-09):** expiração padrão de 30 min (configurável), no máx. 2 pedidos aguardando pagamento por e-mail **ou** CPF, 8 pedidos/10 min por IP. Resta: quem varia e-mail, CPF e IP ainda reserva; limitar a quantidade por item conforme o estoque e acompanhar pedidos expirados |
 | R2 | Limite em memória não é compartilhado entre instâncias | Ver checklist (Redis/Upstash) |
-| R3 | Newsletter sem confirmação por e-mail (*double opt-in*): qualquer pessoa pode inscrever o e-mail de outra | Implementar confirmação antes do primeiro envio de e-mail marketing |
-| R4 | Descadastro por `GET`: filtros de e-mail que abrem links podem cancelar inscrições | Ao implementar e-mails: página com botão (`POST`) + `List-Unsubscribe-Post` (RFC 8058) |
+| R3 | Newsletter sem confirmação por e-mail (*double opt-in*): qualquer pessoa pode inscrever o e-mail de outra | **Em aberto (SEC-10)** até existir provedor de e-mail: implementar a confirmação antes do primeiro envio de e-mail marketing (ver `docs/arquitetura.md`, Pendências) |
+| R4 | Descadastro por `GET`: filtros de e-mail que abrem links podem cancelar inscrições | **Resolvido (SEC-11):** o `GET` só mostra a página de confirmação; o `POST` cancela e aceita o um clique da RFC 8058. Ao implementar e-mails, enviar `List-Unsubscribe` + `List-Unsubscribe-Post: List-Unsubscribe=One-Click` |
 | R5 | Sem eliminação automática de dados (pedidos não pagos, solicitações LGPD antigas) | Ver [retencao-de-dados.md](./retencao-de-dados.md) |
 | R6 | Erros de banco não tratados são registrados pelo Next.js com a consulta e os **parâmetros** (podem conter e-mail/nomes) | Logs com acesso restrito e retenção curta; tratar e registrar só o nome do erro nas ações que manipulam dados pessoais |
 | R7 | Token do pedido vai na URL (`?t=`): fica no histórico do navegador, em capturas de tela e possivelmente em logs de acesso do provedor | `Referrer-Policy` impede envio a outros sites; orientar o cliente a não compartilhar o link; retenção curta de logs |
 | R8 | `style-src 'unsafe-inline'` na CSP (necessário para estilos inline de animação/imagem) | Scripts continuam presos ao nonce |
 | R9 | Bloqueio por e-mail no login (5/15 min) permite que alguém atrase o acesso da dona | Aceito: protege contra força bruta. Em caso de ataque, aguardar a janela ou reiniciar a instância |
-| R10 | Limite de corpo de 6 MB vale para **todas** as server actions (por causa do upload do painel) | Mover o upload para um route handler com `requireAdmin()` e limite próprio, voltando o padrão a 1 MB |
+| R10 | Limite de corpo de 6 MB valia para **todas** as server actions (por causa do upload do painel) | **Resolvido (SEC-14):** upload em route handler com `requireAdmin()`, `Origin` e limite próprio; server actions de volta ao padrão de 1 MB |
 | R11 | Mercado Pago em sandbox em produção marcaria pedidos como pagos sem dinheiro real | Checklist: `MERCADOPAGO_SANDBOX=false` e credenciais de produção; o painel mostra “modo de teste” em Configurações |
 | R12 | `npm audit` (só desenvolvimento): `esbuild ≤ 0.24.2` via `drizzle-kit → @esbuild-kit/core-utils`. A falha é no servidor de desenvolvimento do esbuild (`serve`), que esse pacote não usa (só `transform`) | Adicionar em `package.json`: `"overrides": { "@esbuild-kit/core-utils": { "esbuild": "^0.25.0" } }`, rodar `npm install` e conferir `npx drizzle-kit generate` |
 

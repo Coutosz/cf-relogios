@@ -20,7 +20,9 @@ recalculado no servidor — o navegador só envia `variantId` e quantidade.
 
 ```
 Carrinho (localStorage)
-  └─ quoteCart()  ── recalcula preços, estoque, frete por UF, cupom e PIX no servidor
+  └─ getCartQuote() → quoteCart()  ── recalcula preços, estoque, frete por UF, cupom e PIX no servidor
+       - cupons inválidos: no máx. 15 por IP a cada 15 min; passado o limite, códigos de cupom
+         desse IP são ignorados (cotação sem cupom, status "invalid") — a cotação não é bloqueada
 Checkout (form)
   └─ placeOrder() [server action]
        1. rate limit por IP (8 pedidos / 10 min)
@@ -29,8 +31,12 @@ Checkout (form)
        4. quoteCart() de novo → recusa se: item removido, estoque curto (cartChanged),
           frete indisponível, UF ≠ CEP, cupom inválido, total ≠ expectedTotalCents (cartChanged)
        5. UMA transação:
+            - trava por CPF e por e-mail (pg_advisory_xact_lock) e recusa se o cliente já tem
+              2 pedidos aguardando pagamento não vencidos (mesmo e-mail OU mesmo CPF), com
+              mensagem para concluir o pagamento ou esperar a expiração
             - insere o pedido (snapshot de preços em pricingSnapshot, hash SHA-256 do token
-              de acesso, chave de idempotência, expiresAt = agora + orderExpirationMinutes)
+              de acesso, chave de idempotência, expiresAt = agora + orderExpirationMinutes,
+              padrão 30 min, configurável no painel)
             - insere os itens (snapshot de nome, variante, SKU e preço)
             - baixa o estoque com UPDATE condicional (stock >= qtd) por item
             - incrementa usedCount do cupom respeitando maxUses (UPDATE condicional)
@@ -124,10 +130,11 @@ com os botões Aprovar / Recusar / Manter pendente, que passam pelo **mesmo** `a
 
 ## Painel administrativo
 
-- `requireAdmin()` em todas as páginas e ações; `requireOwner()` para configurações, auditoria e
-  ações destrutivas (excluir produto/categoria/cupom/variante/imagem, cancelar/estornar pedido,
-  confirmar pagamento revisado, excluir inscrito). O `proxy.ts` também redireciona `/admin/*`
-  sem cookie de sessão.
+- `requireAdmin()` em todas as páginas, ações e rotas do admin; `requireOwner()` para
+  configurações, auditoria e ações destrutivas (excluir produto/categoria/cupom/variante/imagem,
+  cancelar/estornar pedido, confirmar pagamento revisado, anonimizar pedido, excluir inscrito da
+  newsletter, concluir/rejeitar ou reabrir solicitação LGPD). O `proxy.ts` também redireciona
+  `/admin/*` sem cookie de sessão.
 - Login com argon2id, limite por IP (20/15 min) e por e-mail (5/15 min), erro genérico e hash
   fictício para não revelar se o e-mail existe. Sessão: token aleatório no cookie
   (`httpOnly`, `sameSite=strict`), só o hash no banco.
@@ -135,7 +142,11 @@ com os botões Aprovar / Recusar / Manter pendente, que passam pelo **mesmo** `a
   `pending_payment → cancelled`; `paid → preparing → shipped → delivered`;
   `paid/preparing → refunded` (o reembolso em si é feito no Mercado Pago).
 - Toda mutação grava `admin_audit_log` (quem, ação, entidade, quando — sem dados pessoais).
-- Imagens: decodificadas com sharp (JPEG/PNG/WebP, ≤ 5 MB, ≤ 50 MP), reencodadas em WebP
+- Imagens: enviadas por `POST /api/admin/products/{id}/images` (rota própria, não server action:
+  confere `Origin` = `SITE_URL`, `requireAdmin()`, só multipart, corpo limitado a 5 MB + margem
+  contando o stream; formulário HTML simples, responde 303 para o produto com `?imagem=<resultado>`).
+  As server actions ficam no limite padrão de 1 MB do Next.
+  Decodificadas com sharp (JPEG/PNG/WebP, ≤ 5 MB, ≤ 50 MP), reencodadas em WebP
   (máx. 2000 px, sem EXIF/GPS), nome aleatório em `UPLOAD_DIR/products`, servidas por
   `/media/products/{nome}.webp` com validação estrita do caminho, `nosniff` e cache imutável.
   Enviar uma foto real desmarca `illustrativeImages` do produto.
@@ -144,10 +155,28 @@ com os botões Aprovar / Recusar / Manter pendente, que passam pelo **mesmo** `a
 
 - Newsletter: consentimento explícito (checkbox), versão do texto gravada
   (`NEWSLETTER_CONSENT_VERSION`), inscrição idempotente (mesma resposta para e-mail novo ou
-  existente), descadastro por token em `/api/newsletter/unsubscribe?t=…`.
+  existente). Descadastro pelo link `/api/newsletter/unsubscribe?token=…`: o `GET` **não muda nada**
+  (leitores de link e filtros de e-mail abrem links sozinhos) e só redireciona para
+  `/newsletter/cancelar?token=…` (noindex, sem referrer), cuja confirmação faz `POST` na mesma rota.
+  `POST` com o token na query também atende o descadastro em um clique dos clientes de e-mail
+  (RFC 8058). A resposta é sempre a mesma, exista ou não o token.
 - Solicitações de titulares (`/seus-dados`): validação, limite por IP, protocolo `LGPD-000001`,
-  acompanhamento no painel.
-- **Pendente:** nenhum e-mail é enviado ainda (confirmação de pedido, newsletter, respostas LGPD).
+  acompanhamento no painel; a equipe move para "em andamento", só a dona conclui/rejeita.
+- Exclusão/anonimização no painel (só a dona, auditado): anonimizar os dados pessoais de um pedido
+  finalizado (entregue, cancelado, expirado ou estornado) — nome, e-mail, telefone, CPF e endereço
+  viram marcadores, itens/totais/cidade/UF ficam, o link do pedido deixa de funcionar — e excluir
+  um inscrito da newsletter. Detalhes em `docs/seguranca/retencao-de-dados.md`.
+
+## Pendências
+
+- **E-mail transacional:** nenhum e-mail é enviado ainda (confirmação de pedido, newsletter,
+  respostas LGPD). Depende de escolher um provedor de e-mail.
+- **SEC-10 — confirmação dupla (double opt-in) da newsletter:** hoje a inscrição vale assim que o
+  formulário é enviado, então alguém pode inscrever o e-mail de outra pessoa. Fica em aberto até
+  existir o provedor de e-mail: gravar a inscrição como pendente, enviar um link de confirmação
+  com token aleatório (só o hash no banco, validade curta) e só enviar novidades após a
+  confirmação; inscrições pendentes não confirmadas são apagadas após alguns dias.
+- **Rate limit compartilhado** quando houver mais de uma instância (ver abaixo).
 
 ## Rate limit
 
