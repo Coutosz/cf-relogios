@@ -1,5 +1,6 @@
 import { ADMIN_ROUTES, ADMIN_STATUS, adminForm, adminLogin, adminOrderPage, adminShell, signIn } from "./pages/admin";
 import { cartPage } from "./pages/cart";
+import { horizontalOverflow } from "./pages/layout";
 import { checkoutToFakePayment } from "./pages/checkout";
 import { fakePaymentPage, orderPage } from "./pages/orders";
 import { addToCart } from "./pages/product";
@@ -92,7 +93,10 @@ test.describe("admin — acesso", () => {
 test.describe("admin — operação", () => {
   test("pedido pago passa por preparação, envio (com rastreio) e entrega", async ({ page, browser, clientIp }) => {
     await addToCart(page, "atlantico");
-    const order = await checkoutToFakePayment(page, customer("transicoes"), "card");
+    // A long e-mail on purpose: it must wrap in the admin order page instead of widening it.
+    const buyer = customer("transicoes");
+    buyer.email = buyer.email.replace("@", ".com-um-endereco-de-email-bem-comprido@");
+    const order = await checkoutToFakePayment(page, buyer, "card");
     await fakePaymentPage(page).approve.click();
     await page.waitForURL(`**${order.orderUrl}`);
 
@@ -114,6 +118,14 @@ test.describe("admin — operação", () => {
     await adminOrder.transition("Marcar como entregue").submit("Marcar como entregue").click();
     await expect(adminOrder.status(ADMIN_STATUS.delivered)).toBeVisible();
     await expect(admin.page.getByRole("form", { name: /^Marcar/ })).toHaveCount(0);
+
+    // No horizontal page scroll in the admin: long values wrap, wide tables scroll inside their card.
+    for (const width of [1440, 1280, 375]) {
+      await admin.page.setViewportSize({ width, height: 900 });
+      expect(await horizontalOverflow(admin.page), `pedido @${width}px`).toBeLessThanOrEqual(0);
+    }
+    await admin.page.goto("/admin");
+    expect(await horizontalOverflow(admin.page), "painel @375px").toBeLessThanOrEqual(0);
 
     // The customer sees the tracking code on the order page.
     await orderPage(page).goto(order.orderUrl);

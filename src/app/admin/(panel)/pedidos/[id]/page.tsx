@@ -55,7 +55,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
       />
 
       <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
-        <div className="grid content-start gap-6">
+        <div className="grid min-w-0 content-start gap-6">
           <Card title="Itens">
             <Table caption="Itens do pedido" head={<tr><Th>Produto</Th><Th>SKU</Th><Th className="text-right">Qtd.</Th><Th className="text-right">Unitário</Th><Th className="text-right">Total</Th></tr>}>
               {items.map((i) => (
@@ -128,7 +128,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
           </Card>
         </div>
 
-        <div className="grid content-start gap-6">
+        <div className="grid min-w-0 content-start gap-6">
           {transitions.length > 0 ? (
             <Card title="Atualizar situação" description="Somente as mudanças permitidas para a situação atual são exibidas.">
               <div className="grid gap-3">

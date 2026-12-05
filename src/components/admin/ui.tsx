@@ -28,7 +28,8 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section id={id} className={`border border-line bg-ink-2 p-5 ${className}`} aria-label={title}>
+    // min-w-0: as a grid item, a card must not grow to fit a wide table (the table scrolls inside).
+    <section id={id} className={`min-w-0 border border-line bg-ink-2 p-5 ${className}`} aria-label={title}>
       {title ? <h2 className="mb-1 text-sm font-semibold uppercase tracking-wider text-ivory">{title}</h2> : null}
       {description ? <p className="mb-4 text-xs text-mist">{description}</p> : title ? <div className="mb-4" /> : null}
       {children}
@@ -96,7 +97,8 @@ export function EmptyState({ children }: { children: ReactNode }) {
 
 export function Table({ caption, head, children }: { caption: string; head: ReactNode; children: ReactNode }) {
   return (
-    <div className="overflow-x-auto border border-line">
+    // relative: absolutely positioned content (sr-only labels) must be clipped by this scroller too.
+    <div className="relative overflow-x-auto border border-line">
       <table className="w-full min-w-[640px] border-collapse text-left text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-ink-3 text-xs uppercase tracking-wider text-mist">{head}</thead>
@@ -153,7 +155,7 @@ export function Pagination({ page, pageCount, makeHref }: { page: number; pageCo
 
 export function DescriptionList({ items }: { items: [string, ReactNode][] }) {
   return (
-    <dl className="grid grid-cols-[minmax(8rem,auto)_1fr] gap-x-4 gap-y-1.5 text-sm">
+    <dl className="grid grid-cols-[minmax(8rem,auto)_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
       {items.map(([k, v]) => (
         <div key={k} className="contents">
           <dt className="text-mist">{k}</dt>
