@@ -1,7 +1,11 @@
 /**
  * CONTRACT — legal / institutional documents.
  * Content owned by fullstack-engineer (reviewed by security-engineer);
- * rendering owned by creative-director (`src/app/(store)/[legal pages]`).
+ * rendering owned by creative-director (`src/components/store/legal-document.tsx`).
+ *
+ * Plain language on purpose: short sentences, one fact each, the legal reference in
+ * parentheses. Shorter wording never removes a right or an obligation — every rule of the
+ * previous version is still here.
  *
  * Text must be truthful: anything that depends on the store owner (CPF, address, deadlines,
  * warranty, contacts, carriers) uses "PREENCHER" until real data is provided. The texts
@@ -43,7 +47,7 @@ export type LegalSlug = (typeof LEGAL_SLUGS)[number];
 /* Shared pieces                                                       */
 /* ------------------------------------------------------------------ */
 
-const UPDATED_AT = "2026-12-04";
+const UPDATED_AT = "2026-12-05";
 const brand = store.brandName;
 const labels = supplierLabels();
 const isPf = store.supplier.type === "pf";
@@ -71,11 +75,11 @@ const ul = (...items: string[]): LegalBlock => ({ type: "ul", items });
 const note = (text: string): LegalBlock => ({ type: "note", text });
 
 const RECEIPT_TEXT =
-  "O comprovante da compra é a confirmação do pedido (disponível no link do pedido, com número, itens, valores e endereço de entrega) " +
-  "junto com o comprovante de pagamento emitido pelo Mercado Pago.";
+  "Comprovante da compra: a confirmação do pedido (no link do pedido, com número, itens, valores e endereço de entrega) " +
+  "mais o comprovante de pagamento do Mercado Pago.";
 const FISCAL_NOTE =
-  "PREENCHER: a documentação fiscal da venda (se e qual documento deve ser emitido, e a eventual necessidade de formalização, por exemplo como MEI) " +
-  "deve ser confirmada com um contador antes do lançamento. Este texto não promete emissão de nota fiscal.";
+  "PREENCHER: confirmar com um contador, antes do lançamento, a documentação fiscal da venda (se algum documento deve ser emitido " +
+  "e se a loja precisa se formalizar, por exemplo como MEI). Este texto não promete emissão de nota fiscal.";
 
 /* ------------------------------------------------------------------ */
 /* Política de Privacidade                                             */
@@ -85,67 +89,56 @@ const privacy: LegalDoc = {
   slug: "politica-de-privacidade",
   title: "Política de Privacidade",
   summary:
-    `Como a ${brand} trata os seus dados pessoais: quais dados usamos, para quê, com quem compartilhamos, por quanto tempo guardamos ` +
-    "e como você exerce seus direitos previstos na Lei Geral de Proteção de Dados (Lei nº 13.709/2018).",
+    `Quais dados pessoais a ${brand} usa, para quê, com quem compartilha, por quanto tempo guarda ` +
+    "e como você exerce seus direitos pela Lei Geral de Proteção de Dados (Lei nº 13.709/2018).",
   updatedAt: UPDATED_AT,
   sections: [
     {
       id: "controlador",
-      heading: "Quem é o responsável pelos seus dados",
+      heading: "Quem cuida dos seus dados",
       blocks: [
         p(
           isPf
-            ? `A ${brand} é, no momento, operada por uma pessoa física (sem CNPJ). Essa pessoa é a controladora dos dados pessoais tratados nesta loja, ou seja, quem decide como eles são usados (LGPD, art. 5º, VI):`
-            : `A ${brand} é operada pela empresa identificada abaixo, que é a controladora dos dados pessoais tratados nesta loja (LGPD, art. 5º, VI):`,
+            ? `A ${brand} é operada por uma pessoa física (sem CNPJ). Ela é a controladora dos dados: decide como eles são usados (LGPD, art. 5º, VI).`
+            : `A ${brand} é operada pela empresa abaixo, que é a controladora dos dados: decide como eles são usados (LGPD, art. 5º, VI).`,
         ),
         ul(...supplierItems.slice(0, 4)),
       ],
     },
     {
       id: "encarregado",
-      heading: "Encarregado e canal de contato",
+      heading: "Canal de contato",
       blocks: [
-        p(
-          "Dúvidas, pedidos e reclamações sobre dados pessoais podem ser enviados pela página “Seus dados” (/seus-dados) ou para o contato abaixo:",
-        ),
+        p("Dúvidas, pedidos e reclamações sobre seus dados: página “Seus dados” (/seus-dados) ou o contato abaixo."),
         ul(`Encarregado (LGPD, art. 41): ${store.dpo.name}`, `E-mail: ${store.dpo.email}`),
         note(
-          "PREENCHER: indicar o encarregado ou, se a loja se enquadrar como agente de tratamento de pequeno porte e optar por não indicá-lo " +
-            "(Resolução CD/ANPD nº 2/2022), informar aqui o canal de comunicação com o titular. Confirmar com assessoria jurídica.",
+          "PREENCHER: indicar o encarregado. Se a loja for agente de tratamento de pequeno porte e optar por não indicá-lo " +
+            "(Resolução CD/ANPD nº 2/2022), informar aqui o canal de contato com o titular. Confirmar com assessoria jurídica.",
         ),
       ],
     },
     {
       id: "dados-tratados",
-      heading: "Quais dados tratamos e para quê",
+      heading: "Quais dados usamos e para quê",
       blocks: [
-        p("Ao fazer um pedido:"),
         ul(
-          "Nome completo, e-mail e celular — para identificar você, confirmar o pedido e falar com você sobre ele.",
-          "CPF — exigido na documentação de envio (declaração de conteúdo e etiqueta de envio) e usado para identificar o comprador na conferência do pagamento, por exemplo em caso de divergência ou estorno. Não é usado para emissão de nota fiscal.",
-          "Endereço de entrega — para calcular o frete e entregar o produto.",
-          "Itens, valores, cupom, forma de pagamento e situação do pedido — para processar, entregar e atender o pedido e manter o histórico de vendas.",
+          "Nome, e-mail e celular: identificar você e falar sobre o pedido.",
+          "CPF: exigido na etiqueta e na declaração de conteúdo do envio, e usado para conferir o pagamento em caso de divergência ou estorno. Não é usado para emitir nota fiscal.",
+          "Endereço: calcular o frete e entregar.",
+          "Itens, valores, cupom, forma de pagamento e situação do pedido: processar, entregar e atender o pedido e manter o histórico de vendas.",
+          "Newsletter (opcional): e-mail, data e versão do texto de consentimento que você aceitou, para enviar novidades e ofertas.",
+          "Pedidos sobre seus dados: nome, e-mail, tipo de pedido e sua mensagem, para responder e registrar o atendimento.",
+          "Segurança: endereço IP e dados da conexão, só em memória e por pouco tempo, para limitar tentativas abusivas. Eles não ficam gravados no banco de dados.",
         ),
         p(
-          "Pagamento: os dados do cartão (número, validade, código de segurança) e os dados do PIX são informados por você diretamente no ambiente do Mercado Pago. " +
-            `A ${brand} não recebe nem armazena esses dados; recebe apenas a situação do pagamento, o meio usado (PIX ou cartão), o valor e o identificador da transação.`,
-        ),
-        p("Newsletter (opcional): seu e-mail, a data e a versão do texto de consentimento que você aceitou, para enviar novidades e ofertas."),
-        p(
-          "Solicitações sobre seus dados: nome, e-mail, tipo de pedido e a mensagem que você escrever, para responder à solicitação e registrar o atendimento.",
+          "Cartão e PIX: você informa esses dados direto no Mercado Pago. " +
+            `A ${brand} não recebe nem guarda esses dados. Recebe só a situação do pagamento, o meio usado (PIX ou cartão), o valor e o número da transação.`,
         ),
         p(
-          "Segurança: o endereço IP e dados técnicos da conexão são usados temporariamente, em memória, para limitar tentativas abusivas (por exemplo, " +
-            "muitas tentativas de compra ou de acesso em pouco tempo). Eles não são gravados no banco de dados da loja.",
-        ),
-        p(
-          "O carrinho e a preferência de som ficam salvos apenas no seu navegador (armazenamento local) e só chegam até nós quando você finaliza um pedido.",
-        ),
-        p(
-          "Não usamos ferramentas de análise de navegação, pixels de publicidade ou perfis de comportamento, não tomamos decisões automatizadas sobre você e não vendemos dados pessoais.",
+          "Não usamos ferramentas de análise de navegação, pixels de publicidade nem perfis de comportamento. Não tomamos decisões automatizadas sobre você e não vendemos dados.",
         ),
         note(
-          "PREENCHER: o provedor de hospedagem pode manter registros de acesso (endereço IP, data e hora). Informar o provedor contratado e o prazo de guarda desses registros.",
+          "PREENCHER: o provedor de hospedagem pode manter registros de acesso (endereço IP, data e hora). Informar o provedor contratado e por quanto tempo guarda esses registros.",
         ),
       ],
     },
@@ -153,13 +146,13 @@ const privacy: LegalDoc = {
       id: "bases-legais",
       heading: "Bases legais",
       blocks: [
-        p("Tratamos dados pessoais com base nas hipóteses do art. 7º da LGPD:"),
+        p("Cada uso tem uma base no art. 7º da LGPD:"),
         ul(
-          "Execução de contrato e procedimentos preliminares (art. 7º, V): pedido, pagamento, entrega e atendimento.",
-          "Cumprimento de obrigação legal ou regulatória (art. 7º, II): guarda dos registros de venda exigidos por lei e resposta às solicitações de titulares.",
-          "Exercício regular de direitos (art. 7º, VI): manutenção do histórico de pedidos para eventual defesa em processos administrativos ou judiciais.",
-          "Legítimo interesse (art. 7º, IX): segurança da loja e prevenção de fraudes e abusos, como limite de tentativas e conferência dos pagamentos recebidos.",
-          "Consentimento (art. 7º, I): newsletter. Você pode revogar o consentimento a qualquer momento, sem custo.",
+          "Contrato (art. 7º, V): pedido, pagamento, entrega e atendimento.",
+          "Obrigação legal (art. 7º, II): guarda dos registros de venda exigidos por lei e resposta a pedidos de titulares.",
+          "Exercício de direitos (art. 7º, VI): histórico de pedidos para eventual defesa em processo administrativo ou judicial.",
+          "Legítimo interesse (art. 7º, IX): segurança da loja e prevenção de fraude, como o limite de tentativas e a conferência dos pagamentos.",
+          "Consentimento (art. 7º, I): newsletter. Você pode revogar quando quiser, sem custo.",
         ),
       ],
     },
@@ -168,24 +161,24 @@ const privacy: LegalDoc = {
       heading: "Com quem compartilhamos",
       blocks: [
         ul(
-          "Mercado Pago, que processa os pagamentos: recebe o número e o valor do pedido. Não enviamos seu CPF, endereço ou telefone; os dados de pagamento você informa diretamente ao Mercado Pago, que os trata conforme a política de privacidade dele.",
-          "Transportadoras ou Correios: nome, endereço, telefone e CPF do destinatário, necessários para a etiqueta e a declaração de conteúdo.",
-          "Provedores de hospedagem e banco de dados que mantêm a loja no ar, apenas para essa finalidade.",
+          "Mercado Pago, que processa os pagamentos: recebe o número e o valor do pedido. Não enviamos CPF, endereço nem telefone. Os dados de pagamento você informa direto a ele, que os trata pela política de privacidade dele.",
+          "Correios ou transportadora: nome, endereço, telefone e CPF do destinatário, para a etiqueta e a declaração de conteúdo.",
+          "Hospedagem e banco de dados: só para manter a loja no ar.",
           "Contador ou assessoria, quando necessário para obrigações legais.",
           "Autoridades públicas, quando houver obrigação legal ou ordem judicial.",
         ),
-        note("PREENCHER: transportadoras utilizadas, provedor de hospedagem e banco de dados, e contador/assessoria (se houver)."),
+        note("PREENCHER: transportadoras, provedor de hospedagem e banco de dados, e contador ou assessoria (se houver)."),
       ],
     },
     {
       id: "transferencia-internacional",
-      heading: "Transferência internacional",
+      heading: "Dados fora do Brasil",
       blocks: [
         p(
-          "Alguns prestadores de serviço (por exemplo, hospedagem e processamento de pagamentos) podem armazenar dados em servidores fora do Brasil. " +
-            "Quando isso ocorrer, a transferência deve seguir as hipóteses do art. 33 da LGPD.",
+          "Alguns prestadores, como hospedagem e pagamento, podem guardar dados em servidores fora do Brasil. " +
+            "Nesse caso, a transferência segue as regras do art. 33 da LGPD.",
         ),
-        note("PREENCHER: informar onde os dados ficam armazenados (região do provedor de hospedagem e do banco de dados)."),
+        note("PREENCHER: onde os dados ficam guardados (região do provedor de hospedagem e do banco de dados)."),
       ],
     },
     {
@@ -193,48 +186,48 @@ const privacy: LegalDoc = {
       heading: "Por quanto tempo guardamos",
       blocks: [
         ul(
-          "Pedidos: pelo tempo necessário para cumprir obrigações legais e para a defesa de direitos. Como referência, o Código de Defesa do Consumidor prevê prazo de 5 anos para a reparação de danos (art. 27).",
-          "Pedidos não pagos (expirados ou cancelados): ficam no histórico da loja até o prazo definido abaixo.",
-          "Newsletter: até você cancelar. Depois do cancelamento guardamos apenas o e-mail e as datas de inscrição e cancelamento, para comprovar a revogação e não voltar a enviar mensagens, salvo se você pedir a exclusão.",
-          "Solicitações sobre dados pessoais: pelo tempo necessário para comprovar o atendimento.",
+          "Pedidos: pelo tempo exigido por lei e para defesa de direitos. Referência: o Código de Defesa do Consumidor dá 5 anos para pedir reparação de danos (art. 27).",
+          "Pedidos não pagos (expirados ou cancelados): até o prazo indicado abaixo.",
+          "Newsletter: até você cancelar. Depois, guardamos só o e-mail e as datas de inscrição e cancelamento, para provar a revogação e não enviar de novo, salvo se você pedir a exclusão.",
+          "Pedidos sobre seus dados: pelo tempo necessário para comprovar o atendimento.",
         ),
-        p("Ao fim desses prazos, os dados são excluídos ou anonimizados (LGPD, art. 16)."),
-        note(
-          "PREENCHER: prazos exatos de guarda de pedidos pagos, pedidos não pagos e solicitações de titulares, a confirmar com contador e assessoria jurídica.",
-        ),
+        p("Depois desses prazos, os dados são excluídos ou anonimizados (LGPD, art. 16)."),
+        note("PREENCHER: prazos exatos para pedidos pagos, pedidos não pagos e pedidos de titulares, a confirmar com contador e assessoria jurídica."),
       ],
     },
     {
       id: "direitos",
       heading: "Seus direitos",
       blocks: [
-        p("Pelo art. 18 da LGPD, você pode pedir, a qualquer momento:"),
+        p("Pelo art. 18 da LGPD, você pode pedir a qualquer momento:"),
         ul(
           "Confirmação de que tratamos seus dados e acesso a eles.",
-          "Correção de dados incompletos, inexatos ou desatualizados.",
-          "Anonimização, bloqueio ou eliminação de dados desnecessários, excessivos ou tratados em desconformidade com a lei.",
-          "Portabilidade dos dados a outro fornecedor.",
-          "Eliminação dos dados tratados com base no consentimento, ressalvadas as hipóteses de guarda previstas em lei (art. 16).",
-          "Informação sobre com quem compartilhamos seus dados.",
-          "Informação sobre a possibilidade de não fornecer consentimento e as consequências da negativa.",
+          "Correção de dados incompletos, errados ou desatualizados.",
+          "Anonimização, bloqueio ou eliminação de dados desnecessários, excessivos ou tratados fora da lei.",
+          "Portabilidade dos dados para outro fornecedor.",
+          "Eliminação dos dados tratados com seu consentimento, salvo a guarda exigida por lei (art. 16).",
+          "Saber com quem compartilhamos seus dados.",
+          "Saber que pode não dar consentimento e o que acontece se não der.",
           "Revogação do consentimento.",
         ),
         p(
-          "Faça seu pedido pela página “Seus dados” (/seus-dados) ou pelo e-mail de contato. Podemos pedir uma confirmação de identidade antes de atender, para proteger você. " +
-            "A confirmação de existência e o acesso podem ser fornecidos em formato simplificado imediatamente ou por declaração completa em até 15 dias (LGPD, art. 19).",
+          "Peça pela página “Seus dados” (/seus-dados) ou pelo e-mail de contato. Podemos confirmar sua identidade antes de atender, para proteger você. " +
+            "A confirmação e o acesso podem vir na hora, em formato simplificado, ou em até 15 dias, em declaração completa (LGPD, art. 19).",
         ),
-        p("Você também pode apresentar reclamação à Autoridade Nacional de Proteção de Dados (ANPD) e aos órgãos de defesa do consumidor."),
+        p("Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD) e aos órgãos de defesa do consumidor."),
       ],
     },
     {
       id: "cookies",
-      heading: "Cookies e armazenamento no navegador",
+      heading: "Cookies e dados no navegador",
       blocks: [
         ul(
-          "A loja não usa cookies de publicidade nem de análise e não instala ferramentas de rastreamento de terceiros.",
-          "O carrinho (produtos e quantidades) e a preferência de som ficam no armazenamento local do seu navegador. Você pode apagá-los a qualquer momento limpando os dados do site no navegador.",
-          "O painel administrativo usa um cookie de sessão estritamente necessário, apenas para as pessoas que administram a loja. Ele não é criado para clientes.",
-          "Ao pagar, você é direcionado ao ambiente do Mercado Pago, que usa os próprios cookies conforme a política dele.",
+          "Não usamos cookies de publicidade ou de análise nem rastreadores de terceiros.",
+          "Tema claro ou escuro: se você usar o botão de tema, a escolha fica no cookie cf_theme por 1 ano. É um cookie funcional, sem dados pessoais, que só serve para abrir o site no tema escolhido.",
+          "Sacola (produtos e quantidades) e preferência de som: ficam no armazenamento local do seu navegador. A sacola só chega até nós quando você finaliza um pedido; a preferência de som não sai do navegador.",
+          "Para apagar tudo isso, limpe os dados do site no seu navegador.",
+          "O painel administrativo usa um cookie de sessão necessário, só para quem administra a loja. Clientes não recebem esse cookie.",
+          "No pagamento, o site do Mercado Pago usa os próprios cookies, pela política dele.",
         ),
       ],
     },
@@ -244,33 +237,29 @@ const privacy: LegalDoc = {
       blocks: [
         ul(
           "Conexão criptografada (HTTPS) em todas as páginas.",
-          "Os dados de cartão são digitados apenas no ambiente do Mercado Pago e nunca passam pelos servidores da loja.",
-          "Cada pedido tem um link de acompanhamento com um código secreto. Não compartilhe esse link.",
-          "O acesso ao painel administrativo é restrito, protegido por senha armazenada com hash e limite de tentativas, e as alterações ficam registradas.",
-          "Fotos enviadas ao painel são convertidas e têm os metadados (como localização) removidos.",
+          "Dados de cartão são digitados só no Mercado Pago e nunca passam pelos servidores da loja.",
+          "Cada pedido tem um link de acompanhamento com código secreto. Não compartilhe esse link.",
+          "O painel administrativo tem acesso restrito, senha guardada com hash, limite de tentativas e registro das alterações.",
+          "Fotos enviadas ao painel são convertidas e perdem os metadados, como a localização.",
         ),
         p(
-          "Nenhum sistema é totalmente imune a falhas. Se ocorrer um incidente de segurança que possa causar risco ou dano relevante a você, " +
-            "comunicaremos a ANPD e os titulares afetados, conforme o art. 48 da LGPD.",
+          "Nenhum sistema é imune a falhas. Se houver um incidente de segurança que possa causar risco ou dano relevante a você, " +
+            "avisaremos a ANPD e as pessoas afetadas (LGPD, art. 48).",
         ),
       ],
     },
     {
       id: "menores",
       heading: "Menores de idade",
-      blocks: [
-        p(
-          "As compras devem ser feitas por maiores de 18 anos ou com a assistência dos responsáveis legais. Não coletamos intencionalmente dados de crianças.",
-        ),
-      ],
+      blocks: [p("Compras só por maiores de 18 anos ou com a assistência dos responsáveis legais. Não coletamos de propósito dados de crianças.")],
     },
     {
       id: "alteracoes",
-      heading: "Alterações nesta política",
+      heading: "Mudanças nesta política",
       blocks: [
         p(
-          "Podemos atualizar esta política para refletir mudanças na loja ou na legislação. A data da última atualização fica no topo da página. " +
-            "Mudanças relevantes serão destacadas no site e, quando a base legal for o consentimento, pediremos um novo consentimento.",
+          "Podemos atualizar esta política quando a loja ou a lei mudar. A data da última versão fica no topo da página. " +
+            "Mudanças relevantes serão destacadas no site e, quando a base for o consentimento, pediremos um novo consentimento.",
         ),
       ],
     },
@@ -285,8 +274,8 @@ const terms: LegalDoc = {
   slug: "termos-de-uso",
   title: "Termos de Uso",
   summary:
-    `Regras para usar o site e comprar na ${brand}: quem vende, como funciona o pedido, preços, pagamento, entrega e atendimento. ` +
-    "Estes termos não limitam nenhum direito garantido pelo Código de Defesa do Consumidor.",
+    `Regras para usar o site e comprar na ${brand}: quem vende, como funcionam pedido, preços, pagamento, entrega e atendimento. ` +
+    "Nada aqui limita os direitos do Código de Defesa do Consumidor.",
   updatedAt: UPDATED_AT,
   sections: [
     {
@@ -295,30 +284,30 @@ const terms: LegalDoc = {
       blocks: [
         p(
           isPf
-            ? `A ${brand} é operada por uma pessoa física (sem CNPJ), identificada abaixo conforme o art. 2º do Decreto nº 7.962/2013, que exige a identificação do fornecedor pelo CPF ou CNPJ:`
-            : `A ${brand} é operada pela empresa identificada abaixo, conforme o art. 2º do Decreto nº 7.962/2013:`,
+            ? `A ${brand} é operada por uma pessoa física (sem CNPJ), identificada pelo CPF como exige o art. 2º do Decreto nº 7.962/2013:`
+            : `A ${brand} é operada pela empresa abaixo, identificada como exige o art. 2º do Decreto nº 7.962/2013:`,
         ),
         ul(...supplierItems),
       ],
     },
     {
       id: "aceite",
-      heading: "Aceite e capacidade",
+      heading: "Aceite",
       blocks: [
         p(
-          "Ao finalizar um pedido, você declara ter lido e aceito estes termos, a Política de Privacidade e as políticas de Trocas e Devoluções, Entrega e Pagamento. " +
-            "As compras devem ser feitas por maiores de 18 anos ou com a assistência dos responsáveis legais.",
+          "Ao finalizar um pedido, você declara que leu e aceita estes termos, a Política de Privacidade e as políticas de Trocas e Devoluções, Entrega e Pagamento. " +
+            "Compras só por maiores de 18 anos ou com a assistência dos responsáveis legais.",
         ),
       ],
     },
     {
       id: "produtos",
-      heading: "Produtos, fotos e especificações",
+      heading: "Produtos e fotos",
       blocks: [
         ul(
-          "Fazemos o possível para descrever cada produto com precisão. As especificações técnicas publicadas são apenas as que foram confirmadas; quando um dado não foi confirmado, ele não é exibido.",
-          "Produtos com fotos ilustrativas são sinalizados na página. Cores e acabamentos podem variar conforme a tela do dispositivo.",
-          "Marcas de terceiros eventualmente mencionadas pertencem aos respectivos titulares.",
+          "Publicamos só especificações técnicas confirmadas. O que não foi confirmado não aparece.",
+          "Fotos ilustrativas são indicadas na página do produto. Cores e acabamentos podem variar conforme a tela.",
+          "Marcas de terceiros citadas pertencem aos seus titulares.",
         ),
       ],
     },
@@ -327,9 +316,9 @@ const terms: LegalDoc = {
       heading: "Preços e estoque",
       blocks: [
         ul(
-          "Os preços estão em reais (R$). O valor que vale é o exibido no resumo do pedido, conferido pelo servidor no momento da finalização, com frete e descontos discriminados.",
-          "Se o preço, o estoque ou uma regra de desconto mudar enquanto você finaliza a compra, o pedido não é criado e o resumo é atualizado para você conferir de novo.",
-          "Ao criar o pedido, as unidades ficam reservadas até o prazo de pagamento informado. Se o pagamento não for confirmado nesse prazo, o pedido expira e as unidades voltam ao estoque.",
+          "Preços em reais (R$). Vale o valor do resumo do pedido, conferido pelo servidor na finalização, com frete e descontos separados.",
+          "Se preço, estoque ou desconto mudar enquanto você finaliza, o pedido não é criado e o resumo é atualizado para você conferir de novo.",
+          "Ao criar o pedido, as unidades ficam reservadas até o prazo de pagamento. Sem pagamento confirmado nesse prazo, o pedido expira e as unidades voltam ao estoque.",
         ),
       ],
     },
@@ -338,9 +327,9 @@ const terms: LegalDoc = {
       heading: "Como funciona o pedido",
       blocks: [
         ul(
-          "Antes de pagar, você vê o resumo com produtos, quantidades, frete, descontos e total, e pode corrigir seus dados (Decreto nº 7.962/2013, art. 4º).",
-          "Ao finalizar, o pedido recebe um número (por exemplo, CF-000123) e você é levado ao pagamento no ambiente do Mercado Pago.",
-          "A página do pedido, acessada pelo link com código secreto, confirma o recebimento do pedido e mostra a situação atualizada, inclusive o código de rastreio após o envio.",
+          "Antes de pagar, você vê o resumo (produtos, quantidades, frete, descontos e total) e pode corrigir seus dados (Decreto nº 7.962/2013, art. 4º).",
+          "Ao finalizar, o pedido recebe um número (por exemplo, CF-000123) e você segue para pagar no Mercado Pago.",
+          "O link do pedido, com código secreto, confirma o recebimento e mostra a situação, inclusive o código de rastreio depois do envio.",
           "O pedido é confirmado quando o Mercado Pago aprova o pagamento.",
         ),
         p(RECEIPT_TEXT),
@@ -352,9 +341,9 @@ const terms: LegalDoc = {
       heading: "Cupons e descontos",
       blocks: [
         ul(
-          "Um cupom por pedido, dentro da validade, do valor mínimo e do limite de usos informados.",
-          "Por padrão, o desconto do PIX não se soma ao cupom: vale o maior dos dois descontos, calculado automaticamente no resumo.",
-          "Descontos não se aplicam ao frete, salvo indicação expressa no resumo do pedido.",
+          "Um cupom por pedido, dentro da validade, do valor mínimo e do limite de usos.",
+          "Por padrão, o desconto do PIX não soma com cupom: vale o maior, calculado no resumo.",
+          "Descontos não valem para o frete, salvo indicação no resumo do pedido.",
         ),
       ],
     },
@@ -363,18 +352,18 @@ const terms: LegalDoc = {
       heading: "Uso do site",
       blocks: [
         p(
-          "Não é permitido usar o site para fins ilícitos, tentar acessar áreas restritas, interferir no funcionamento da loja ou automatizar compras e consultas em massa. " +
-            "Textos, fotos e identidade visual da loja não podem ser reproduzidos sem autorização.",
+          "Não é permitido usar o site para fins ilegais, tentar acessar áreas restritas, atrapalhar o funcionamento da loja ou automatizar compras e consultas em massa. " +
+            "Textos, fotos e identidade visual da loja não podem ser copiados sem autorização.",
         ),
       ],
     },
     {
       id: "arrependimento-garantia",
-      heading: "Arrependimento, trocas e garantia",
+      heading: "Desistência e garantia",
       blocks: [
         p(
-          "Você pode desistir da compra em até 7 dias a contar do recebimento (CDC, art. 49) e tem a garantia legal de 90 dias para produtos duráveis (CDC, art. 26). " +
-            "Os detalhes estão na página Trocas e Devoluções.",
+          "Você pode desistir em até 7 dias depois de receber (CDC, art. 49) e tem 90 dias de garantia legal para produtos duráveis (CDC, art. 26). " +
+            "Os detalhes estão em Trocas e Devoluções.",
         ),
       ],
     },
@@ -383,18 +372,18 @@ const terms: LegalDoc = {
       heading: "Atendimento",
       blocks: [
         p(
-          `Fale com a gente pelo e-mail ${contactEmail} ou pelo telefone/WhatsApp ${store.contact.phone}. ` +
-            "Respondemos às manifestações em até 5 dias (Decreto nº 7.962/2013, art. 4º, parágrafo único).",
+          `E-mail ${contactEmail} ou telefone/WhatsApp ${store.contact.phone}. ` +
+            "Respondemos em até 5 dias (Decreto nº 7.962/2013, art. 4º, parágrafo único).",
         ),
       ],
     },
     {
       id: "legislacao",
-      heading: "Legislação e foro",
+      heading: "Lei e foro",
       blocks: [
         p(
-          "Estes termos seguem a legislação brasileira, em especial o Código de Defesa do Consumidor (Lei nº 8.078/1990), o Decreto nº 7.962/2013 e a LGPD. " +
-            "Nada aqui limita direitos do consumidor previstos em lei. Fica assegurado ao consumidor o foro do seu domicílio.",
+          "Valem as leis brasileiras, em especial o Código de Defesa do Consumidor (Lei nº 8.078/1990), o Decreto nº 7.962/2013 e a LGPD. " +
+            "Nada aqui limita direitos do consumidor. Fica garantido a você o foro do seu domicílio.",
         ),
       ],
     },
@@ -409,24 +398,24 @@ const returns: LegalDoc = {
   slug: "trocas-e-devolucoes",
   title: "Trocas, Devoluções e Arrependimento",
   summary:
-    "Como desistir da compra em até 7 dias após o recebimento, como acionar a garantia legal de 90 dias e como funcionam o envio de volta e o reembolso.",
+    "Como desistir em até 7 dias depois de receber, como usar a garantia legal de 90 dias e como funcionam a devolução e o reembolso.",
   updatedAt: UPDATED_AT,
   sections: [
     {
       id: "arrependimento",
-      heading: "Direito de arrependimento (7 dias)",
+      heading: "Desistência em 7 dias",
       blocks: [
         p(
-          "Em compras feitas pela internet, você pode desistir em até 7 dias corridos a contar do recebimento do produto, sem precisar justificar (CDC, art. 49). " +
-            "Os valores pagos, incluindo o frete, são devolvidos integralmente e atualizados (CDC, art. 49, parágrafo único).",
+          "Em compras pela internet, você pode desistir em até 7 dias corridos a partir do recebimento, sem justificar (CDC, art. 49). " +
+            "Devolvemos tudo o que foi pago, frete incluído, com atualização (CDC, art. 49, parágrafo único).",
         ),
         ul(
-          "Peça a desistência pelo mesmo canal usado na compra ou pelo e-mail/WhatsApp de atendimento, informando o número do pedido (Decreto nº 7.962/2013, art. 5º).",
-          "Confirmaremos o recebimento do pedido de desistência e enviaremos as instruções para a devolução.",
-          "O custo do envio de volta é da loja.",
-          "Pedimos que o produto seja devolvido com seus acessórios e, se possível, na embalagem original.",
+          "Peça pelo mesmo canal da compra ou pelo e-mail/WhatsApp de atendimento, com o número do pedido (Decreto nº 7.962/2013, art. 5º).",
+          "Confirmamos o recebimento do seu pedido de desistência e enviamos as instruções de devolução.",
+          "O envio de volta é pago pela loja.",
+          "Devolva o produto com os acessórios e, se possível, na embalagem original.",
         ),
-        note("PREENCHER: como será feita a devolução (código de postagem reversa, transportadora ou outro meio) e o endereço de devolução."),
+        note("PREENCHER: como será a devolução (código de postagem reversa, transportadora ou outro meio) e o endereço de devolução."),
       ],
     },
     {
@@ -434,10 +423,10 @@ const returns: LegalDoc = {
       heading: "Reembolso",
       blocks: [
         ul(
-          "PIX: o valor é devolvido pelo Mercado Pago para a conta de origem do pagamento.",
-          "Cartão: solicitamos o estorno ao Mercado Pago imediatamente após a desistência, para que a cobrança não seja lançada ou seja estornada (Decreto nº 7.962/2013, art. 5º, § 3º). O prazo para o estorno aparecer na fatura depende do emissor do cartão.",
+          "PIX: o Mercado Pago devolve o valor para a conta de origem do pagamento.",
+          "Cartão: pedimos o estorno ao Mercado Pago logo após a desistência, para a cobrança não ser lançada ou ser estornada (Decreto nº 7.962/2013, art. 5º, § 3º). O prazo para aparecer na fatura depende do emissor do cartão.",
         ),
-        note("PREENCHER: prazo em que a loja se compromete a solicitar o reembolso após receber o produto devolvido."),
+        note("PREENCHER: em quanto tempo a loja pede o reembolso depois de receber o produto devolvido."),
       ],
     },
     {
@@ -445,12 +434,12 @@ const returns: LegalDoc = {
       heading: "Garantia legal (90 dias)",
       blocks: [
         p(
-          "Relógios são produtos duráveis. Você tem 90 dias para reclamar de defeitos (CDC, art. 26, II), contados da entrega para defeitos aparentes " +
-            "e a partir do momento em que o defeito ficar evidente, no caso de vício oculto (CDC, art. 26, §§ 1º e 3º).",
+          "Relógio é produto durável: você tem 90 dias para reclamar de defeitos (CDC, art. 26, II). " +
+            "O prazo conta da entrega para defeitos aparentes e, para defeitos ocultos, de quando o defeito aparecer (CDC, art. 26, §§ 1º e 3º).",
         ),
         p(
-          "Se o defeito não for resolvido em até 30 dias, você pode escolher entre a troca por outro produto em perfeitas condições, a devolução do valor pago " +
-            "atualizado ou o abatimento proporcional do preço (CDC, art. 18, § 1º).",
+          "Se o defeito não for resolvido em até 30 dias, você escolhe: troca por outro produto em perfeito estado, devolução do valor pago " +
+            "atualizado ou abatimento proporcional do preço (CDC, art. 18, § 1º).",
         ),
       ],
     },
@@ -458,28 +447,28 @@ const returns: LegalDoc = {
       id: "garantia-contratual",
       heading: "Garantia contratual",
       blocks: [
-        p("Se houver garantia adicional oferecida pela loja ou pelo fabricante, ela complementa a garantia legal e não a substitui (CDC, art. 50)."),
-        note("PREENCHER: existência, prazo e condições da garantia contratual (por exemplo, o que é coberto e como acioná-la)."),
+        p("Uma garantia extra da loja ou do fabricante, se houver, soma-se à garantia legal e não a substitui (CDC, art. 50)."),
+        note("PREENCHER: se existe garantia contratual, prazo e condições (o que cobre e como acionar)."),
       ],
     },
     {
       id: "avarias",
-      heading: "Produto com avaria ou diferente do pedido",
+      heading: "Produto danificado ou diferente",
       blocks: [
         p(
-          "Se a embalagem chegar violada ou o produto estiver danificado ou diferente do pedido, fale com a gente o quanto antes informando o número do pedido. " +
-            "Fotos da embalagem e do produto ajudam a resolver mais rápido, mas não são condição para o atendimento.",
+          "Se a embalagem chegar violada ou o produto vier danificado ou diferente do pedido, fale com a gente o quanto antes, com o número do pedido. " +
+            "Fotos da embalagem e do produto ajudam, mas não são condição para o atendimento.",
         ),
       ],
     },
     {
       id: "outras-trocas",
-      heading: "Trocas fora desses casos",
-      blocks: [note("PREENCHER: se a loja aceitará trocas por gosto ou modelo após o prazo de arrependimento, e em quais condições.")],
+      heading: "Outras trocas",
+      blocks: [note("PREENCHER: se a loja aceita troca por gosto ou modelo depois do prazo de desistência, e em quais condições.")],
     },
     {
       id: "contato",
-      heading: "Como solicitar",
+      heading: "Como pedir",
       blocks: [ul(`E-mail: ${contactEmail}`, `Telefone/WhatsApp: ${store.contact.phone}`, `Horário: ${store.contact.hours}`)],
     },
   ],
@@ -492,8 +481,7 @@ const returns: LegalDoc = {
 const shipping: LegalDoc = {
   slug: "entrega",
   title: "Entrega e Frete",
-  summary:
-    "Como o frete é calculado, para onde entregamos, prazos e acompanhamento do pedido. O valor e o prazo do frete aparecem no checkout antes do pagamento.",
+  summary: "Como o frete é calculado, onde entregamos, prazos e rastreio. Valor e prazo do frete aparecem no checkout antes do pagamento.",
   updatedAt: UPDATED_AT,
   sections: [
     {
@@ -501,10 +489,10 @@ const shipping: LegalDoc = {
       heading: "Cálculo do frete",
       blocks: [
         ul(
-          "O frete é calculado pelo estado (UF) do endereço de entrega, a partir do CEP informado no checkout.",
-          "O valor do frete aparece no resumo do pedido antes do pagamento. Se a loja ainda não entregar no seu estado, o checkout avisa e o pedido não é criado.",
-          "Quando houver frete grátis acima de um valor mínimo, a condição é mostrada no carrinho e no checkout.",
-          "Entregamos apenas em endereços no Brasil.",
+          "O frete é calculado pelo estado (UF) do endereço de entrega, a partir do CEP.",
+          "O valor aparece no resumo antes do pagamento. Se ainda não entregamos no seu estado, o checkout avisa e o pedido não é criado.",
+          "Frete grátis acima de um valor mínimo, quando houver, aparece na sacola e no checkout.",
+          "Entregamos só em endereços no Brasil.",
         ),
       ],
     },
@@ -512,43 +500,39 @@ const shipping: LegalDoc = {
       id: "prazos",
       heading: "Prazos",
       blocks: [
-        p(
-          "O prazo de postagem começa a contar após a confirmação do pagamento. O prazo estimado de entrega por estado, quando informado, aparece no checkout.",
-        ),
-        note("PREENCHER: prazo de postagem após a confirmação do pagamento e prazos de entrega por região. Não publicar prazos que não possam ser cumpridos."),
+        p("O prazo de postagem começa depois da confirmação do pagamento. O prazo estimado por estado, quando informado, aparece no checkout."),
+        note("PREENCHER: prazo de postagem depois do pagamento e prazos de entrega por região. Não publicar prazos que não possam ser cumpridos."),
       ],
     },
     {
       id: "transportadoras",
-      heading: "Transportadoras e documentação de envio",
+      heading: "Transportadora e documentos",
       blocks: [
         p(
           isPf
-            ? "Como a loja vende como pessoa física, os envios seguem com declaração de conteúdo e etiqueta de envio, que exigem nome, endereço e CPF do destinatário. Por isso o CPF é solicitado no checkout."
-            : "Os envios seguem com a documentação exigida pela transportadora, que inclui nome, endereço e CPF do destinatário. Por isso o CPF é solicitado no checkout.",
+            ? "Como a loja vende como pessoa física, o envio leva declaração de conteúdo e etiqueta com nome, endereço e CPF do destinatário. Por isso pedimos o CPF no checkout."
+            : "O envio leva a documentação exigida pela transportadora, com nome, endereço e CPF do destinatário. Por isso pedimos o CPF no checkout.",
         ),
-        note("PREENCHER: transportadoras utilizadas (por exemplo, Correios) e se o envio tem seguro."),
+        note("PREENCHER: transportadoras usadas (por exemplo, Correios) e se o envio tem seguro."),
       ],
     },
     {
       id: "acompanhamento",
-      heading: "Acompanhamento",
+      heading: "Rastreio",
       blocks: [
-        p(
-          "Depois do envio, o código de rastreio aparece na página do pedido (o link com código secreto que você recebe ao finalizar a compra). Guarde esse link.",
-        ),
-        note("PREENCHER: envio de e-mails de confirmação e de envio ainda não está ativo. Informar aqui quando estiver."),
+        p("Depois do envio, o código de rastreio aparece na página do pedido (o link com código secreto que você recebe ao finalizar). Guarde esse link."),
+        note("PREENCHER: e-mails de confirmação e de envio ainda não estão ativos. Informar aqui quando estiverem."),
       ],
     },
     {
       id: "recebimento",
-      heading: "No recebimento",
+      heading: "Ao receber",
       blocks: [
         ul(
-          "Confira a embalagem. Se estiver violada ou danificada, registre a ocorrência com a transportadora quando possível e fale com a gente informando o número do pedido.",
-          "O prazo de 7 dias para desistência começa a contar do recebimento (veja Trocas e Devoluções).",
+          "Confira a embalagem. Se estiver violada ou danificada, registre com a transportadora quando possível e fale com a gente com o número do pedido.",
+          "Os 7 dias para desistir contam a partir do recebimento (veja Trocas e Devoluções).",
         ),
-        note("PREENCHER: o que acontece em caso de ausência do destinatário, endereço incorreto ou devolução pela transportadora (novas tentativas, reenvio e custos)."),
+        note("PREENCHER: o que acontece se não houver ninguém para receber, se o endereço estiver errado ou se a transportadora devolver o pacote (novas tentativas, reenvio e custos)."),
       ],
     },
   ],
@@ -561,8 +545,7 @@ const shipping: LegalDoc = {
 const payment: LegalDoc = {
   slug: "pagamento",
   title: "Formas de Pagamento",
-  summary:
-    "Pague com PIX, com desconto nos produtos elegíveis, ou com cartão, sempre no ambiente seguro do Mercado Pago. A loja não recebe nem armazena dados de cartão.",
+  summary: "PIX com desconto nos produtos elegíveis ou cartão, sempre no ambiente do Mercado Pago. A loja não recebe nem guarda dados de cartão.",
   updatedAt: UPDATED_AT,
   sections: [
     {
@@ -570,10 +553,10 @@ const payment: LegalDoc = {
       heading: "PIX",
       blocks: [
         ul(
-          "Pagamentos via PIX têm desconto sobre os produtos marcados como elegíveis, no percentual exibido no carrinho e no checkout (10% na configuração padrão da loja).",
-          "Por padrão, o desconto do PIX não se aplica ao frete; o resumo do pedido sempre mostra sobre o que ele foi calculado.",
-          "Por padrão, o desconto do PIX não se soma a cupons: vale o maior desconto, calculado automaticamente no resumo do pedido.",
-          "O pagamento é feito no Mercado Pago, por QR Code ou código copia e cola. O pedido precisa ser pago com PIX para manter o desconto do PIX.",
+          "Desconto nos produtos elegíveis, no percentual mostrado na sacola e no checkout (10% na configuração padrão da loja).",
+          "Por padrão, o desconto do PIX não vale para o frete. O resumo do pedido mostra sobre o que ele foi calculado.",
+          "Por padrão, não soma com cupom: vale o maior desconto, calculado no resumo do pedido.",
+          "Você paga no Mercado Pago, por QR Code ou copia e cola. Para manter o desconto, o pedido precisa ser pago com PIX.",
         ),
       ],
     },
@@ -582,9 +565,9 @@ const payment: LegalDoc = {
       heading: "Cartão",
       blocks: [
         ul(
-          "O pagamento com cartão é feito no ambiente do Mercado Pago (Checkout Pro). Os meios exibidos nessa etapa são definidos pelo Mercado Pago.",
-          "O número de parcelas disponível é mostrado no Mercado Pago antes da confirmação, com eventuais juros informados por ele.",
-          `Os dados do cartão são digitados apenas no Mercado Pago. A ${brand} não recebe nem armazena número, validade ou código de segurança do cartão.`,
+          "O pagamento é feito no ambiente do Mercado Pago (Checkout Pro), que define os meios mostrados nessa etapa.",
+          "Parcelas e eventuais juros aparecem no Mercado Pago antes de você confirmar.",
+          `Os dados do cartão são digitados só no Mercado Pago. A ${brand} não recebe nem guarda número, validade ou código de segurança.`,
         ),
         note("PREENCHER: número máximo de parcelas e se há parcelamento sem juros (e até quantas parcelas)."),
       ],
@@ -594,9 +577,9 @@ const payment: LegalDoc = {
       heading: "Prazo para pagar",
       blocks: [
         ul(
-          "As unidades do pedido ficam reservadas até o prazo de pagamento informado na página do pedido. Sem confirmação nesse prazo, o pedido expira e as unidades voltam ao estoque.",
-          "Se o pagamento for confirmado depois do prazo, retomamos o pedido quando ainda houver estoque. Se não houver, entramos em contato para combinar uma solução ou o reembolso integral.",
-          "Pagamentos recusados cancelam o pedido. Você pode fazer um novo pedido a qualquer momento.",
+          "As unidades ficam reservadas até o prazo mostrado na página do pedido. Sem confirmação nesse prazo, o pedido expira e elas voltam ao estoque.",
+          "Se o pagamento for confirmado depois do prazo, retomamos o pedido se ainda houver estoque. Se não houver, falamos com você para combinar uma solução ou devolver todo o valor.",
+          "Pagamento recusado cancela o pedido. Você pode fazer outro pedido quando quiser.",
         ),
       ],
     },
@@ -604,7 +587,7 @@ const payment: LegalDoc = {
       id: "confirmacao",
       heading: "Confirmação e comprovante",
       blocks: [
-        p("A situação do pedido é atualizada automaticamente quando o Mercado Pago confirma o pagamento e pode ser consultada pelo link do pedido."),
+        p("A situação do pedido muda sozinha quando o Mercado Pago confirma o pagamento. Consulte pelo link do pedido."),
         p(RECEIPT_TEXT),
         note(FISCAL_NOTE),
       ],
@@ -614,7 +597,7 @@ const payment: LegalDoc = {
       heading: "Estornos",
       blocks: [
         p(
-          "Reembolsos de desistência, cancelamento ou defeito são feitos pelo Mercado Pago, no mesmo meio usado no pagamento. Veja os detalhes em Trocas e Devoluções.",
+          "Reembolsos por desistência, cancelamento ou defeito são feitos pelo Mercado Pago, no mesmo meio usado no pagamento. Detalhes em Trocas e Devoluções.",
         ),
       ],
     },
