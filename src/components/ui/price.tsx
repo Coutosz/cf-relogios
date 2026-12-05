@@ -20,7 +20,7 @@ type PriceProps = {
  * Price presentation. All values come from the server (cents); this component only formats.
  * Figures are set in mono with tabular digits so they align like a price list.
  *  - card: PIX price + card price, compact.
- *  - page: two spec rows (PIX / Cartão) and the PIX rule in one line.
+ *  - page: spec rows (PIX, savings, card) and the PIX rule in one line.
  */
 export function PriceBlock({
   priceCents,
@@ -64,6 +64,14 @@ export function PriceBlock({
             <p className="num text-[1.875rem] leading-none tracking-[-0.03em] text-ivory">{formatBRL(pixPriceCents)}</p>
             <Badge tone="gold">-{pct}</Badge>
           </div>
+        </div>
+      ) : null}
+      {hasPix ? (
+        <div className={row}>
+          <span className="label text-mist">Economia</span>
+          <p className="text-[0.875rem] text-mist">
+            <span className="num text-gold">{formatBRL(priceCents - pixPriceCents)}</span> pagando no PIX
+          </p>
         </div>
       ) : null}
       <div className={row}>

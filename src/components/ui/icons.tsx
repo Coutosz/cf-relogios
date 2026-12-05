@@ -186,3 +186,18 @@ export const FilterIcon = (p: IconProps) => (
     <circle cx="10" cy="17" r="2" />
   </Icon>
 );
+/** Orbit arrow around a dot: the 360° view. */
+export const OrbitIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M19.5 9.2A8 3.6 0 1 1 12 8.4" />
+    <path d="m10.2 6.6 1.9 1.8-1.9 1.8" />
+    <circle cx="12" cy="12" r="1.2" />
+  </Icon>
+);
+/** Hand-drag hint (two arrows apart). */
+export const DragIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4 12h16" />
+    <path d="m7 9-3 3 3 3M17 9l3 3-3 3" />
+  </Icon>
+);

@@ -416,8 +416,9 @@
 
 /* Theme toggle glyph: the filled half of the dial points to the active theme. */
 .theme-toggle-half {
-  transform-box: view-box;
-  transform-origin: center;
+  /* The half disc's box is [0, r] × [−r, r]; the dial centre is its left-middle point. */
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
   rotate: 0deg;
   transition: rotate 520ms var(--ease-precise);
 }

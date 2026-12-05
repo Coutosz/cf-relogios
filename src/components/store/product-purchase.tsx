@@ -18,10 +18,12 @@ type Props = {
   pixEligible: boolean;
   pixDiscountBps: number;
   maxInstallments: number | null;
+  /** One-line PIX rule from the store settings. */
+  pixRule?: string | null;
 };
 
 /** Price, variant selector, stock state and the add-to-cart action of the product page. */
-export function ProductPurchase({ name, variants, pixEligible, pixDiscountBps, maxInstallments }: Props) {
+export function ProductPurchase({ name, variants, pixEligible, pixDiscountBps, maxInstallments, pixRule }: Props) {
   const firstAvailable = variants.find((v) => v.stock > 0) ?? variants[0];
   const [selectedId, setSelectedId] = useState(firstAvailable?.id ?? 0);
   const [added, setAdded] = useState(0);
@@ -65,13 +67,14 @@ export function ProductPurchase({ name, variants, pixEligible, pixDiscountBps, m
         pixEligible={pixEligible}
         pixDiscountBps={pixDiscountBps}
         maxInstallments={maxInstallments}
+        pixRule={pixRule}
         size="page"
       />
 
       {showSelector ? (
         <fieldset>
           <legend id={groupId} className="label text-mist">
-            Opção: <span className="normal-case tracking-normal text-ivory">{variant.name}</span>
+            Opção <span className="ml-2 font-sans normal-case tracking-normal text-ivory">{variant.name}</span>
           </legend>
           <div className="mt-3 flex flex-wrap gap-2">
             {variants.map((v) => {
@@ -81,8 +84,8 @@ export function ProductPurchase({ name, variants, pixEligible, pixDiscountBps, m
                 <label
                   key={v.id}
                   className={cn(
-                    "relative inline-flex min-h-11 cursor-pointer items-center border px-4 py-2 text-[0.875rem] transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold",
-                    checked ? "border-gold text-ivory" : "border-line-strong text-ivory/80 hover:border-mist",
+                    "relative inline-flex min-h-11 cursor-pointer items-center border px-4 py-2 text-[0.875rem] transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold",
+                    checked ? "border-ivory bg-ivory text-ink" : "border-line-strong text-ivory/85 hover:border-ivory",
                     vOut && "text-mist line-through decoration-mist/60",
                   )}
                 >
@@ -128,18 +131,19 @@ export function ProductPurchase({ name, variants, pixEligible, pixDiscountBps, m
   );
 }
 
+/** Stock as a plain fact (the real count, no urgency wording). */
 function StockLine({ stock }: { stock: number }) {
   if (stock <= 0) {
     return (
-      <p className="flex items-center gap-2 text-[0.875rem] text-mist">
-        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-mist" /> Esgotado no momento
+      <p className="label flex items-center gap-2 text-mist">
+        <span aria-hidden="true" className="h-1.5 w-1.5 bg-mist" /> Esgotado no momento
       </p>
     );
   }
   return (
-    <p className="flex items-center gap-2 text-[0.875rem] text-ivory/90">
-      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-success" />
-      {stock <= 3 ? `Em estoque · ${stock === 1 ? "última unidade" : `últimas ${stock} unidades`}` : "Em estoque"}
+    <p className="label flex items-center gap-2 text-ivory/90">
+      <span aria-hidden="true" className="h-1.5 w-1.5 bg-success" />
+      Em estoque · {String(stock).padStart(2, "0")} {stock === 1 ? "unidade" : "unidades"}
     </p>
   );
 }

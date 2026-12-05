@@ -2,18 +2,18 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MinuteTrack } from "@/components/brand/motifs";
 import { Gallery } from "@/components/store/gallery";
 import { PageTransition } from "@/components/store/page-transition";
 import { ProductGrid } from "@/components/store/product-card";
 import { ProductPurchase } from "@/components/store/product-purchase";
+import { pixRuleText } from "@/components/store/pix-rule";
 import { SectionHeading } from "@/components/store/section-heading";
-import { TrustList } from "@/components/store/trust";
-import { ChevronRightIcon, InfoIcon, TruckIcon } from "@/components/ui/icons";
-import { Reveal } from "@/components/ui/reveal";
+import { TURNTABLES } from "@/components/store/turntables.generated";
+import { ArrowRightIcon, InfoIcon } from "@/components/ui/icons";
 import { formatBRL } from "@/lib/money";
 import { getProductBySlug, getRelatedProducts } from "@/server/catalog/queries";
 import type { ProductDetail } from "@/server/catalog/types";
+import { getStoreSettings } from "@/server/settings";
 import { getStorefrontConfig } from "@/server/storefront";
 
 export async function generateMetadata({ params }: PageProps<"/relogios/[slug]">): Promise<Metadata> {
@@ -73,8 +73,9 @@ export default async function ProductPage({ params }: PageProps<"/relogios/[slug
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) notFound();
-  const [config, related, nonce] = await Promise.all([
+  const [config, settings, related, nonce] = await Promise.all([
     getStorefrontConfig(),
+    getStoreSettings(),
     getRelatedProducts(product, 4),
     headers().then((h) => h.get("x-nonce") ?? undefined),
   ]);
@@ -83,6 +84,18 @@ export default async function ProductPage({ params }: PageProps<"/relogios/[slug
     .split(/\n{2,}/)
     .map((p) => p.trim())
     .filter(Boolean);
+  const refs = product.variants.map((v) => v.sku).filter(Boolean);
+  const spin = product.illustrativeImages ? (TURNTABLES[product.slug] ?? null) : null;
+  const pixRule = pixRuleText(settings);
+
+  // Spec sheet: catalogue facts first, then only the technical data confirmed in the admin.
+  const sheet: { label: string; value: string }[] = [
+    ...(refs.length ? [{ label: refs.length > 1 ? "Referências" : "Referência", value: refs.join(" · ") }] : []),
+    ...(product.category ? [{ label: "Coleção", value: product.category.name }] : []),
+    ...(product.variants.length > 1 ? [{ label: "Opções", value: product.variants.map((v) => v.name).join(" · ") }] : []),
+    ...product.specs,
+    ...(product.illustrativeImages ? [{ label: "Imagens", value: "Renders 3D ilustrativos" }] : []),
+  ];
 
   return (
     <PageTransition>
@@ -92,125 +105,142 @@ export default async function ProductPage({ params }: PageProps<"/relogios/[slug
         // JSON.stringify output is escaped for "<" so it cannot close the script element.
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd(product, siteUrl)).replace(/</g, "\\u003c") }}
       />
-      <div className="mx-auto max-w-[var(--container-page)] px-5 pt-6 lg:px-8 lg:pt-10">
-        <nav aria-label="Trilha de navegação" className="mb-6 lg:mb-8">
-          <ol className="flex flex-wrap items-center gap-1.5 text-[0.8125rem] text-mist">
+      <div className="sheet-frame">
+        <nav aria-label="Trilha de navegação" className="border-b border-line py-3">
+          <ol className="eyebrow flex flex-wrap items-center gap-x-2 gap-y-1 text-mist">
             <li>
-              <Link href="/relogios" className="hover:text-ivory">
+              <Link href="/relogios" className="link-draw hover:text-ivory">
                 Relógios
               </Link>
             </li>
             {product.category ? (
-              <li className="flex items-center gap-1.5">
-                <ChevronRightIcon size={12} />
-                <Link href={`/colecoes/${product.category.slug}`} className="hover:text-ivory">
+              <li className="flex items-center gap-2">
+                <span aria-hidden="true">/</span>
+                <Link href={`/colecoes/${product.category.slug}`} className="link-draw hover:text-ivory">
                   {product.category.name}
                 </Link>
               </li>
             ) : null}
-            <li className="flex items-center gap-1.5">
-              <ChevronRightIcon size={12} />
-              <span aria-current="page" className="text-ivory/85">
+            <li className="flex items-center gap-2">
+              <span aria-hidden="true">/</span>
+              <span aria-current="page" className="text-ivory">
                 {product.name}
               </span>
             </li>
           </ol>
         </nav>
 
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16 xl:gap-20">
-          <div className="enter-fade" style={{ ["--i" as string]: -4 }}>
-            <Gallery images={product.images} name={product.name} illustrative={product.illustrativeImages} />
+        <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-10 lg:mt-10 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-7">
+            <Gallery
+              images={product.images}
+              name={product.name}
+              slug={product.slug}
+              illustrative={product.illustrativeImages}
+              spin={spin}
+            />
           </div>
 
-          <div className="lg:sticky lg:top-24 lg:self-start">
-            <div className="enter-rise" style={{ ["--i" as string]: -1 }}>
-              {product.category ? <p className="eyebrow text-gold">{product.category.name}</p> : null}
-              <h1 className="mt-3 text-display-lg">{product.name}</h1>
+          <div className="lg:sticky lg:top-24 lg:col-span-5 lg:self-start xl:col-span-4 xl:col-start-9">
+            <div className="enter-rise" style={{ ["--i" as string]: -2 }}>
+              <p className="eyebrow flex flex-wrap justify-between gap-x-4 gap-y-1 text-mist">
+                {refs[0] ? <span>Ref. {refs[0]}</span> : null}
+                {product.category ? <span className="text-gold">{product.category.name}</span> : null}
+              </p>
+              <h1 className="title-x mt-4 text-display-lg text-ivory">{product.name}</h1>
               {product.shortDescription ? (
                 <p className="mt-4 max-w-md text-[1.0625rem] leading-relaxed text-ivory/80">{product.shortDescription}</p>
               ) : null}
             </div>
-            <MinuteTrack className="enter-line my-8" />
-            <div className="enter-rise" style={{ ["--i" as string]: 1 }}>
+            <div className="enter-rise mt-8" style={{ ["--i" as string]: 0 }}>
               <ProductPurchase
                 name={product.name}
                 variants={product.variants}
                 pixEligible={product.pixEligible}
                 pixDiscountBps={product.pixDiscountBps}
                 maxInstallments={config.maxInstallments}
+                pixRule={pixRule}
               />
-              <div className="mt-8 flex gap-3 border border-line p-4 text-[0.875rem] text-ivory/85">
-                <TruckIcon size={20} className="mt-0.5 shrink-0 text-gold" />
-                <p>
-                  O frete e o prazo são calculados pelo CEP na sacola e no checkout.
-                  {config.freeShippingThresholdCents ? (
-                    <> Frete grátis em compras a partir de {formatBRL(config.freeShippingThresholdCents)}.</>
-                  ) : null}{" "}
-                  <Link href="/entrega" className="link-underline text-ivory hover:text-gold">
-                    Regras de entrega
-                  </Link>
-                </p>
-              </div>
-              <TrustList
-                pixEnabled={false}
-                pixDiscountBps={config.pixDiscountBps}
-                layout="stack"
-                className="mt-6"
-              />
+              <dl className="mt-8 text-[0.8125rem]">
+                <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-baseline gap-x-4 border-y border-line py-3">
+                  <dt className="label text-mist">Frete</dt>
+                  <dd className="text-ivory/85">
+                    Calculado pelo CEP na sacola, separado do preço.
+                    {config.freeShippingThresholdCents ? (
+                      <> Grátis a partir de {formatBRL(config.freeShippingThresholdCents)}.</>
+                    ) : null}{" "}
+                    <Link href="/entrega" className="link-underline text-ivory hover:text-gold">
+                      Entrega
+                    </Link>
+                  </dd>
+                </div>
+                <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-baseline gap-x-4 border-b border-line py-3">
+                  <dt className="label text-mist">Pagamento</dt>
+                  <dd className="text-ivory/85">No ambiente do provedor. Não recebemos os dados do cartão.</dd>
+                </div>
+                <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-baseline gap-x-4 border-b border-line py-3">
+                  <dt className="label text-mist">Desistência</dt>
+                  <dd className="text-ivory/85">
+                    7 dias após o recebimento (CDC, art. 49).{" "}
+                    <Link href="/trocas-e-devolucoes" className="link-underline text-ivory hover:text-gold">
+                      Trocas
+                    </Link>
+                  </dd>
+                </div>
+              </dl>
             </div>
           </div>
         </div>
 
-        <div className="mt-20 grid gap-14 border-t border-line pt-14 lg:mt-28 lg:grid-cols-2 lg:gap-20">
-          <Reveal as="section" className="min-w-0">
-            <h2 className="text-display-sm">Sobre o modelo</h2>
+        <div className="mt-20 grid gap-14 lg:mt-28 lg:grid-cols-12 lg:gap-8">
+          <section aria-labelledby="sobre-modelo" className="min-w-0 lg:col-span-6">
+            <SectionHeading id="sobre-modelo" index="01" eyebrow="Descrição" title="Sobre o modelo" />
             <div className="prose-cf mt-6 max-w-[var(--container-prose)]">
               {paragraphs.length ? paragraphs.map((p, i) => <p key={i}>{p}</p>) : <p>{product.shortDescription}</p>}
             </div>
             {product.illustrativeImages ? (
               <p className="mt-6 flex items-start gap-2 text-[0.8125rem] text-mist">
                 <InfoIcon size={15} className="mt-0.5 shrink-0" />
-                As imagens desta página são ilustrativas e podem não representar o produto em todos os detalhes.
+                As imagens são ilustrativas e podem não mostrar o produto em todos os detalhes.
               </p>
             ) : null}
-          </Reveal>
-          <Reveal as="section" delay={120} className="min-w-0">
-            <h2 className="text-display-sm">Especificações</h2>
-            {product.specs.length ? (
-              <dl className="mt-6 border-t border-line">
-                {product.specs.map((s) => (
-                  <div key={s.label} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 border-b border-line py-3.5">
-                    <dt className="text-[0.875rem] text-mist">{s.label}</dt>
-                    <dd className="text-[0.9375rem] text-ivory">{s.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            ) : (
-              <p className="mt-6 max-w-md text-[0.9375rem] leading-relaxed text-mist">
-                As especificações técnicas deste modelo ainda não foram publicadas. Se precisar de alguma informação antes
-                da compra, fale com o{" "}
+          </section>
+          <section aria-labelledby="ficha" className="min-w-0 lg:col-span-5 lg:col-start-8">
+            <SectionHeading id="ficha" index="02" eyebrow="Ficha técnica" title="Especificações" />
+            <dl className="reveal mt-6 border-t border-line-strong">
+              {sheet.map((s) => (
+                <div key={s.label} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 border-b border-line py-3">
+                  <dt className="label text-mist">{s.label}</dt>
+                  <dd className="text-[0.9375rem] text-ivory">{s.value}</dd>
+                </div>
+              ))}
+            </dl>
+            {product.specs.length === 0 ? (
+              <p className="mt-5 max-w-md text-[0.875rem] leading-relaxed text-mist">
+                Medidas e materiais ainda não publicados. Precisa de algum dado antes da compra? Fale com o{" "}
                 <Link href="/atendimento" className="link-underline text-ivory hover:text-gold">
                   atendimento
                 </Link>
                 .
               </p>
-            )}
-          </Reveal>
+            ) : null}
+          </section>
         </div>
 
         {related.length ? (
-          <section aria-labelledby="relacionados" className="mt-24 lg:mt-32">
+          <section aria-labelledby="relacionados" className="mt-20 lg:mt-28">
             <SectionHeading
               id="relacionados"
-              eyebrow="Continue explorando"
-              title="Você também pode gostar"
+              index="03"
+              eyebrow="Mesma coleção e próximos"
+              title="Veja também"
               action={
-                <Link href="/relogios" className="label link-draw text-ivory/85 hover:text-ivory">
-                  Ver todos
+                <Link href="/relogios" className="label link-draw inline-flex items-center gap-2 text-ivory hover:text-gold">
+                  Ver todos <ArrowRightIcon size={14} />
                 </Link>
               }
             />
-            <ProductGrid products={related} className="mt-10 xl:grid-cols-4" />
+            <ProductGrid products={related} className="reveal mt-10" />
           </section>
         ) : null}
       </div>

@@ -5,9 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/components/ui/cn";
 import { PixBadge, PriceBlock } from "@/components/ui/price";
 import type { ProductCard as ProductCardData } from "@/server/catalog/types";
+import { watchTransitionName } from "./transition-names";
 
-/** Name shared by the card photo and the product page stage (React <ViewTransition> morph). */
-export const watchTransitionName = (slug: string) => `watch-${slug}`;
 
 /**
  * Catalog card, set like an entry of a technical sheet: index and collection in mono, the photo
