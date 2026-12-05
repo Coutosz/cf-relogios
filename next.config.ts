@@ -10,7 +10,8 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+    // No "interest-cohort": FLoC was retired and Chrome warns about the unknown feature on every page.
+    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
   },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   ...(process.env.NODE_ENV === "production"
@@ -29,6 +30,9 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     deviceSizes: [640, 750, 828, 1080, 1280, 1600, 1920],
     imageSizes: [96, 160, 256, 384, 512],
+    // Next 16 serves only listed qualities (others are coerced to the nearest): the home hero uses 82
+    // and the zoomed product photo 90. Keep in sync with every `quality` prop (tests/unit/config).
+    qualities: [75, 82, 90],
     localPatterns: [{ pathname: "/products/**" }, { pathname: "/brand/**" }, { pathname: "/media/**" }],
   },
   async headers() {
