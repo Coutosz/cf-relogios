@@ -124,22 +124,21 @@ export function ProductGrid({
   numbered?: boolean;
   /** Number of the first card (catalog pages continue the count). */
   startIndex?: number;
-  /** wide: 2 / 3 / 4 columns · sidebar (next to the filters): 2 / 3 columns. */
+  /** wide: 2 / 4 columns (sets of 4 or 8 never leave an orphan) · sidebar (next to the filters): 2 / 3 columns. */
   layout?: "wide" | "sidebar";
   className?: string;
 }) {
   const wide = layout === "wide";
   return (
-    <ul className={cn("-mx-2.5 grid grid-cols-2 sm:-mx-3 md:grid-cols-3 xl:-mx-4", wide && "xl:grid-cols-4", className)}>
+    <ul className={cn("-mx-2.5 grid grid-cols-2 sm:-mx-3 xl:-mx-4", wide ? "lg:grid-cols-4" : "md:grid-cols-3", className)}>
       {products.map((p, i) => (
         <li
           key={p.id}
           className={cn(
             "border-t border-l border-line px-2.5 pt-3 pb-9 sm:px-3 xl:px-4 xl:pb-12",
-            "max-md:[&:nth-child(2n+1)]:border-l-transparent",
             wide
-              ? "md:max-xl:[&:nth-child(3n+1)]:border-l-transparent xl:[&:nth-child(4n+1)]:border-l-transparent"
-              : "md:[&:nth-child(3n+1)]:border-l-transparent",
+              ? "max-lg:[&:nth-child(2n+1)]:border-l-transparent lg:[&:nth-child(4n+1)]:border-l-transparent"
+              : "max-md:[&:nth-child(2n+1)]:border-l-transparent md:[&:nth-child(3n+1)]:border-l-transparent",
           )}
         >
           <ProductCard
@@ -148,6 +147,7 @@ export function ProductGrid({
             priority={i < priorityCount}
             headingLevel={headingLevel}
             morph={morph}
+            sizes={wide ? "(min-width: 1440px) 20rem, (min-width: 1024px) 23vw, 46vw" : undefined}
           />
         </li>
       ))}
