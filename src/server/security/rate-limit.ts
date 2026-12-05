@@ -50,6 +50,11 @@ export function rateLimit(key: string, limit: number, windowMs: number): RateLim
   };
 }
 
+/** Forgets every hit counted for `key` (e.g. after a successful sign-in). */
+export function resetRateLimit(key: string): void {
+  store.delete(key);
+}
+
 /** True when `key` already used up `limit` in its current window (does not count a hit). */
 export function isRateLimited(key: string, limit: number): boolean {
   const bucket = store.get(key);

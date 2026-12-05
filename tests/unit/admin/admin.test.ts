@@ -114,6 +114,16 @@ describe("admin login", () => {
     expect(blocked.message).toMatch(/Muitas tentativas/);
   });
 
+  it("does not count successful sign-ins against the limit (QA D11)", async () => {
+    await createAdmin("owner", "dona@example.com");
+    for (let i = 0; i < 8; i++) {
+      mockRequest.reset();
+      expect(await redirectTarget(() => login("dona@example.com", TEST_PASSWORD))).toBe("/admin");
+    }
+    for (let i = 0; i < 5; i++) await login("dona@example.com", "errada-000000");
+    expect((await login("dona@example.com", TEST_PASSWORD)).message).toMatch(/Muitas tentativas/);
+  });
+
   it("logs out and deletes the session", async () => {
     await signInAs("owner");
     expect(await redirectTarget(() => authActions.logoutAction())).toBe("/admin/login");
