@@ -26,8 +26,6 @@ test.describe("pedido e pagamento (dublê de testes)", () => {
     const order = await checkoutToFakePayment(page, customer("aprovado"), "pix");
     expect(order.shownTotal).toBe(expectedTotal);
     await expect(fakePaymentPage(page).total).toHaveText(expectedTotal);
-    // The cart is emptied once the order exists.
-    await expect(storeLayout(page).cartButton).toHaveAccessibleName("Abrir sacola");
 
     // Stock is reserved when the order is created.
     expect(await adminVariantStock(admin.page, SEED.ambar.name, "Padrão")).toBe(stockBefore - 1);
@@ -40,6 +38,8 @@ test.describe("pedido e pagamento (dublê de testes)", () => {
     await page.waitForURL(`**${order.orderUrl}`);
     const customerView = orderPage(page);
     await expect(customerView.status("paid")).toBeVisible();
+    // The cart was emptied once the order existed (the payment simulator has no store header).
+    await expect(storeLayout(page).cartButton).toHaveAccessibleName("Abrir sacola");
     await expect(customerView.total).toHaveText(expectedTotal);
     await expect(customerView.row("Desconto PIX")).toHaveText(`− ${brl(18_900)}`);
 

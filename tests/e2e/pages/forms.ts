@@ -11,7 +11,8 @@ export async function submitAndSettle(page: Page, button: Locator) {
   await button.click();
   await response;
   await expect(async () => {
-    if ((await button.count()) > 0) expect(await button.isEnabled()).toBe(true);
+    // Short inner timeout: the button may be replaced by the success message mid-check.
+    if ((await button.count()) > 0) expect(await button.isEnabled({ timeout: 500 })).toBe(true);
   }).toPass({ timeout: 20_000 });
 }
 
