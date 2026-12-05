@@ -101,8 +101,8 @@ export function SiteFooter({
         <div className="grid gap-14 py-14 lg:grid-cols-12 lg:gap-8 lg:py-20">
           <div className="min-w-0 lg:col-span-5">
             <Monogram decorative className="h-11 w-11 text-ivory" />
-            <h2 className="caps-x mt-8 max-w-sm text-[1.5rem] leading-[1.05] sm:text-[1.75rem]">Novidades por e-mail</h2>
-            <p className="mt-3 max-w-sm text-[0.9375rem] text-mist">Só com a sua autorização. Cancele quando quiser.</p>
+            <h2 className="caps-x mt-8 max-w-sm text-title leading-[1.05] sm:text-title-lg">Novidades por e-mail</h2>
+            <p className="mt-3 max-w-sm text-body text-mist">Só com a sua autorização. Cancele quando quiser.</p>
             <NewsletterForm className="mt-8 max-w-sm" />
           </div>
           <nav
@@ -120,7 +120,7 @@ export function SiteFooter({
                 <ul className="mt-5 flex flex-col gap-3 border-t border-line pt-5">
                   {col.links.map((l) => (
                     <li key={l.href}>
-                      <Link href={l.href} className="link-draw text-[0.9375rem] text-ivory/85 transition-colors hover:text-ivory">
+                      <Link href={l.href} className="link-draw text-body text-ivory/85 transition-colors hover:text-ivory">
                         {l.label}
                       </Link>
                     </li>
@@ -137,7 +137,7 @@ export function SiteFooter({
             <h3 id="rodape-pagamento" className="eyebrow text-mist">
               Pagamento
             </h3>
-            <dl className="mt-5 text-[0.8125rem]">
+            <dl className="mt-5 text-meta">
               {pixEnabled ? (
                 <div className={factRow}>
                   <dt className="label text-gold">PIX</dt>
@@ -162,7 +162,7 @@ export function SiteFooter({
             <h3 id="rodape-fornecedor" className="eyebrow text-mist">
               Fornecedor
             </h3>
-            <SupplierDetails compact className="mt-5 text-[0.8125rem]" />
+            <SupplierDetails compact className="mt-5 text-meta" />
           </section>
         </div>
 

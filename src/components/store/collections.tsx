@@ -59,7 +59,7 @@ export function CollectionTile({
           <h2 className="caps-x mt-3 text-display-sm text-ivory">{c.name}</h2>
         </div>
         <ArrowRightIcon size={20} className="mt-6 text-mist transition-transform duration-[280ms] ease-precise group-hover:translate-x-1 group-hover:text-gold" />
-        {c.description ? <p className="col-span-2 max-w-md text-[0.9375rem] text-mist">{c.description}</p> : null}
+        {c.description ? <p className="col-span-2 max-w-md text-body text-mist">{c.description}</p> : null}
       </div>
     </Link>
   );
@@ -79,9 +79,11 @@ export function CollectionRow({ collection: c, index }: { collection: Collection
         aria-hidden="true"
         className="absolute inset-x-0 -bottom-px h-px origin-left scale-x-0 bg-gold transition-transform duration-[520ms] ease-luxe group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none"
       />
-      <span className="num text-[0.75rem] text-gold">{String(index + 1).padStart(2, "0")}</span>
+      <span aria-hidden="true" className="num text-caption text-gold">
+        {String(index + 1).padStart(2, "0")}
+      </span>
       <span className="min-w-0">
-        <span className="caps-x block text-[1.0625rem] leading-none break-words min-[400px]:text-[1.25rem] text-ivory transition-transform duration-[520ms] ease-luxe group-hover:translate-x-2 motion-reduce:transform-none sm:text-[2rem] lg:text-[2.5rem]">
+        <span className="caps-x block text-lede leading-none break-words min-[400px]:text-title-sm text-ivory transition-transform duration-[520ms] ease-luxe group-hover:translate-x-2 motion-reduce:transform-none sm:text-headline-sm lg:text-headline-lg">
           {c.name}
         </span>
         <span className="eyebrow mt-2 block text-mist sm:hidden">{count(c.count)}</span>

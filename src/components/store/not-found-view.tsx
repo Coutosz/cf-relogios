@@ -22,7 +22,7 @@ export function NotFoundView() {
               <span className="enter-type">Página não encontrada</span>
             </span>
           </h1>
-          <p className="enter-fade mt-5 max-w-lg text-[1.0625rem] leading-relaxed text-mist">
+          <p className="enter-fade mt-5 max-w-lg text-lede leading-relaxed text-mist">
             O endereço pode ter mudado ou o produto saiu do catálogo.
           </p>
           <div className="enter-rise mt-9 flex flex-wrap gap-3" style={{ ["--i" as string]: 3 }}>

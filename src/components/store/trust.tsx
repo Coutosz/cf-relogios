@@ -74,12 +74,12 @@ export function TrustList({
             grid ? "py-6 sm:px-6 sm:[&:nth-child(odd)]:pl-0 lg:border-b-0 lg:border-l lg:px-6 lg:py-8 lg:first:border-l-0 lg:first:pl-0" : "grid grid-cols-[2rem_minmax(0,1fr)] py-4",
           )}
         >
-          <span className="num block text-[0.75rem] text-gold">{String(i + 1).padStart(2, "0")}</span>
+          <span className="num block text-caption text-gold">{String(i + 1).padStart(2, "0")}</span>
           <div>
-            <p className={cn("text-ivory", grid ? "caps-x mt-4 text-[1.125rem] leading-tight" : "text-[0.9375rem] font-medium")}>
+            <p className={cn("text-ivory", grid ? "caps-x mt-4 text-title-2xs leading-tight" : "text-body font-medium")}>
               {it.title}
             </p>
-            <p className={cn("text-[0.8125rem] leading-relaxed text-mist", grid ? "mt-3 max-w-[30ch]" : "mt-1")}>{it.text}</p>
+            <p className={cn("text-meta leading-relaxed text-mist", grid ? "mt-3 max-w-[30ch]" : "mt-1")}>{it.text}</p>
           </div>
         </li>
       ))}

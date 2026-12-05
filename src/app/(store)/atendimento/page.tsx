@@ -45,7 +45,7 @@ export default function SupportPage() {
                 <span className="text-gold">{String(i + 1).padStart(2, "0")}</span>
                 {c.label}
               </span>
-              <span className="text-[1.0625rem] text-ivory">
+              <span className="text-lede text-ivory">
                 <Filled value={c.value} />
               </span>
             </li>
@@ -54,7 +54,7 @@ export default function SupportPage() {
 
         <section aria-labelledby="pedido-h" className="mt-16 lg:mt-24">
           <SectionHeading id="pedido-h" index="01" eyebrow="Pedido" title="Acompanhar um pedido" />
-          <p className="reveal mt-6 max-w-2xl text-[1rem] leading-relaxed text-mist">
+          <p className="reveal mt-6 max-w-2xl text-copy leading-relaxed text-mist">
             Ao finalizar a compra, você recebe o link do pedido. Nele aparecem o pagamento, a preparação e o envio, com o
             código de rastreio quando houver. Guarde esse link: ele tem um código secreto e é o único acesso ao pedido.
           </p>
@@ -69,11 +69,13 @@ export default function SupportPage() {
                   href={t.href}
                   className="group grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-baseline gap-x-3 py-5 sm:grid-cols-[3.5rem_minmax(0,16rem)_minmax(0,1fr)_auto] sm:gap-x-6"
                 >
-                  <span className="num text-[0.75rem] text-gold">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="title-x text-[1.125rem] text-ivory transition-colors group-hover:text-gold sm:text-[1.25rem]">
+                  <span aria-hidden="true" className="num text-caption text-gold">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="title-x text-title-2xs text-ivory transition-colors group-hover:text-gold sm:text-title-sm">
                     {t.title}
                   </span>
-                  <span className="col-start-2 row-start-2 mt-1 text-[0.875rem] text-mist sm:col-start-3 sm:row-start-1 sm:mt-0">
+                  <span className="col-start-2 row-start-2 mt-1 text-small text-mist sm:col-start-3 sm:row-start-1 sm:mt-0">
                     {t.text}
                   </span>
                   <ArrowRightIcon
@@ -94,7 +96,7 @@ export default function SupportPage() {
             title="Quem atende você"
             lede="Identificação do fornecedor, exigida no comércio eletrônico."
           />
-          <SupplierDetails className="mt-8 max-w-3xl text-[0.9375rem]" />
+          <SupplierDetails className="mt-8 max-w-3xl text-body" />
         </section>
       </div>
     </PageTransition>

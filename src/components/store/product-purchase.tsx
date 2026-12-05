@@ -74,7 +74,7 @@ export function ProductPurchase({ name, variants, pixEligible, pixDiscountBps, m
       {showSelector ? (
         <fieldset>
           <legend id={groupId} className="label text-mist">
-            Opção <span className="ml-2 font-sans normal-case tracking-normal text-ivory">{variant.name}</span>
+            Opção <span className="ml-2 font-body normal-case tracking-normal text-ivory">{variant.name}</span>
           </legend>
           <div className="mt-3 flex flex-wrap gap-2">
             {variants.map((v) => {
@@ -84,7 +84,7 @@ export function ProductPurchase({ name, variants, pixEligible, pixDiscountBps, m
                 <label
                   key={v.id}
                   className={cn(
-                    "relative inline-flex min-h-11 cursor-pointer items-center border px-4 py-2 text-[0.875rem] transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold",
+                    "relative inline-flex min-h-11 cursor-pointer items-center border px-4 py-2 text-small transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold",
                     checked ? "border-ivory bg-ivory text-ink" : "border-line-strong text-ivory/85 hover:border-ivory",
                     vOut && "text-mist line-through decoration-mist/60",
                   )}
@@ -122,7 +122,7 @@ export function ProductPurchase({ name, variants, pixEligible, pixDiscountBps, m
           {out ? "Esgotado" : added ? "Adicionado à sacola" : "Adicionar à sacola"}
         </Button>
         {reachedLimit ? (
-          <p id={`${groupId}-limit`} className="text-[0.8125rem] text-mist">
+          <p id={`${groupId}-limit`} className="text-meta text-mist">
             Você já tem na sacola a quantidade máxima disponível desta opção.
           </p>
         ) : null}

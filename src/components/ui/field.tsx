@@ -32,17 +32,17 @@ export function FieldShell({ label, hint, error, optional, className, children, 
     <div className={cn("flex flex-col gap-2", className)}>
       <label htmlFor={id} className="label flex items-baseline justify-between gap-3 text-mist">
         <span>{label}</span>
-        {optional ? <span className="text-[0.625rem] normal-case tracking-normal text-mist/80">opcional</span> : null}
+        {optional ? <span className="text-2xs normal-case tracking-normal text-mist/80">opcional</span> : null}
       </label>
       {children({ id, describedBy, invalid: Boolean(error) })}
       {error ? (
-        <p id={errId} className="flex items-start gap-1.5 text-[0.8125rem] leading-snug text-danger">
+        <p id={errId} className="flex items-start gap-1.5 text-meta leading-snug text-danger">
           <AlertIcon size={15} className="mt-px shrink-0" />
           {error}
         </p>
       ) : null}
       {hint ? (
-        <p id={hintId} className="text-[0.8125rem] leading-snug text-mist">
+        <p id={hintId} className="text-meta leading-snug text-mist">
           {hint}
         </p>
       ) : null}
@@ -70,7 +70,7 @@ export function Input({ label, hint, error, optional, id, wrapperClassName, clas
             id={ids.id}
             aria-invalid={ids.invalid || undefined}
             aria-describedby={ids.describedBy}
-            className={cn(control, "h-12 px-4 text-[0.9375rem]", trailing ? "pr-12" : "", className)}
+            className={cn(control, "h-12 px-4 text-body", trailing ? "pr-12" : "", className)}
             {...props}
           />
           {trailing ? <div className="absolute inset-y-0 right-0 flex items-center pr-3">{trailing}</div> : null}
@@ -97,7 +97,7 @@ export function Textarea({ label, hint, error, optional, id, wrapperClassName, c
           id={ids.id}
           aria-invalid={ids.invalid || undefined}
           aria-describedby={ids.describedBy}
-          className={cn(control, "min-h-32 px-4 py-3 text-[0.9375rem] leading-relaxed", className)}
+          className={cn(control, "min-h-32 px-4 py-3 text-body leading-relaxed", className)}
           {...props}
         />
       )}
@@ -124,7 +124,7 @@ export function Select({ label, hint, error, optional, id, wrapperClassName, cla
             id={ids.id}
             aria-invalid={ids.invalid || undefined}
             aria-describedby={ids.describedBy}
-            className={cn(control, "h-12 appearance-none pl-4 pr-10 text-[0.9375rem]", className)}
+            className={cn(control, "h-12 appearance-none pl-4 pr-10 text-body", className)}
             {...props}
           >
             {children}
@@ -150,7 +150,7 @@ export function Checkbox({ label, error, id: idProp, className, ...props }: Chec
   const errId = error ? `${id}-err` : undefined;
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <label htmlFor={id} className="group flex cursor-pointer items-start gap-3 text-[0.875rem] leading-relaxed text-ivory/90">
+      <label htmlFor={id} className="group flex cursor-pointer items-start gap-3 text-small leading-relaxed text-ivory/90">
         <span className="relative mt-0.5 inline-flex h-5 w-5 shrink-0">
           <input
             id={id}
@@ -171,7 +171,7 @@ export function Checkbox({ label, error, id: idProp, className, ...props }: Chec
         <span>{label}</span>
       </label>
       {error ? (
-        <p id={errId} className="flex items-start gap-1.5 pl-8 text-[0.8125rem] text-danger">
+        <p id={errId} className="flex items-start gap-1.5 pl-8 text-meta text-danger">
           <AlertIcon size={15} className="mt-px shrink-0" />
           {error}
         </p>

@@ -11,8 +11,8 @@ export type ButtonSize = "sm" | "md" | "lg";
  * an arrow that advances one step. No gradients, no sheen.
  */
 const base =
-  "group/btn relative inline-flex select-none items-center justify-center gap-3 whitespace-nowrap font-sans font-semibold uppercase " +
-  "[font-stretch:112%] tracking-[0.07em] transition-[background-color,color,border-color,transform,opacity] duration-[220ms] ease-[var(--ease-precise)] " +
+  "group/btn relative inline-flex select-none items-center justify-center gap-3 text-center leading-tight font-body font-semibold uppercase " +
+  "stretch-ui tracking-[0.07em] transition-[background-color,color,border-color,transform,opacity] duration-[220ms] ease-[var(--ease-precise)] " +
   "active:translate-y-px disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45";
 
 const variants: Record<ButtonVariant, string> = {
@@ -23,9 +23,9 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: "h-10 px-4 text-[0.6875rem]",
-  md: "h-12 px-6 text-[0.71875rem]",
-  lg: "h-14 px-8 text-[0.75rem]",
+  sm: "min-h-10 px-4 py-2 text-tiny",
+  md: "min-h-12 px-6 py-2.5 text-label",
+  lg: "min-h-14 px-8 py-3 text-caption",
 };
 
 export function buttonClasses({

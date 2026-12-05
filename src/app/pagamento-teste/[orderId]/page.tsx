@@ -63,12 +63,12 @@ export default async function FakeCheckoutPage({ params, searchParams }: Props) 
           <h1 id="titulo" className="caps-x mt-5 text-display-md">
             Simulador de pagamento
           </h1>
-          <p className="mt-5 text-[0.9375rem] leading-relaxed text-mist">
+          <p className="mt-5 text-body leading-relaxed text-mist">
             Esta página substitui o checkout do provedor de pagamento nos testes locais. A escolha abaixo passa pelas mesmas
             validações de um pagamento real (valor, forma de pagamento, idempotência e estoque).
           </p>
 
-          <dl className="mt-8 border-t border-line text-[0.9375rem]">
+          <dl className="mt-8 border-t border-line text-body">
             {rows.map(([label, value]) => (
               <div key={label} className="flex items-baseline justify-between gap-4 border-b border-line py-3">
                 <dt className="eyebrow text-mist">{label}</dt>
@@ -77,7 +77,7 @@ export default async function FakeCheckoutPage({ params, searchParams }: Props) 
             ))}
             <div className="flex items-baseline justify-between gap-4 border-b border-line py-3">
               <dt className="eyebrow text-mist">Total</dt>
-              <dd className="num text-[1.375rem] text-gold">{formatBRL(order.totalCents)}</dd>
+              <dd className="num text-title-md text-gold">{formatBRL(order.totalCents)}</dd>
             </div>
           </dl>
 
@@ -98,7 +98,7 @@ export default async function FakeCheckoutPage({ params, searchParams }: Props) 
               <button name="decision" value="pending" className={buttonClasses({ variant: "secondary", block: true })}>
                 Manter pendente
               </button>
-              <details className="mt-2 border-t border-line pt-3 text-[0.875rem] text-mist">
+              <details className="mt-2 border-t border-line pt-3 text-small text-mist">
                 <summary className="eyebrow cursor-pointer">Cenários avançados</summary>
                 <button
                   name="decision"
@@ -110,10 +110,10 @@ export default async function FakeCheckoutPage({ params, searchParams }: Props) 
               </details>
             </form>
           ) : (
-            <p className="mt-8 text-[0.9375rem] text-mist">Este pedido não aceita mais pagamentos simulados.</p>
+            <p className="mt-8 text-body text-mist">Este pedido não aceita mais pagamentos simulados.</p>
           )}
 
-          <p className="mt-8 text-[0.875rem]">
+          <p className="mt-8 text-small">
             <Link href={orderUrl} className="link-underline text-ivory hover:text-gold">
               Voltar ao pedido
             </Link>

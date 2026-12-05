@@ -61,7 +61,7 @@ function Block({ block }: { block: LegalBlock }): ReactNode {
       );
     case "note":
       return (
-        <p className="!my-6 border-y border-dashed border-line-strong py-3.5 text-[0.9375rem] leading-relaxed text-mist">
+        <p className="!my-6 border-y border-dashed border-line-strong py-3.5 text-body leading-relaxed text-mist">
           <Text>{block.text}</Text>
         </p>
       );
@@ -81,11 +81,13 @@ function readingMinutes(doc: LegalDoc) {
 
 function Contents({ doc }: { doc: LegalDoc }) {
   return (
-    <ol className="flex flex-col border-t border-line text-[0.875rem]">
+    <ol className="flex flex-col border-t border-line text-small">
       {doc.sections.map((s, i) => (
         <li key={s.id} className="border-b border-line">
           <a href={`#${s.id}`} className="grid grid-cols-[2rem_minmax(0,1fr)] py-2 text-ivory/80 transition-colors hover:text-gold">
-            <span className="num text-[0.75rem] leading-[1.6] text-mist">{pad(i + 1)}</span>
+            <span aria-hidden="true" className="num text-caption leading-[1.6] text-mist">
+              {pad(i + 1)}
+            </span>
             {s.heading}
           </a>
         </li>
@@ -139,7 +141,7 @@ export function LegalDocument({ slug }: { slug: LegalSlug }) {
             title={doc.title}
             lede={<Text>{doc.summary}</Text>}
           />
-          <dl className="enter-fade grid self-end border-t border-line text-[0.8125rem] lg:col-span-3 lg:col-start-10">
+          <dl className="enter-fade grid self-end border-t border-line text-meta lg:col-span-3 lg:col-start-10">
             {facts.map(([label, value]) => (
               <div key={label} className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 border-b border-line py-2.5">
                 <dt className="eyebrow pt-0.5 text-mist">{label}</dt>
@@ -159,7 +161,7 @@ export function LegalDocument({ slug }: { slug: LegalSlug }) {
                 </span>
                 <span
                   aria-hidden="true"
-                  className="num text-[1rem] leading-none text-gold transition-transform group-open:rotate-45 motion-reduce:transition-none"
+                  className="num text-copy leading-none text-gold transition-transform group-open:rotate-45 motion-reduce:transition-none"
                 >
                   +
                 </span>
@@ -179,7 +181,7 @@ export function LegalDocument({ slug }: { slug: LegalSlug }) {
               <h2 id="outras" className="eyebrow mb-3 text-mist">
                 Outras políticas
               </h2>
-              <OtherPolicies slug={slug} className="flex flex-col gap-2 text-[0.875rem]" />
+              <OtherPolicies slug={slug} className="flex flex-col gap-2 text-small" />
             </nav>
           </aside>
 
@@ -191,11 +193,11 @@ export function LegalDocument({ slug }: { slug: LegalSlug }) {
                 aria-labelledby={`${s.id}-h`}
                 className="scroll-mt-28 border-t border-line pt-5 pb-10 first:border-t-0 first:pt-0 md:grid md:grid-cols-[3.5rem_minmax(0,1fr)] lg:pb-12"
               >
-                <span aria-hidden="true" className="num block pt-1.5 text-[0.75rem] text-gold">
+                <span aria-hidden="true" className="num block pt-1.5 text-caption text-gold">
                   {pad(i + 1)}
                 </span>
                 <div className="min-w-0">
-                  <h2 id={`${s.id}-h`} className="title-x mt-2 text-[1.25rem] text-ivory sm:text-[1.5rem] md:mt-0">
+                  <h2 id={`${s.id}-h`} className="title-x mt-2 text-title-sm text-ivory sm:text-title md:mt-0">
                     {s.heading}
                   </h2>
                   <div className="prose-cf mt-4 max-w-[var(--container-prose)]">
@@ -209,7 +211,7 @@ export function LegalDocument({ slug }: { slug: LegalSlug }) {
 
             <nav aria-label="Outras políticas" className="border-t border-line pt-5 lg:hidden">
               <p className="eyebrow text-mist">Outras políticas</p>
-              <OtherPolicies slug={slug} className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[0.875rem]" />
+              <OtherPolicies slug={slug} className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-small" />
             </nav>
           </div>
         </div>

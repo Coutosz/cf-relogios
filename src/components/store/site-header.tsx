@@ -27,7 +27,7 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-const navText = "text-[0.71875rem] font-medium uppercase tracking-[0.08em] [font-stretch:112%]";
+const navText = "text-label font-medium uppercase tracking-[0.08em] stretch-ui";
 
 export function SiteHeader({ categories }: { categories: Category[] }) {
   const pathname = usePathname();
@@ -152,7 +152,7 @@ function SearchPanel({ open, onClose, categories }: { open: boolean; onClose: ()
             enterKeyHint="search"
             maxLength={80}
             placeholder="Nome ou estilo"
-            className="w-full min-w-0 bg-transparent font-display text-[1.5rem] font-medium leading-tight tracking-[-0.02em] text-ivory [font-stretch:118%] placeholder:text-mist/70 focus:outline-none sm:text-[2.25rem]"
+            className="w-full min-w-0 bg-transparent font-display text-title font-medium leading-tight tracking-[-0.02em] text-ivory [font-stretch:var(--heading-stretch)] placeholder:text-mist/70 focus:outline-none sm:text-headline"
           />
           <button type="submit" className="label mb-2 inline-flex items-center gap-2 text-ivory hover:text-gold">
             Buscar <ArrowRightIcon size={16} />
@@ -162,7 +162,7 @@ function SearchPanel({ open, onClose, categories }: { open: boolean; onClose: ()
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
             <span className="eyebrow text-mist">Coleções</span>
             {categories.map((c) => (
-              <Link key={c.slug} href={`/colecoes/${c.slug}`} className="link-draw text-[0.9375rem] text-ivory/85 hover:text-ivory">
+              <Link key={c.slug} href={`/colecoes/${c.slug}`} className="link-draw text-body text-ivory/85 hover:text-ivory">
                 {c.name}
               </Link>
             ))}
@@ -196,7 +196,7 @@ function CartButton() {
           key={lastAddedAt}
           aria-hidden="true"
           className={cn(
-            "num absolute right-0.5 top-1 inline-flex h-[1.05rem] min-w-[1.05rem] items-center justify-center bg-gold px-1 text-[0.625rem] font-semibold text-ink",
+            "num absolute right-0.5 top-1 inline-flex h-[1.05rem] min-w-[1.05rem] items-center justify-center bg-gold px-1 text-2xs font-semibold text-ink",
             lastAddedAt > 0 && "cart-bump",
           )}
         >
@@ -229,8 +229,10 @@ function MobileMenu({
                 aria-current={isActive(pathname, item.href) ? "page" : undefined}
                 className="group grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center py-4 text-ivory aria-[current=page]:text-gold"
               >
-                <span className="num text-[0.75rem] text-mist">{String(i + 1).padStart(2, "0")}</span>
-                <span className="caps-x text-[1.375rem] leading-none">{item.label}</span>
+                <span aria-hidden="true" className="num text-caption text-mist">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="caps-x text-title-md leading-none">{item.label}</span>
                 <ArrowRightIcon size={18} className="text-mist transition-transform duration-[280ms] group-hover:translate-x-1 group-hover:text-gold" />
               </Link>
             </li>
@@ -242,7 +244,7 @@ function MobileMenu({
             <ul className="mt-4 grid grid-cols-2 gap-3">
               {categories.map((c) => (
                 <li key={c.slug}>
-                  <Link href={`/colecoes/${c.slug}`} className="text-[0.9375rem] text-ivory/85 hover:text-gold">
+                  <Link href={`/colecoes/${c.slug}`} className="text-body text-ivory/85 hover:text-gold">
                     {c.name}
                   </Link>
                 </li>
@@ -256,7 +258,7 @@ function MobileMenu({
             <span className="eyebrow text-mist">Sons da interface</span>
             <SoundToggle />
           </div>
-          <Link href="/seus-dados" className="mt-2 block text-[0.875rem] text-mist hover:text-ivory">
+          <Link href="/seus-dados" className="mt-2 block text-small text-mist hover:text-ivory">
             Seus dados (LGPD)
           </Link>
         </div>

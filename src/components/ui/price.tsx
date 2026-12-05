@@ -39,17 +39,17 @@ export function PriceBlock({
   if (size === "card") {
     if (!hasPix) {
       return (
-        <div className={cn("num text-[0.875rem] text-ivory", className)}>
+        <div className={cn("num text-small text-ivory", className)}>
           <p>{formatBRL(priceCents)}</p>
         </div>
       );
     }
     return (
       <div className={cn("num flex flex-col gap-0.5", className)}>
-        <p className="text-[0.875rem] text-ivory">
-          {formatBRL(pixPriceCents)} <span className="text-[0.6875rem] uppercase tracking-[0.06em] text-gold">no PIX</span>
+        <p className="text-small text-ivory">
+          {formatBRL(pixPriceCents)} <span className="text-tiny uppercase tracking-[0.06em] text-gold">no PIX</span>
         </p>
-        <p className="text-[0.75rem] text-mist">{formatBRL(priceCents)} no cartão</p>
+        <p className="text-caption text-mist">{formatBRL(priceCents)} no cartão</p>
       </div>
     );
   }
@@ -61,7 +61,7 @@ export function PriceBlock({
         <div className={row}>
           <span className="label text-gold">PIX</span>
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2">
-            <p className="num text-[1.875rem] leading-none tracking-[-0.03em] text-ivory">{formatBRL(pixPriceCents)}</p>
+            <p className="num text-figure-lg leading-none tracking-[-0.03em] text-ivory">{formatBRL(pixPriceCents)}</p>
             <Badge tone="gold">-{pct}</Badge>
           </div>
         </div>
@@ -69,7 +69,7 @@ export function PriceBlock({
       {hasPix ? (
         <div className={row}>
           <span className="label text-mist">Economia</span>
-          <p className="text-[0.875rem] text-mist">
+          <p className="text-small text-mist">
             <span className="num text-gold">{formatBRL(priceCents - pixPriceCents)}</span> pagando no PIX
           </p>
         </div>
@@ -77,13 +77,13 @@ export function PriceBlock({
       <div className={row}>
         <span className="label text-mist">{hasPix ? "Cartão" : "Preço"}</span>
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <p className={cn("num leading-none", hasPix ? "text-[1.125rem] text-ivory" : "text-[1.875rem] tracking-[-0.03em] text-ivory")}>
+          <p className={cn("num leading-none", hasPix ? "text-title-2xs text-ivory" : "text-figure-lg tracking-[-0.03em] text-ivory")}>
             {formatBRL(priceCents)}
           </p>
-          {installments ? <span className="text-[0.8125rem] text-mist">em até {installments}x no provedor</span> : null}
+          {installments ? <span className="text-meta text-mist">em até {installments}x no provedor</span> : null}
         </div>
       </div>
-      {hasPix && pixRule ? <p className="pt-3 text-[0.8125rem] leading-relaxed text-mist">{pixRule}</p> : null}
+      {hasPix && pixRule ? <p className="pt-3 text-meta leading-relaxed text-mist">{pixRule}</p> : null}
     </div>
   );
 }

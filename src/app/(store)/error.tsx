@@ -13,7 +13,7 @@ export default function StoreError({ reset }: { error: Error & { digest?: string
           <span>Falha ao carregar</span>
         </p>
         <h1 className="caps-x mt-5 text-display-md text-ivory">Página indisponível</h1>
-        <p className="mt-5 text-[1.0625rem] leading-relaxed text-mist">
+        <p className="mt-5 text-lede leading-relaxed text-mist">
           Não foi possível carregar esta página agora. Sua sacola continua salva neste navegador. Tente de novo em instantes.
         </p>
         <div className="mt-9 flex flex-wrap gap-3">

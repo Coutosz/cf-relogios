@@ -27,7 +27,7 @@ export function DataRequestForm() {
     return (
       <div className="flex items-start gap-3 border-y border-gold-deep py-5" role="status">
         <CheckIcon size={20} className="mt-0.5 shrink-0 text-gold" />
-        <p className="text-[1rem] leading-relaxed">{state.message}</p>
+        <p className="text-copy leading-relaxed">{state.message}</p>
       </div>
     );
   }
@@ -53,9 +53,9 @@ export function DataRequestForm() {
         <label htmlFor="dr-website">Não preencha</label>
         <input id="dr-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
-      <p className="text-[0.8125rem] leading-relaxed text-mist">{DATA_REQUEST_NOTICE}</p>
+      <p className="text-meta leading-relaxed text-mist">{DATA_REQUEST_NOTICE}</p>
       {state.status === "error" ? (
-        <p className="flex items-start gap-2 text-[0.875rem] text-danger" role="alert">
+        <p className="flex items-start gap-2 text-small text-danger" role="alert">
           <AlertIcon size={16} className="mt-px shrink-0" />
           {state.message}
         </p>

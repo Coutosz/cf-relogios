@@ -50,7 +50,7 @@ export default async function CancelNewsletterPage({ searchParams }: Props) {
             <span>Cancelamento</span>
           </p>
           <h1 className="caps-x mt-5 text-display-md text-ivory">{title}</h1>
-          <p className="mt-5 text-[1.0625rem] leading-relaxed text-mist">{text}</p>
+          <p className="mt-5 text-lede leading-relaxed text-mist">{text}</p>
           {!done && token ? (
             <form method="post" action="/api/newsletter/unsubscribe" className="mt-9">
               <input type="hidden" name="token" value={token} />
@@ -59,7 +59,7 @@ export default async function CancelNewsletterPage({ searchParams }: Props) {
               </button>
             </form>
           ) : null}
-          <p className="mt-9 border-t border-line pt-5 text-[0.875rem]">
+          <p className="mt-9 border-t border-line pt-5 text-small">
             <Link href="/" className="link-underline text-ivory hover:text-gold">
               Voltar para a loja
             </Link>

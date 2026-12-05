@@ -149,7 +149,7 @@ export default async function ProductPage({ params }: PageProps<"/relogios/[slug
               </p>
               <h1 className="title-x mt-4 text-display-lg text-ivory">{product.name}</h1>
               {product.shortDescription ? (
-                <p className="mt-4 max-w-md text-[1.0625rem] leading-relaxed text-ivory/80">{product.shortDescription}</p>
+                <p className="mt-4 max-w-md text-lede leading-relaxed text-ivory/80">{product.shortDescription}</p>
               ) : null}
             </div>
             <div className="enter-rise mt-8" style={{ ["--i" as string]: 0 }}>
@@ -161,7 +161,7 @@ export default async function ProductPage({ params }: PageProps<"/relogios/[slug
                 maxInstallments={config.maxInstallments}
                 pixRule={pixRule}
               />
-              <dl className="mt-8 text-[0.8125rem]">
+              <dl className="mt-8 text-meta">
                 <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-baseline gap-x-4 border-y border-line py-3">
                   <dt className="label text-mist">Frete</dt>
                   <dd className="text-ivory/85">
@@ -199,7 +199,7 @@ export default async function ProductPage({ params }: PageProps<"/relogios/[slug
               {paragraphs.length ? paragraphs.map((p, i) => <p key={i}>{p}</p>) : <p>{product.shortDescription}</p>}
             </div>
             {product.illustrativeImages ? (
-              <p className="mt-6 flex items-start gap-2 text-[0.8125rem] text-mist">
+              <p className="mt-6 flex items-start gap-2 text-meta text-mist">
                 <InfoIcon size={15} className="mt-0.5 shrink-0" />
                 As imagens são ilustrativas e podem não mostrar o produto em todos os detalhes.
               </p>
@@ -211,12 +211,12 @@ export default async function ProductPage({ params }: PageProps<"/relogios/[slug
               {sheet.map((s) => (
                 <div key={s.label} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 border-b border-line py-3">
                   <dt className="label text-mist">{s.label}</dt>
-                  <dd className="text-[0.9375rem] text-ivory">{s.value}</dd>
+                  <dd className="text-body text-ivory">{s.value}</dd>
                 </div>
               ))}
             </dl>
             {product.specs.length === 0 ? (
-              <p className="mt-5 max-w-md text-[0.875rem] leading-relaxed text-mist">
+              <p className="mt-5 max-w-md text-small leading-relaxed text-mist">
                 Medidas e materiais ainda não publicados. Precisa de algum dado antes da compra? Fale com o{" "}
                 <Link href="/atendimento" className="link-underline text-ivory hover:text-gold">
                   atendimento

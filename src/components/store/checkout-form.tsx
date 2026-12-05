@@ -239,7 +239,7 @@ export function CheckoutForm({ paymentAvailable, sandbox }: Props) {
             <span className="label text-ivory">
               Resumo do pedido <span className="text-mist group-open/sum:hidden">· ver</span>
             </span>
-            <span className="num text-[1.125rem] text-gold">{quote ? formatBRL(quote.pricing.totalCents) : "—"}</span>
+            <span className="num text-title-2xs text-gold">{quote ? formatBRL(quote.pricing.totalCents) : "—"}</span>
           </summary>
           <div className="border-t border-line">
             <OrderSummary quote={quote} loading={quoteState.status === "loading"} error={quoteState.error} bare />
@@ -278,14 +278,14 @@ export function CheckoutForm({ paymentAvailable, sandbox }: Props) {
                 <h2 id={`passo-${s.id}`} className="flex items-center gap-4">
                   <span
                     className={cn(
-                      "num inline-flex h-7 min-w-9 items-center justify-center border px-1.5 text-[0.75rem]",
+                      "num inline-flex h-7 min-w-9 items-center justify-center border px-1.5 text-caption",
                       state === "current" ? "border-ivory text-ivory" : state === "done" ? "border-gold-deep text-gold" : "border-line-strong text-mist",
                     )}
                     aria-hidden="true"
                   >
                     {state === "done" && i !== step ? <CheckIcon size={14} /> : String(i + 1).padStart(2, "0")}
                   </span>
-                  <span className={cn("caps-x text-[1.25rem] leading-none", state === "todo" && "text-mist")}>{s.title}</span>
+                  <span className={cn("caps-x text-title-sm leading-none", state === "todo" && "text-mist")}>{s.title}</span>
                   {i === step ? <span className="sr-only">(etapa atual)</span> : null}
                 </h2>
                 {i !== step && i <= maxStep ? (
@@ -378,7 +378,7 @@ export function CheckoutForm({ paymentAvailable, sandbox }: Props) {
                           text="Os dados do cartão são digitados apenas na página segura do provedor de pagamento, onde as opções de parcelamento são exibidas."
                         />
                       </div>
-                      <p className="mt-4 flex items-start gap-2 text-[0.8125rem] text-mist">
+                      <p className="mt-4 flex items-start gap-2 text-meta text-mist">
                         <LockIcon size={15} className="mt-px shrink-0" />
                         Ao confirmar, você será levado ao ambiente seguro do provedor de pagamento para concluir.
                       </p>
@@ -387,7 +387,7 @@ export function CheckoutForm({ paymentAvailable, sandbox }: Props) {
 
                   {i === 3 ? (
                     <div className="flex flex-col gap-8">
-                      <dl className="grid gap-x-8 gap-y-4 text-[0.9375rem] sm:grid-cols-2">
+                      <dl className="grid gap-x-8 gap-y-4 text-body sm:grid-cols-2">
                         <ReviewItem label="Contato">
                           {fields.name}
                           <br />
@@ -403,7 +403,7 @@ export function CheckoutForm({ paymentAvailable, sandbox }: Props) {
                         </ReviewItem>
                         <ReviewItem label="Pagamento">{paymentMethod === "pix" ? "PIX" : "Cartão de crédito"}</ReviewItem>
                         <ReviewItem label="Total">
-                          <span className="num text-[1.25rem] text-gold">{quote ? formatBRL(quote.pricing.totalCents) : "—"}</span>
+                          <span className="num text-title-sm text-gold">{quote ? formatBRL(quote.pricing.totalCents) : "—"}</span>
                         </ReviewItem>
                       </dl>
                       <ContractSummary quote={quote} paymentMethod={paymentMethod} />
@@ -519,7 +519,7 @@ function StepSummary({ index, fields, paymentMethod }: { index: number; fields: 
   if (index === 1 && fields.street) text = `${fields.street}, ${fields.number} — ${fields.city}/${fields.uf}`;
   if (index === 2) text = paymentMethod === "pix" ? "PIX" : "Cartão de crédito";
   if (!text) return null;
-  return <p className="-mt-2 truncate pb-5 pl-[3.25rem] text-[0.875rem] text-mist">{text}</p>;
+  return <p className="-mt-2 truncate pb-5 pl-[3.25rem] text-small text-mist">{text}</p>;
 }
 
 function PayOption({
@@ -552,8 +552,8 @@ function PayOption({
       <span className="flex items-center justify-between gap-3">
         <span className={cn("flex items-center gap-3", checked ? "text-gold" : "text-ivory")}>
           {icon}
-          <span className="text-[1rem] text-ivory">{title}</span>
-          {badge ? <span className="label border border-gold/50 px-1.5 py-0.5 text-[0.625rem] text-gold">{badge}</span> : null}
+          <span className="text-copy text-ivory">{title}</span>
+          {badge ? <span className="label border border-gold/50 px-1.5 py-0.5 text-2xs text-gold">{badge}</span> : null}
         </span>
         <span
           aria-hidden="true"
@@ -562,8 +562,8 @@ function PayOption({
           <span className={cn("h-2 w-2 rounded-full bg-ivory transition-transform", checked ? "scale-100" : "scale-0")} />
         </span>
       </span>
-      {amount !== undefined ? <span className="num text-[1.375rem] leading-none tracking-[-0.02em] text-ivory">{formatBRL(amount)}</span> : null}
-      <span className="text-[0.8125rem] leading-relaxed text-mist">{text}</span>
+      {amount !== undefined ? <span className="num text-title-md leading-none tracking-[-0.02em] text-ivory">{formatBRL(amount)}</span> : null}
+      <span className="text-meta leading-relaxed text-mist">{text}</span>
     </label>
   );
 }
@@ -632,10 +632,10 @@ function ContractSummary({ quote, paymentMethod }: { quote: CartQuote | null; pa
   return (
     <section aria-labelledby="resumo-contrato">
       <p className="eyebrow text-mist">Decreto nº 7.962/2013, art. 4º</p>
-      <h3 id="resumo-contrato" className="caps-x mt-2 text-[1.0625rem]">
+      <h3 id="resumo-contrato" className="caps-x mt-2 text-lede">
         Resumo do contrato
       </h3>
-      <dl className="mt-4 border-t border-line text-[0.8125rem]">
+      <dl className="mt-4 border-t border-line text-meta">
         {rows.map((r) => (
           <div key={r.label} className="grid gap-1 border-b border-line py-2.5 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-4">
             <dt className="label text-mist">{r.label}</dt>
@@ -672,7 +672,7 @@ function OrderSummary({
     return (
       <div className={frame}>
         {error ? (
-          <p className="text-[0.875rem] text-danger" role="alert">
+          <p className="text-small text-danger" role="alert">
             {error}
           </p>
         ) : (
@@ -691,7 +691,7 @@ function OrderSummary({
   return (
     <div className={frame} aria-busy={loading}>
       <div className={cn("flex items-center justify-between", bare && "sr-only")}>
-        <h2 className="caps-x text-[1.25rem]">Resumo</h2>
+        <h2 className="caps-x text-title-sm">Resumo</h2>
         {loading ? <Loader size={16} label="Atualizando valores" /> : null}
       </div>
       <ul className="mt-5 flex flex-col gap-4">
@@ -699,18 +699,18 @@ function OrderSummary({
           <li key={l.variantId} className="flex gap-3">
             <div className="plate aspect-[4/5] w-14 shrink-0">
               {l.image ? <Image src={l.image.url} alt="" fill sizes="56px" className="object-cover" /> : null}
-              <span className="num absolute right-0 top-0 z-[2] bg-night/80 px-1 text-[0.6875rem] text-paper">{l.quantity}×</span>
+              <span className="num absolute right-0 top-0 z-[2] bg-night/80 px-1 text-tiny text-paper">{l.quantity}×</span>
             </div>
             <div className="min-w-0 flex-1">
-              <p className="title-x truncate text-[0.9375rem]">{l.name}</p>
-              {l.variantName && l.variantName.toLowerCase() !== "padrão" ? <p className="truncate text-[0.75rem] text-mist">{l.variantName}</p> : null}
-              {l.issue ? <p className="text-[0.75rem] text-danger">{l.issue === "out_of_stock" ? "Esgotado" : `Disponível: ${l.available}`}</p> : null}
+              <p className="title-x truncate text-body">{l.name}</p>
+              {l.variantName && l.variantName.toLowerCase() !== "padrão" ? <p className="truncate text-caption text-mist">{l.variantName}</p> : null}
+              {l.issue ? <p className="text-caption text-danger">{l.issue === "out_of_stock" ? "Esgotado" : `Disponível: ${l.available}`}</p> : null}
             </div>
-            <p className="num text-[0.8125rem]">{formatBRL(l.unitPriceCents * l.quantity)}</p>
+            <p className="num text-meta">{formatBRL(l.unitPriceCents * l.quantity)}</p>
           </li>
         ))}
       </ul>
-      <dl className={cn("mt-5 border-t border-line pt-4 text-[0.875rem] transition-opacity", loading && "opacity-60")}>
+      <dl className={cn("mt-5 border-t border-line pt-4 text-small transition-opacity", loading && "opacity-60")}>
         <SummaryRow label="Subtotal" value={formatBRL(p.subtotalCents)} />
         {p.couponDiscountCents > 0 ? <SummaryRow label={`Cupom ${quote.coupon?.code ?? ""}`} value={`− ${formatBRL(p.couponDiscountCents)}`} /> : null}
         {p.pixDiscountCents > 0 ? <SummaryRow label={`Desconto PIX (${formatBps(quote.pixDiscountBps)})`} value={`− ${formatBRL(p.pixDiscountCents)}`} gold /> : null}
@@ -722,7 +722,7 @@ function OrderSummary({
         {sh.status === "ok" && sh.deliveryEstimate ? <SummaryRow label="Prazo estimado" value={sh.deliveryEstimate} muted /> : null}
       </dl>
       {quote.coupon && quote.coupon.status !== "applied" ? (
-        <p className="mt-2 flex items-start gap-1.5 text-[0.75rem] text-mist">
+        <p className="mt-2 flex items-start gap-1.5 text-caption text-mist">
           <InfoIcon size={13} className="mt-px shrink-0" />
           {quote.coupon.status === "not_combinable_pix_better"
             ? `No PIX vale o desconto do PIX, maior que o do cupom ${quote.coupon.code}.`
@@ -732,10 +732,10 @@ function OrderSummary({
         </p>
       ) : null}
       <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">
-        <span className="text-[0.9375rem]">Total {quote.paymentMethod === "pix" ? "no PIX" : "no cartão"}</span>
-        <span className="num text-[1.75rem] leading-none tracking-[-0.03em] text-gold">{formatBRL(p.totalCents)}</span>
+        <span className="text-body">Total {quote.paymentMethod === "pix" ? "no PIX" : "no cartão"}</span>
+        <span className="num text-figure leading-none tracking-[-0.03em] text-gold">{formatBRL(p.totalCents)}</span>
       </div>
-      {sh.status !== "ok" ? <p className="mt-2 text-right text-[0.75rem] text-mist">Frete somado após informar o CEP.</p> : null}
+      {sh.status !== "ok" ? <p className="mt-2 text-right text-caption text-mist">Frete somado após informar o CEP.</p> : null}
       <Link href="/carrinho" className="label link-draw mt-5 inline-block text-mist hover:text-ivory">
         Alterar sacola
       </Link>
@@ -756,7 +756,7 @@ function Notice({ tone, title, children }: { tone: "info" | "warn" | "error"; ti
   return (
     <div
       className={cn(
-        "mb-4 flex gap-3 border-y py-4 text-[0.875rem] leading-relaxed",
+        "mb-4 flex gap-3 border-y py-4 text-small leading-relaxed",
         tone === "info" && "border-line-strong text-ivory/85",
         tone === "warn" && "border-gold/50 text-ivory/90",
         tone === "error" && "border-danger/60 text-ivory/90",
@@ -777,7 +777,7 @@ function EmptyCheckout() {
       <Monogram decorative className="h-12 w-12 text-ivory/80" />
       <p className="eyebrow mt-8 text-gold">00 itens</p>
       <p className="caps-x mt-3 text-display-sm">Sacola vazia</p>
-      <p className="mt-3 max-w-sm text-[0.9375rem] text-mist">Adicione um relógio à sacola para finalizar a compra.</p>
+      <p className="mt-3 max-w-sm text-body text-mist">Adicione um relógio à sacola para finalizar a compra.</p>
       <ButtonLink href="/relogios" variant="secondary" className="mt-8">
         Ver relógios
       </ButtonLink>

@@ -71,7 +71,7 @@ function OrderNotFound() {
           <span className="enter-type">Pedido não encontrado</span>
         </span>
       </h1>
-      <p className="enter-fade mt-5 text-[1.0625rem] leading-relaxed text-mist">
+      <p className="enter-fade mt-5 text-lede leading-relaxed text-mist">
         Confira se o link está completo, igual ao que você recebeu ao finalizar a compra. Se continuar sem abrir, fale com
         o atendimento e informe o número do pedido.
       </p>
@@ -117,7 +117,7 @@ function OrderView({ order }: { order: PublicOrder }) {
             <span className="enter-type">{st.title}</span>
           </span>
         </h1>
-        <p className="enter-fade mt-5 max-w-xl text-[1.0625rem] leading-relaxed text-mist">
+        <p className="enter-fade mt-5 max-w-xl text-lede leading-relaxed text-mist">
           {order.customerFirstName ? `${order.customerFirstName}, ` : ""}
           <StatusText order={order} />
         </p>
@@ -135,7 +135,7 @@ function OrderView({ order }: { order: PublicOrder }) {
                 {order.paymentMethod === "pix" ? "Pagar com PIX" : "Pagar com cartão"}
               </ButtonLink>
             </div>
-            <p className="mt-4 text-[0.8125rem] text-mist">Esta página se atualiza sozinha quando o provedor confirma o pagamento.</p>
+            <p className="mt-4 text-meta text-mist">Esta página se atualiza sozinha quando o provedor confirma o pagamento.</p>
           </div>
         ) : null}
 
@@ -143,9 +143,9 @@ function OrderView({ order }: { order: PublicOrder }) {
           <div className="mt-9 border-y border-line py-5">
             <p className="eyebrow text-mist">Código de rastreio</p>
             {order.trackingCode ? (
-              <p className="num mt-2 select-all text-[1.25rem] tracking-[0.08em] text-gold">{order.trackingCode}</p>
+              <p className="num mt-2 select-all text-title-sm tracking-[0.08em] text-gold">{order.trackingCode}</p>
             ) : (
-              <p className="mt-2 text-[0.875rem] text-mist">O código aparece aqui assim que estiver disponível.</p>
+              <p className="mt-2 text-small text-mist">O código aparece aqui assim que estiver disponível.</p>
             )}
           </div>
         ) : null}
@@ -160,8 +160,8 @@ function OrderView({ order }: { order: PublicOrder }) {
                     aria-hidden="true"
                     className={cn("hidden h-[2px] sm:block", done ? "bg-gold" : "bg-line-strong", i > 0 && "sm:ml-px")}
                   />
-                  <span className={cn("num text-[0.75rem] sm:mt-3 sm:block", done ? "text-gold" : "text-mist")}>{pad(i + 1)}</span>
-                  <span className={cn("text-[0.875rem] sm:mt-1 sm:block sm:text-[0.8125rem]", done ? "text-ivory" : "text-mist")}>
+                  <span className={cn("num text-caption sm:mt-3 sm:block", done ? "text-gold" : "text-mist")}>{pad(i + 1)}</span>
+                  <span className={cn("text-small sm:mt-1 sm:block sm:text-meta", done ? "text-ivory" : "text-mist")}>
                     {t.label}
                     <span className="sr-only">{done ? " (concluído)" : " (pendente)"}</span>
                   </span>
@@ -171,7 +171,7 @@ function OrderView({ order }: { order: PublicOrder }) {
           </ol>
         ) : null}
 
-        <dl className="mt-12 border-t border-line text-[0.9375rem]">
+        <dl className="mt-12 border-t border-line text-body">
           <Fact label="Feito em">
             <span className="num">{when.format(new Date(order.createdAt))}</span>
           </Fact>
@@ -182,7 +182,7 @@ function OrderView({ order }: { order: PublicOrder }) {
             <span className="break-all">{order.maskedEmail}</span>
           </Fact>
         </dl>
-        <p className="mt-8 max-w-xl text-[0.8125rem] leading-relaxed text-mist">
+        <p className="mt-8 max-w-xl text-meta leading-relaxed text-mist">
           Guarde o link desta página: é por ele que você acompanha o pedido. Dúvidas? Fale com o{" "}
           <Link href="/atendimento" className="link-underline text-ivory hover:text-gold">
             atendimento
@@ -192,7 +192,7 @@ function OrderView({ order }: { order: PublicOrder }) {
       </div>
 
       <aside aria-label="Itens e valores" className="h-fit border-t border-ivory pt-5 lg:sticky lg:top-24 lg:col-span-4 lg:col-start-9">
-        <h2 className="caps-x text-[1.25rem]">Itens</h2>
+        <h2 className="caps-x text-title-sm">Itens</h2>
         <ul className="mt-5 flex flex-col gap-4">
           {order.items.map((item, i) => (
             <li key={i} className="flex gap-3">
@@ -201,33 +201,33 @@ function OrderView({ order }: { order: PublicOrder }) {
               </div>
               <div className="min-w-0 flex-1">
                 {item.slug ? (
-                  <Link href={`/relogios/${item.slug}`} className="title-x text-[0.9375rem] hover:text-gold">
+                  <Link href={`/relogios/${item.slug}`} className="title-x text-body hover:text-gold">
                     {item.name}
                   </Link>
                 ) : (
-                  <p className="title-x text-[0.9375rem]">{item.name}</p>
+                  <p className="title-x text-body">{item.name}</p>
                 )}
-                <p className="num text-[0.75rem] text-mist">
+                <p className="num text-caption text-mist">
                   {item.variantName && item.variantName.toLowerCase() !== "padrão" ? `${item.variantName} · ` : ""}
                   {item.quantity} × {formatBRL(item.unitPriceCents)}
                 </p>
               </div>
-              <p className="num text-[0.8125rem]">{formatBRL(item.unitPriceCents * item.quantity)}</p>
+              <p className="num text-meta">{formatBRL(item.unitPriceCents * item.quantity)}</p>
             </li>
           ))}
         </ul>
-        <dl className="mt-5 border-t border-line pt-4 text-[0.875rem]">
+        <dl className="mt-5 border-t border-line pt-4 text-small">
           <Row label="Subtotal" value={formatBRL(order.subtotalCents)} />
           {order.couponDiscountCents > 0 ? <Row label={`Cupom ${order.couponCode ?? ""}`} value={`− ${formatBRL(order.couponDiscountCents)}`} /> : null}
           {order.pixDiscountCents > 0 ? <Row label="Desconto PIX" value={`− ${formatBRL(order.pixDiscountCents)}`} gold /> : null}
           <Row label="Frete" value={order.shippingCents === 0 ? "Grátis" : formatBRL(order.shippingCents)} />
         </dl>
         <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">
-          <span className="text-[0.9375rem]">Total {order.paymentMethod === "pix" ? "no PIX" : "no cartão"}</span>
-          <span className="num text-[1.5rem] leading-none text-gold">{formatBRL(order.totalCents)}</span>
+          <span className="text-body">Total {order.paymentMethod === "pix" ? "no PIX" : "no cartão"}</span>
+          <span className="num text-title leading-none text-gold">{formatBRL(order.totalCents)}</span>
         </div>
         {order.isTestPayment ? (
-          <p className="mt-4 flex items-start gap-2 text-[0.75rem] text-mist">
+          <p className="mt-4 flex items-start gap-2 text-caption text-mist">
             <AlertIcon size={14} className="mt-px shrink-0" />
             Pagamento de teste: nenhum valor real foi cobrado.
           </p>

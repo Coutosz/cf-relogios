@@ -28,7 +28,7 @@ export function PageHeader({
           <span className="enter-type">{title}</span>
         </span>
       </h1>
-      {lede ? <div className="enter-fade mt-5 max-w-2xl text-[1.0625rem] leading-relaxed text-mist">{lede}</div> : null}
+      {lede ? <div className="enter-fade mt-5 max-w-2xl text-lede leading-relaxed text-mist">{lede}</div> : null}
       {children}
     </header>
   );
@@ -81,7 +81,7 @@ export function SectionHeading({
           <Tag id={id} className="caps-x mt-5 text-display-md text-ivory">
             {title}
           </Tag>
-          {lede ? <p className="mt-4 max-w-xl text-[1rem] leading-relaxed text-mist">{lede}</p> : null}
+          {lede ? <p className="mt-4 max-w-xl text-copy leading-relaxed text-mist">{lede}</p> : null}
         </div>
         {action ? <div className="shrink-0 md:pb-1">{action}</div> : null}
       </div>

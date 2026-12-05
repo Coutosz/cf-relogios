@@ -32,7 +32,7 @@ export default async function AboutPage() {
             eyebrow="Sobre"
             title="CF Relógios"
             lede={
-              <div className="prose-cf max-w-xl text-[1.0625rem]">
+              <div className="prose-cf max-w-xl text-lede">
                 <p>
                   Uma loja on-line de relógios. Cada modelo vem com o que importa para decidir: preço, estoque e as
                   regras da compra.
@@ -71,9 +71,9 @@ export default async function AboutPage() {
                 key={s.title}
                 className="border-b border-line py-6 sm:px-6 sm:[&:nth-child(odd)]:pl-0 lg:border-b-0 lg:border-l lg:px-6 lg:py-8 lg:first:border-l-0 lg:first:pl-0"
               >
-                <span className="num block text-[0.75rem] text-gold">{String(i + 1).padStart(2, "0")}</span>
-                <p className="caps-x mt-4 text-[1.125rem] leading-tight text-ivory">{s.title}</p>
-                <p className="mt-3 max-w-[30ch] text-[0.8125rem] leading-relaxed text-mist">{s.text}</p>
+                <span className="num block text-caption text-gold">{String(i + 1).padStart(2, "0")}</span>
+                <p className="caps-x mt-4 text-title-2xs leading-tight text-ivory">{s.title}</p>
+                <p className="mt-3 max-w-[30ch] text-meta leading-relaxed text-mist">{s.text}</p>
               </li>
             ))}
           </ol>
@@ -86,7 +86,7 @@ export default async function AboutPage() {
 
         <section aria-labelledby="fornecedor-h" className="mt-16 lg:mt-24">
           <SectionHeading id="fornecedor-h" index="03" eyebrow="Decreto nº 7.962/2013" title="Quem vende" />
-          <SupplierDetails className="mt-8 max-w-3xl text-[0.9375rem]" />
+          <SupplierDetails className="mt-8 max-w-3xl text-body" />
         </section>
       </div>
     </PageTransition>

@@ -89,7 +89,7 @@ export function CatalogView({ basePath, params, result, categories, fixedCategor
             maxLength={80}
             placeholder="Nome ou estilo"
             enterKeyHint="search"
-            className="h-11 min-w-0 flex-1 bg-transparent text-[0.9375rem] text-ivory placeholder:text-mist/80 focus:outline-none"
+            className="h-11 min-w-0 flex-1 bg-transparent text-body text-ivory placeholder:text-mist/80 focus:outline-none"
           />
           {params.colecao && !fixedCategory ? <input type="hidden" name="colecao" value={params.colecao} /> : null}
           {params.preco ? <input type="hidden" name="preco" value={params.preco} /> : null}
@@ -121,9 +121,9 @@ export function CatalogView({ basePath, params, result, categories, fixedCategor
                   <Link
                     href={href({ ordem: o.value })}
                     aria-current={o.value === params.ordem ? "true" : undefined}
-                    className="flex h-11 items-center gap-3 px-4 text-[0.9375rem] text-ivory/85 hover:bg-ink-3 hover:text-ivory aria-[current=true]:text-gold"
+                    className="flex h-11 items-center gap-3 px-4 text-body text-ivory/85 hover:bg-ink-3 hover:text-ivory aria-[current=true]:text-gold"
                   >
-                    <span aria-hidden="true" className="num text-[0.6875rem] text-mist">
+                    <span aria-hidden="true" className="num text-tiny text-mist">
                       {pad(i + 1)}
                     </span>
                     {o.label}
@@ -217,7 +217,7 @@ function FilterLink({
         href={href}
         scroll={false}
         aria-current={active ? "true" : undefined}
-        className="group/l flex min-h-10 items-center gap-3 text-[0.9375rem] text-ivory/80 transition-colors hover:text-ivory aria-[current=true]:text-ivory"
+        className="group/l flex min-h-10 items-center gap-3 text-body text-ivory/80 transition-colors hover:text-ivory aria-[current=true]:text-ivory"
       >
         <span
           aria-hidden="true"
@@ -258,7 +258,7 @@ function ActiveChips({ basePath, params, categories }: { basePath: string; param
           <Link
             href={c.href}
             scroll={false}
-            className="inline-flex h-8 items-center gap-2 border border-line-strong px-3 text-[0.8125rem] text-ivory/90 transition-colors hover:border-gold hover:text-ivory"
+            className="inline-flex h-8 items-center gap-2 border border-line-strong px-3 text-meta text-ivory/90 transition-colors hover:border-gold hover:text-ivory"
           >
             {c.label}
             <CloseIcon size={12} aria-hidden="true" />
@@ -282,7 +282,7 @@ function EmptyState({ basePath, hasFilters }: { basePath: string; hasFilters: bo
     <div className="flex flex-col items-start border-t border-line-strong py-16">
       <p className="eyebrow text-gold">00 resultados</p>
       <p className="caps-x mt-5 text-display-sm text-ivory">Nenhum relógio encontrado</p>
-      <p className="mt-3 max-w-sm text-[0.9375rem] text-mist">
+      <p className="mt-3 max-w-sm text-body text-mist">
         {hasFilters ? "Ajuste os filtros ou veja o catálogo completo." : "Ainda não há relógios publicados nesta seção."}
       </p>
       <div className="mt-8 flex flex-wrap gap-3">
@@ -308,7 +308,7 @@ function Pagination({ href, page, pageCount }: { href: (n: number) => string; pa
     if (i > 0 && n - pages[i - 1]! > 1) withGaps.push("gap");
     withGaps.push(n);
   });
-  const cell = "num inline-flex h-11 min-w-11 items-center justify-center px-3 text-[0.875rem] transition-colors";
+  const cell = "num inline-flex h-11 min-w-11 items-center justify-center px-3 text-small transition-colors";
   return (
     <nav aria-label="Paginação" className="mt-12 flex items-center justify-between gap-1 border-t border-line-strong pt-6">
       {page > 1 ? (
@@ -337,7 +337,7 @@ function Pagination({ href, page, pageCount }: { href: (n: number) => string; pa
                   "text-ivory/80 hover:text-ivory aria-[current=page]:border-t aria-[current=page]:border-gold aria-[current=page]:text-gold",
                 )}
               >
-                {pad(n)}
+                {n}
               </Link>
             </li>
           ),

@@ -42,8 +42,8 @@ function ToastCard({ item }: { item: ToastItem }) {
     >
       <Icon size={18} className={cn("mt-0.5 shrink-0", item.tone === "error" ? "text-danger" : "text-gold")} />
       <div className="min-w-0 flex-1">
-        <p className="text-[0.875rem] font-medium text-ivory">{item.title}</p>
-        {item.description ? <p className="mt-0.5 text-[0.8125rem] text-mist">{item.description}</p> : null}
+        <p className="text-small font-medium text-ivory">{item.title}</p>
+        {item.description ? <p className="mt-0.5 text-meta text-mist">{item.description}</p> : null}
       </div>
       <button
         type="button"

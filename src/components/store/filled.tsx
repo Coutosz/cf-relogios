@@ -8,7 +8,7 @@ export function Filled({ value, className }: { value: string | null | undefined;
   if (isFilled(value)) return <span className={className}>{value}</span>;
   return (
     <span
-      className={`inline-block border border-dashed border-gold-deep px-1.5 py-px font-mono text-[0.6875rem] tracking-[0.12em] text-gold ${className ?? ""}`}
+      className={`inline-block border border-dashed border-gold-deep px-1.5 py-px font-mono text-tiny tracking-[0.12em] text-gold ${className ?? ""}`}
       title="Dado pendente: preencher com a informação real da loja"
     >
       {PREENCHER}

@@ -76,7 +76,7 @@ export function Sheet({
       <div className="flex h-full flex-col">
         <header className="flex items-center justify-between gap-4 border-b border-line px-6 py-3.5">
           <div className="flex items-baseline gap-3">
-            <h2 id={titleId} className="caps-x text-[1rem] leading-tight">
+            <h2 id={titleId} className="caps-x text-copy leading-tight">
               {title}
             </h2>
             {headerExtra}

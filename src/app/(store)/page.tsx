@@ -7,6 +7,7 @@ import { ProductGrid } from "@/components/store/product-card";
 import { SectionHeading } from "@/components/store/section-heading";
 import { TrustList } from "@/components/store/trust";
 import { ButtonLink } from "@/components/ui/button";
+import { FitWord } from "@/components/ui/fit-word";
 import { ArrowRightIcon } from "@/components/ui/icons";
 import { Magnetic } from "@/components/ui/magnetic";
 import { formatBRL } from "@/lib/money";
@@ -77,6 +78,7 @@ export default async function HomePage() {
             <span className="enter-type">Relógios</span>
           </span>
         </h1>
+        <FitWord targetId="hero-title" />
 
         <div className="halo">
           <div className="plate plate-vignette enter-plate aspect-[3/4] md:aspect-[2/1]">
@@ -92,7 +94,7 @@ export default async function HomePage() {
             <div className="absolute inset-0 z-[3] hidden flex-col justify-end p-8 md:flex lg:p-12">
               <div className="flex items-end justify-between gap-10">
                 <div className="max-w-[24rem] enter-rise" style={{ ["--i" as string]: 3 }}>
-                  <p className="text-[1.0625rem] leading-relaxed text-paper/85">{lede}</p>
+                  <p className="text-lede leading-relaxed text-paper/85">{lede}</p>
                   <Magnetic className="mt-7">
                     <ButtonLink href="/relogios" size="lg" icon={<ArrowRightIcon size={16} />}>
                       Ver relógios
@@ -109,11 +111,11 @@ export default async function HomePage() {
                       <span>Fig. 01</span>
                       {heroRef ? <span>Ref. {heroRef}</span> : null}
                     </span>
-                    <span className="title-x mt-2 flex items-center justify-between text-[1.375rem]">
+                    <span className="title-x mt-2 flex items-center justify-between text-title-md">
                       {hero.name}
                       <ArrowRightIcon size={18} className="text-paper/60 transition-transform duration-[280ms] ease-precise group-hover:translate-x-1 group-hover:text-brass" />
                     </span>
-                    <span className="num mt-1 block text-[0.8125rem] text-paper/75">
+                    <span className="num mt-1 block text-meta text-paper/75">
                       {formatBRL(heroHasPix ? hero.pixPriceCents : hero.priceCents)}
                       {heroHasPix ? " no PIX" : ""}
                     </span>
@@ -127,7 +129,7 @@ export default async function HomePage() {
 
         {/* Below md the copy sits under the plate. */}
         <div className="border-b border-line pt-6 pb-10 md:hidden">
-          <p className="text-[1rem] leading-relaxed text-ivory/85">{lede}</p>
+          <p className="text-copy leading-relaxed text-ivory/85">{lede}</p>
           <ButtonLink href="/relogios" size="lg" block className="mt-6" icon={<ArrowRightIcon size={16} />}>
             Ver relógios
           </ButtonLink>

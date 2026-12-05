@@ -60,12 +60,12 @@ export function CartView({ variant, onNavigate }: { variant: Variant; onNavigate
           variant === "page" ? "h-fit border-t border-line-strong pt-5 lg:sticky lg:top-24 lg:col-span-4 lg:col-start-9" : "mt-2 px-6 pb-6",
         )}
       >
-        {variant === "page" ? <h2 className="caps-x mb-6 text-[1.375rem]">Resumo</h2> : null}
+        {variant === "page" ? <h2 className="caps-x mb-6 text-title-md">Resumo</h2> : null}
         <CouponField quote={quote} />
         {variant === "page" ? <CepField quote={quote} /> : null}
         <Summary quote={quote} updating={updating} variant={variant} />
         {blocked ? (
-          <p className="mt-4 flex gap-2 text-[0.8125rem] text-danger" role="alert">
+          <p className="mt-4 flex gap-2 text-meta text-danger" role="alert">
             <AlertIcon size={16} className="mt-px shrink-0" />
             Remova os itens esgotados para continuar.
           </p>
@@ -134,10 +134,10 @@ function CartLine({
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <Link href={`/relogios/${line.slug}`} onClick={onNavigate} className="title-x text-[1.125rem] hover:text-gold">
+            <Link href={`/relogios/${line.slug}`} onClick={onNavigate} className="title-x text-title-2xs hover:text-gold">
               {line.name}
             </Link>
-            {showVariant ? <p className="mt-1 text-[0.8125rem] text-mist">{line.variantName}</p> : null}
+            {showVariant ? <p className="mt-1 text-meta text-mist">{line.variantName}</p> : null}
           </div>
           <button
             type="button"
@@ -169,24 +169,24 @@ function CartLine({
           <div className="num ml-auto text-right">
             {line.pixEligible && line.pixUnitPriceCents < line.unitPriceCents ? (
               <>
-                <p className="text-[0.9375rem] text-ivory">
+                <p className="text-body text-ivory">
                   {formatBRL(line.pixUnitPriceCents * Math.max(line.quantity, 1))}{" "}
-                  <span className="text-[0.6875rem] uppercase tracking-[0.06em] text-gold">no PIX</span>
+                  <span className="text-tiny uppercase tracking-[0.06em] text-gold">no PIX</span>
                 </p>
-                <p className="text-[0.75rem] text-mist">{formatBRL(line.unitPriceCents * Math.max(line.quantity, 1))} no cartão</p>
+                <p className="text-caption text-mist">{formatBRL(line.unitPriceCents * Math.max(line.quantity, 1))} no cartão</p>
               </>
             ) : (
-              <p className="text-[0.9375rem]">{formatBRL(line.unitPriceCents * Math.max(line.quantity, 1))}</p>
+              <p className="text-body">{formatBRL(line.unitPriceCents * Math.max(line.quantity, 1))}</p>
             )}
           </div>
         </div>
         {line.issue === "quantity_reduced" ? (
-          <p className="mt-2 text-[0.8125rem] text-danger" role="status">
+          <p className="mt-2 text-meta text-danger" role="status">
             Temos {line.available} {line.available === 1 ? "unidade" : "unidades"} em estoque; a quantidade foi ajustada.
           </p>
         ) : null}
         {!out && line.quantity >= max && max < MAX_QTY_PER_ITEM ? (
-          <p className="mt-2 text-[0.75rem] text-mist">Quantidade máxima disponível.</p>
+          <p className="mt-2 text-caption text-mist">Quantidade máxima disponível.</p>
         ) : null}
       </div>
     </li>
@@ -215,7 +215,7 @@ export function QuantityStepper({
       >
         <MinusIcon size={15} />
       </button>
-      <output className="num w-8 text-center text-[0.875rem]" aria-live="polite">
+      <output className="num w-8 text-center text-small" aria-live="polite">
         {value}
       </output>
       <button
@@ -272,7 +272,7 @@ function CouponField({ quote }: { quote: CartQuote }) {
           spellCheck={false}
           placeholder="CÓDIGO"
           aria-describedby={msg ? `${id}-msg` : undefined}
-          className="num h-11 min-w-0 flex-1 border border-control bg-ink-3 px-3 text-[0.875rem] uppercase tracking-[0.1em] placeholder:text-mist/70 focus:border-gold focus:outline-none"
+          className="num h-11 min-w-0 flex-1 border border-control bg-ink-3 px-3 text-small uppercase tracking-[0.1em] placeholder:text-mist/70 focus:border-gold focus:outline-none"
         />
         {couponCode ? (
           <button
@@ -292,7 +292,7 @@ function CouponField({ quote }: { quote: CartQuote }) {
         )}
       </div>
       {msg ? (
-        <p id={`${id}-msg`} className={cn("mt-2 text-[0.8125rem]", msg.tone === "ok" ? "text-success" : "text-danger")} role="status">
+        <p id={`${id}-msg`} className={cn("mt-2 text-meta", msg.tone === "ok" ? "text-success" : "text-danger")} role="status">
           {msg.text}
         </p>
       ) : null}
@@ -335,18 +335,18 @@ function CepField({ quote }: { quote: CartQuote }) {
           value={draft}
           onChange={(e) => setDraft(formatCep(e.target.value))}
           aria-describedby={msg ? `${id}-msg` : `${id}-hint`}
-          className="num h-11 min-w-0 flex-1 border border-control bg-ink-3 px-3 text-[0.875rem] placeholder:text-mist/70 focus:border-gold focus:outline-none"
+          className="num h-11 min-w-0 flex-1 border border-control bg-ink-3 px-3 text-small placeholder:text-mist/70 focus:border-gold focus:outline-none"
         />
         <button type="submit" className="label h-11 border border-l-0 border-control px-4 text-ivory hover:text-gold">
           Calcular
         </button>
       </div>
       {msg ? (
-        <p id={`${id}-msg`} className="mt-2 text-[0.8125rem] text-danger" role="status">
+        <p id={`${id}-msg`} className="mt-2 text-meta text-danger" role="status">
           {msg}
         </p>
       ) : (
-        <p id={`${id}-hint`} className="mt-2 text-[0.75rem] text-mist">
+        <p id={`${id}-hint`} className="mt-2 text-caption text-mist">
           Valores e regras em{" "}
           <Link href="/entrega" className="link-underline hover:text-ivory">
             Entrega
@@ -361,8 +361,8 @@ function CepField({ quote }: { quote: CartQuote }) {
 function Row({ label, value, tone, strong }: { label: React.ReactNode; value: React.ReactNode; tone?: "gold" | "mist"; strong?: boolean }) {
   return (
     <div className="flex items-baseline justify-between gap-4 py-1.5">
-      <dt className={cn("text-[0.875rem]", tone === "mist" ? "text-mist" : "text-ivory/85")}>{label}</dt>
-      <dd className={cn("num text-right", strong ? "text-[1.0625rem]" : "text-[0.875rem]", tone === "gold" && "text-gold")}>{value}</dd>
+      <dt className={cn("text-small", tone === "mist" ? "text-mist" : "text-ivory/85")}>{label}</dt>
+      <dd className={cn("num text-right", strong ? "text-lede" : "text-small", tone === "gold" && "text-gold")}>{value}</dd>
     </div>
   );
 }
@@ -385,13 +385,13 @@ function Summary({ quote, updating, variant }: { quote: CartQuote; updating: boo
         {pix && quote.pixEnabled ? (
           <>
             <div className="flex items-baseline justify-between gap-4 py-1.5">
-              <dt className="text-[0.9375rem] text-ivory">
+              <dt className="text-body text-ivory">
                 Total no PIX
                 {pix.discountCents > 0 ? (
-                  <span className="num mt-0.5 block text-[0.75rem] text-mist">desconto de {formatBRL(pix.discountCents)}</span>
+                  <span className="num mt-0.5 block text-caption text-mist">desconto de {formatBRL(pix.discountCents)}</span>
                 ) : null}
               </dt>
-              <dd className="num text-[1.625rem] leading-none tracking-[-0.03em] text-gold">{formatBRL(pix.totalCents)}</dd>
+              <dd className="num text-figure-sm leading-none tracking-[-0.03em] text-gold">{formatBRL(pix.totalCents)}</dd>
             </div>
             <Row label="Total no cartão" value={formatBRL(p.totalCents)} />
           </>
@@ -400,7 +400,7 @@ function Summary({ quote, updating, variant }: { quote: CartQuote; updating: boo
         )}
       </dl>
       {sh.status !== "ok" ? (
-        <p className="mt-2 text-[0.75rem] text-mist">Totais sem frete. {variant === "drawer" ? "O frete é calculado pelo CEP no checkout." : ""}</p>
+        <p className="mt-2 text-caption text-mist">Totais sem frete. {variant === "drawer" ? "O frete é calculado pelo CEP no checkout." : ""}</p>
       ) : null}
       {updating ? (
         <div className="absolute right-0 top-0">
@@ -416,8 +416,8 @@ function EmptyCart({ variant, onNavigate }: { variant: Variant; onNavigate?: () 
     <div className={cn("flex flex-col items-center text-center", variant === "drawer" ? "px-6 py-16" : "py-20")}>
       <Monogram decorative className="h-14 w-14 text-ivory/80" />
       <p className="eyebrow mt-8 text-gold">00 itens</p>
-      <p className="caps-x mt-3 text-[1.5rem] leading-tight">Sacola vazia</p>
-      <p className="mt-3 max-w-xs text-[0.9375rem] text-mist">Escolha um relógio no catálogo.</p>
+      <p className="caps-x mt-3 text-title leading-tight">Sacola vazia</p>
+      <p className="mt-3 max-w-xs text-body text-mist">Escolha um relógio no catálogo.</p>
       <ButtonLink href="/relogios" variant="secondary" className="mt-8" onClick={onNavigate}>
         Ver relógios
       </ButtonLink>
@@ -427,7 +427,7 @@ function EmptyCart({ variant, onNavigate }: { variant: Variant; onNavigate?: () 
 
 function QuoteError({ message }: { message: string }) {
   return (
-    <p className="mx-6 my-4 flex gap-2 border-y border-danger/50 py-3 text-[0.8125rem] text-danger" role="alert">
+    <p className="mx-6 my-4 flex gap-2 border-y border-danger/50 py-3 text-meta text-danger" role="alert">
       <AlertIcon size={16} className="mt-px shrink-0" />
       {message || "Não foi possível atualizar a sacola."} Tente novamente em instantes.
     </p>

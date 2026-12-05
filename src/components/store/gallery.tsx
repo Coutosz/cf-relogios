@@ -208,7 +208,7 @@ export function Gallery({
       ) : null}
 
       <Sheet open={full} onClose={() => setFull(false)} side="full" title={name} closeLabel="Fechar visualização ampliada"
-        headerExtra={<span className="num text-[0.8125rem] text-mist">{String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}</span>}
+        headerExtra={<span className="num text-meta text-mist">{String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}</span>}
       >
         {full ? <ZoomPane key={current.url} img={current} name={name} onPrev={count > 1 ? () => go(-1) : undefined} onNext={count > 1 ? () => go(1) : undefined} /> : null}
       </Sheet>
@@ -409,7 +409,7 @@ function ZoomPane({ img, name, onPrev, onNext }: { img: Img; name: string; onPre
           <button type="button" onClick={() => zoomBy(1 / 1.25)} disabled={view.s <= MIN} aria-label="Reduzir zoom" className="inline-flex h-11 w-11 items-center justify-center hover:text-gold disabled:text-mist/40">
             <MinusIcon size={16} />
           </button>
-          <span className="num w-12 text-center text-[0.8125rem] text-mist" aria-live="polite">
+          <span className="num w-12 text-center text-meta text-mist" aria-live="polite">
             {pct}%
           </span>
           <button type="button" onClick={() => zoomBy(1.25)} disabled={view.s >= MAX} aria-label="Ampliar zoom" className="inline-flex h-11 w-11 items-center justify-center hover:text-gold disabled:text-mist/40">

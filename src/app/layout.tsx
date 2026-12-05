@@ -1,31 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, JetBrains_Mono } from "next/font/google";
 import { cookies } from "next/headers";
 import { parseTheme, THEME_COOKIE } from "@/components/ui/theme";
+import { fontVariables } from "./fonts";
 import "./globals.css";
-
-/*
- * Typography (self-hosted by next/font — no runtime requests to Google, CSP `font-src 'self'`):
- *  - Archivo (variable: weight + width axis "wdth" 62–125). Expanded widths (112–125) for the
- *    wordmark, display and headings; normal width (100) for reading text and interface.
- *  - JetBrains Mono for technical data: prices, references, specs, labels, the clock.
- * Both fonts: SIL Open Font License 1.1.
- */
-const archivo = Archivo({
-  subsets: ["latin"],
-  axes: ["wdth"],
-  style: ["normal"],
-  variable: "--font-archivo",
-  display: "swap",
-});
-
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: "variable",
-  style: ["normal"],
-  variable: "--font-jetbrains",
-  display: "swap",
-});
 
 const siteUrl = process.env.SITE_URL || "http://localhost:3000";
 
@@ -69,7 +46,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="pt-BR"
       data-theme={theme ?? undefined}
-      className={`${archivo.variable} ${mono.variable} h-full antialiased`}
+      className={`${fontVariables} h-full antialiased`}
       // The theme toggle updates data-theme on the client without a server round trip.
       suppressHydrationWarning
     >

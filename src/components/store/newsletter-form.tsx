@@ -25,7 +25,7 @@ export function NewsletterForm({ className, tone = "default" }: { className?: st
     return (
       <div className={cn("flex items-start gap-3 border-y border-gold-deep py-4", className)} role="status">
         <CheckIcon size={18} className="mt-0.5 shrink-0 text-gold" />
-        <p className="text-[0.9375rem] text-ivory">{state.message}</p>
+        <p className="text-body text-ivory">{state.message}</p>
       </div>
     );
   }
@@ -56,7 +56,7 @@ export function NewsletterForm({ className, tone = "default" }: { className?: st
             aria-describedby={emailErr ? `${id}-email-err` : undefined}
             className={cn(
               "w-full min-w-0 flex-1 bg-transparent py-3 text-ivory placeholder:text-mist/60 focus:outline-none",
-              tone === "feature" ? "font-display text-[1.5rem] [font-stretch:115%]" : "text-[1rem]",
+              tone === "feature" ? "font-display text-title [font-stretch:var(--heading-stretch)]" : "text-copy",
             )}
           />
           <Button
@@ -71,25 +71,25 @@ export function NewsletterForm({ className, tone = "default" }: { className?: st
           </Button>
         </div>
         {emailErr ? (
-          <p id={`${id}-email-err`} className="flex items-start gap-1.5 text-[0.8125rem] text-danger">
+          <p id={`${id}-email-err`} className="flex items-start gap-1.5 text-meta text-danger">
             <AlertIcon size={15} className="mt-px shrink-0" />
             {emailErr}
           </p>
         ) : null}
       </div>
-      <Checkbox name="consent" label={NEWSLETTER_CONSENT_TEXT} error={consentErr} className="text-[0.8125rem]" />
+      <Checkbox name="consent" label={NEWSLETTER_CONSENT_TEXT} error={consentErr} className="text-meta" />
       {/* Honeypot: hidden from people and assistive tech; bots tend to fill it. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label htmlFor={`${id}-website`}>Não preencha</label>
         <input id={`${id}-website`} name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
       {state.status === "error" && !emailErr && !consentErr ? (
-        <p className="flex items-start gap-1.5 text-[0.8125rem] text-danger" role="alert">
+        <p className="flex items-start gap-1.5 text-meta text-danger" role="alert">
           <AlertIcon size={15} className="mt-px shrink-0" />
           {state.message}
         </p>
       ) : null}
-      <p className="text-[0.75rem] leading-relaxed text-mist">
+      <p className="text-caption leading-relaxed text-mist">
         Detalhes em{" "}
         <Link href="/politica-de-privacidade" className="link-underline hover:text-ivory">
           Política de Privacidade

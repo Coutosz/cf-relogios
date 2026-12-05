@@ -55,8 +55,8 @@ export default function DataRightsPage() {
             </h2>
             <ol className="mt-5 border-t border-line">
               {RIGHTS.map((r, i) => (
-                <li key={r} className="grid grid-cols-[2.25rem_minmax(0,1fr)] border-b border-line py-3 text-[0.9375rem] leading-snug">
-                  <span className="num pt-px text-[0.75rem] text-mist">{String(i + 1).padStart(2, "0")}</span>
+                <li key={r} className="grid grid-cols-[2.25rem_minmax(0,1fr)] border-b border-line py-3 text-body leading-snug">
+                  <span className="num pt-px text-caption text-mist">{String(i + 1).padStart(2, "0")}</span>
                   {r}
                 </li>
               ))}
@@ -65,7 +65,7 @@ export default function DataRightsPage() {
             <h2 className="mt-12">
               <Label index="02">Encarregado pelos dados</Label>
             </h2>
-            <dl className="mt-5 border-t border-line text-[0.9375rem]">
+            <dl className="mt-5 border-t border-line text-body">
               <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 border-b border-line py-3">
                 <dt className="eyebrow pt-0.5 text-mist">Nome</dt>
                 <dd>
@@ -79,7 +79,7 @@ export default function DataRightsPage() {
                 </dd>
               </div>
             </dl>
-            <p className="mt-6 text-[0.875rem] text-mist">
+            <p className="mt-6 text-small text-mist">
               Quais dados usamos e por quê:{" "}
               <Link href="/politica-de-privacidade" className="link-underline text-ivory hover:text-gold">
                 Política de Privacidade
@@ -90,7 +90,7 @@ export default function DataRightsPage() {
 
           <section aria-labelledby="form-lgpd" className="lg:col-span-6 lg:col-start-7">
             <Label index="03">Formulário</Label>
-            <h2 id="form-lgpd" className="caps-x mt-4 mb-8 text-[1.5rem] leading-tight text-ivory sm:text-[1.75rem]">
+            <h2 id="form-lgpd" className="caps-x mt-4 mb-8 text-title leading-tight text-ivory sm:text-title-lg">
               Fazer uma solicitação
             </h2>
             <DataRequestForm />
