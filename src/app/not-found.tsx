@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
-import { Wordmark } from "@/components/brand/logo";
+import { Monogram, Wordmark } from "@/components/brand/logo";
 import { NotFoundView } from "@/components/store/not-found-view";
 
 export const metadata: Metadata = { title: "Página não encontrada" };
@@ -11,10 +11,13 @@ export default async function RootNotFound() {
   await connection();
   return (
     <div className="flex min-h-svh flex-col">
-      <header className="flex h-16 items-center justify-center border-b border-line">
-        <Link href="/" aria-label="CF Relógios — início">
-          <Wordmark decorative className="h-[0.9rem] w-auto text-ivory" />
-        </Link>
+      <header className="border-b border-line">
+        <div className="sheet-frame flex h-16 items-center">
+          <Link href="/" aria-label="CF Relógios — início" className="flex items-center gap-2.5 text-ivory">
+            <Monogram cut="small" decorative className="h-7 w-7" />
+            <Wordmark decorative className="h-[0.85rem] w-auto" />
+          </Link>
+        </div>
       </header>
       <main className="flex flex-1 items-center">
         <NotFoundView />

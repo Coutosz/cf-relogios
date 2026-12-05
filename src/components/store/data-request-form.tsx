@@ -25,7 +25,7 @@ export function DataRequestForm() {
 
   if (state.status === "success") {
     return (
-      <div className="flex items-start gap-3 border border-gold/40 bg-ink-2 p-6" role="status">
+      <div className="flex items-start gap-3 border-y border-gold-deep py-5" role="status">
         <CheckIcon size={20} className="mt-0.5 shrink-0 text-gold" />
         <p className="text-[1rem] leading-relaxed">{state.message}</p>
       </div>
