@@ -173,16 +173,14 @@ export async function getFeaturedProducts(limit = 8) {
 }
 
 /**
- * "Veja também": same collection first, then other products. Within each group, watches in
- * stock come first, then featured, then newest (QA D9: a sold-out watch led the list).
+ * "Veja também": watches in stock first, sold-out ones only to fill the remaining slots
+ * (QA D9: the sold-out Grafite led the list on /relogios/linha). Inside each of those two
+ * groups: same collection first, then featured, then newest.
  */
 export async function getRelatedProducts(product: Pick<ProductDetail, "id" | "categoryId">, limit = 4) {
   const db = await getDb();
   const order = [desc(products.featured), desc(products.createdAt), desc(products.id)];
   const pool = Math.max(limit * 6, 24);
-  // Array.prototype.sort is stable, so featured/newest order is kept inside each stock group.
-  const ranked = async (rows: unknown[]) =>
-    (await Promise.all(rows.map((r) => toCard(r as ProductRow)))).sort((a, b) => Number(b.inStock) - Number(a.inStock));
 
   const sameCategory = product.categoryId
     ? await db.query.products.findMany({
@@ -192,18 +190,17 @@ export async function getRelatedProducts(product: Pick<ProductDetail, "id" | "ca
         with: withRelations,
       })
     : [];
-  let cards = (await ranked(sameCategory)).slice(0, limit);
-  if (cards.length < limit) {
-    const exclude = [product.id, ...cards.map((c) => c.id)];
-    const others = await db.query.products.findMany({
-      where: and(eq(products.active, true), sql`${products.id} not in ${exclude}`),
-      orderBy: order,
-      limit: pool,
-      with: withRelations,
-    });
-    cards = [...cards, ...(await ranked(others)).slice(0, limit - cards.length)];
-  }
-  return cards;
+  const exclude = [product.id, ...sameCategory.map((r) => r.id)];
+  const others = await db.query.products.findMany({
+    where: and(eq(products.active, true), sql`${products.id} not in ${exclude}`),
+    orderBy: order,
+    limit: pool,
+    with: withRelations,
+  });
+
+  const cards = await Promise.all([...sameCategory, ...others].map((r) => toCard(r as ProductRow)));
+  // Array.prototype.sort is stable: the collection/featured/newest order holds inside each stock group.
+  return cards.sort((a, b) => Number(b.inStock) - Number(a.inStock)).slice(0, limit);
 }
 
 /**

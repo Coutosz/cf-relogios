@@ -15,7 +15,7 @@ async function addProduct(slug: string, categoryId: number | null, stock: number
 }
 
 describe("related products (QA D9: a sold-out watch led the list)", () => {
-  it("puts in-stock watches first, then featured, inside the same collection", async () => {
+  it("puts every in-stock watch before sold-out ones; same collection, then featured, inside each group", async () => {
     const db = await getDb();
     await db.insert(storeSettings).values({ id: 1 }).onConflictDoNothing();
     const [cat] = await db.insert(categories).values({ slug: "classicos", name: "Clássicos" }).returning();
@@ -26,7 +26,21 @@ describe("related products (QA D9: a sold-out watch led the list)", () => {
     await addProduct("outra-colecao", null, 5);
 
     const related = await getRelatedProducts({ id: current.id, categoryId: cat!.id });
-    expect(related.map((p) => p.slug)).toEqual(["com-estoque-destaque", "com-estoque", "esgotado-destaque", "outra-colecao"]);
+    expect(related.map((p) => p.slug)).toEqual(["com-estoque-destaque", "com-estoque", "outra-colecao", "esgotado-destaque"]);
+  });
+
+  it("does not lead with the only other watch of the collection when it is sold out (the Linha/Grafite case)", async () => {
+    const db = await getDb();
+    await db.insert(storeSettings).values({ id: 1 }).onConflictDoNothing();
+    const [cat] = await db.insert(categories).values({ slug: "minimalistas", name: "Minimalistas" }).returning();
+    const current = await addProduct("linha", cat!.id, 4);
+    await addProduct("grafite", cat!.id, 0);
+    await addProduct("ebano", null, 3);
+    await addProduct("ambar", null, 2);
+
+    const related = await getRelatedProducts({ id: current.id, categoryId: cat!.id }, 3);
+    expect(related.map((p) => p.slug)[0]).not.toBe("grafite");
+    expect(related.map((p) => p.slug).at(-1)).toBe("grafite");
   });
 
   it("fills with other collections, in-stock first, and never repeats the current product", async () => {
