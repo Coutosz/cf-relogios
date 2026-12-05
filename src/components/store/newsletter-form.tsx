@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useId } from "react";
+import { useActionState, useId, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { Checkbox } from "@/components/ui/field";
@@ -17,6 +17,7 @@ const initial: FormState = { status: "idle", message: "" };
  */
 export function NewsletterForm({ className, tone = "default" }: { className?: string; tone?: "default" | "feature" }) {
   const [state, action, pending] = useActionState(subscribeNewsletter, initial);
+  const [, startTransition] = useTransition();
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const emailErr = state.fieldErrors?.email;
   const consentErr = state.fieldErrors?.consent;
@@ -31,7 +32,18 @@ export function NewsletterForm({ className, tone = "default" }: { className?: st
   }
 
   return (
-    <form action={action} className={cn("flex min-w-0 flex-col gap-4", className)} noValidate>
+    <form
+      action={action}
+      className={cn("flex min-w-0 flex-col gap-4", className)}
+      noValidate
+      onSubmit={(event) => {
+        // With JavaScript: submit in a transition instead of React's form action, which resets
+        // the form afterwards and would erase what was typed when the server returns an error.
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        startTransition(() => action(data));
+      }}
+    >
       <div className="flex flex-col gap-2">
         <label htmlFor={`${id}-email`} className="label text-mist">
           Seu e-mail

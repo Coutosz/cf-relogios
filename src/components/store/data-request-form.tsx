@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input, Select, Textarea } from "@/components/ui/field";
 import { AlertIcon, CheckIcon } from "@/components/ui/icons";
@@ -21,6 +21,7 @@ const TYPES = [
 /** LGPD data-subject request (art. 18). Progressive enhancement: works without JavaScript. */
 export function DataRequestForm() {
   const [state, action, pending] = useActionState(submitDataRequest, initial);
+  const [, startTransition] = useTransition();
   const fe = state.fieldErrors ?? {};
 
   if (state.status === "success") {
@@ -33,7 +34,18 @@ export function DataRequestForm() {
   }
 
   return (
-    <form action={action} noValidate className="flex flex-col gap-5">
+    <form
+      action={action}
+      noValidate
+      className="flex flex-col gap-5"
+      onSubmit={(event) => {
+        // With JavaScript: submit in a transition instead of React's form action, which resets
+        // the form afterwards and would erase what was typed when the server returns an error.
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        startTransition(() => action(data));
+      }}
+    >
       <Select label="Tipo de solicitação" name="type" defaultValue="" error={fe.type} required>
         <option value="" disabled>
           Selecione
