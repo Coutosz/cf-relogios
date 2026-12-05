@@ -36,13 +36,13 @@ function ToastCard({ item }: { item: ToastItem }) {
   return (
     <div
       className={cn(
-        "toast-card pointer-events-auto flex w-full items-start gap-3 border bg-ink-3/95 px-4 py-3.5 shadow-[0_18px_50px_-20px_rgba(0,0,0,0.9)] backdrop-blur",
+        "toast-card pointer-events-auto flex w-full items-start gap-3 border bg-ink px-4 py-3.5 shadow-[0_18px_40px_-24px_rgb(0_0_0/0.7)]",
         item.tone === "error" ? "border-danger/50" : "border-line-strong",
       )}
     >
       <Icon size={18} className={cn("mt-0.5 shrink-0", item.tone === "error" ? "text-danger" : "text-gold")} />
       <div className="min-w-0 flex-1">
-        <p className="text-[0.875rem] text-ivory">{item.title}</p>
+        <p className="text-[0.875rem] font-medium text-ivory">{item.title}</p>
         {item.description ? <p className="mt-0.5 text-[0.8125rem] text-mist">{item.description}</p> : null}
       </div>
       <button
