@@ -172,27 +172,38 @@ export async function getFeaturedProducts(limit = 8) {
   return Promise.all(rows.map((r) => toCard(r as ProductRow)));
 }
 
+/**
+ * "Veja também": same collection first, then other products. Within each group, watches in
+ * stock come first, then featured, then newest (QA D9: a sold-out watch led the list).
+ */
 export async function getRelatedProducts(product: Pick<ProductDetail, "id" | "categoryId">, limit = 4) {
   const db = await getDb();
+  const order = [desc(products.featured), desc(products.createdAt), desc(products.id)];
+  const pool = Math.max(limit * 6, 24);
+  // Array.prototype.sort is stable, so featured/newest order is kept inside each stock group.
+  const ranked = async (rows: unknown[]) =>
+    (await Promise.all(rows.map((r) => toCard(r as ProductRow)))).sort((a, b) => Number(b.inStock) - Number(a.inStock));
+
   const sameCategory = product.categoryId
     ? await db.query.products.findMany({
         where: and(eq(products.active, true), eq(products.categoryId, product.categoryId), ne(products.id, product.id)),
-        limit,
+        orderBy: order,
+        limit: pool,
         with: withRelations,
       })
     : [];
-  let rows = sameCategory;
-  if (rows.length < limit) {
-    const exclude = [product.id, ...rows.map((r) => r.id)];
+  let cards = (await ranked(sameCategory)).slice(0, limit);
+  if (cards.length < limit) {
+    const exclude = [product.id, ...cards.map((c) => c.id)];
     const others = await db.query.products.findMany({
       where: and(eq(products.active, true), sql`${products.id} not in ${exclude}`),
-      orderBy: [desc(products.featured), desc(products.createdAt)],
-      limit: limit - rows.length,
+      orderBy: order,
+      limit: pool,
       with: withRelations,
     });
-    rows = [...rows, ...others];
+    cards = [...cards, ...(await ranked(others)).slice(0, limit - cards.length)];
   }
-  return Promise.all(rows.map((r) => toCard(r as ProductRow)));
+  return cards;
 }
 
 /**
