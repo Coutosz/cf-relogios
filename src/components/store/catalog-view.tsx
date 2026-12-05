@@ -166,7 +166,7 @@ export function CatalogView({ basePath, params, result, categories, fixedCategor
               {result.items.length ? (
                 <ProductGrid
                   products={result.items}
-                  priorityCount={4}
+                  eagerCount={4}
                   headingLevel="h2"
                   layout="sidebar"
                   startIndex={(result.page - 1) * pageSize}

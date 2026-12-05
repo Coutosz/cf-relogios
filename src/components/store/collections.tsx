@@ -28,11 +28,12 @@ const count = (n: number) => `${String(n).padStart(2, "0")} ${n === 1 ? "relógi
 export function CollectionTile({
   collection: c,
   index,
-  priority = false,
+  eager = false,
 }: {
   collection: Collection;
   index?: number;
-  priority?: boolean;
+  /** Above the fold: load at once with high priority. */
+  eager?: boolean;
 }) {
   return (
     <Link href={`/colecoes/${c.slug}`} className="group block focus-visible:outline-offset-8">
@@ -43,7 +44,8 @@ export function CollectionTile({
               src={c.cover.url}
               alt=""
               fill
-              priority={priority}
+              loading={eager ? "eager" : undefined}
+              fetchPriority={eager ? "high" : undefined}
               sizes="(min-width: 1440px) 42rem, (min-width: 768px) 46vw, 92vw"
               className="object-cover object-[50%_38%] transition-transform duration-[1200ms] ease-luxe group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             />

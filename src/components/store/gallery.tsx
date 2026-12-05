@@ -130,7 +130,7 @@ export function Gallery({
                     alt={i === index ? img.alt || name : ""}
                     aria-hidden={i === index ? undefined : true}
                     fill
-                    priority={i === 0}
+                    preload={i === 0}
                     sizes="(min-width: 1440px) 50rem, (min-width: 1024px) 52vw, 100vw"
                     className={cn(
                       "object-cover transition-opacity duration-[600ms] ease-luxe motion-reduce:transition-none",

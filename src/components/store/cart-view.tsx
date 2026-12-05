@@ -41,10 +41,11 @@ export function CartView({ variant, onNavigate }: { variant: Variant; onNavigate
     <div className={cn(variant === "page" ? "grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-12 lg:gap-8" : "flex flex-col")}>
       <section aria-label="Itens da sacola" className={cn(variant === "drawer" ? "px-6" : "lg:col-span-7")}>
         <ul className={cn("divide-y divide-line", variant === "page" && "border-y border-line-strong")}>
-          {quote.lines.map((line) => (
+          {quote.lines.map((line, i) => (
             <CartLine
               key={line.variantId}
               line={line}
+              eager={i === 0 && variant === "page"}
               requested={entries.find((e) => e.variantId === line.variantId)?.quantity ?? line.quantity}
               compact={variant === "drawer"}
               onNavigate={onNavigate}
@@ -104,9 +105,12 @@ function CartLine({
   line,
   requested,
   compact,
+  eager,
   onNavigate,
 }: {
   line: QuoteLine;
+  /** First line of the cart page: often its largest image, so it is not lazy-loaded. */
+  eager?: boolean;
   requested: number;
   compact: boolean;
   onNavigate?: () => void;
@@ -128,7 +132,13 @@ function CartLine({
         aria-hidden="true"
       >
         {line.image ? (
-          <Image src={line.image.url} alt="" fill sizes="96px" className={cn("object-cover", out && "opacity-40 grayscale")} />
+          <Image
+            src={line.image.url}
+            alt=""
+            fill
+            sizes="96px"
+            loading={eager ? "eager" : undefined}
+            className={cn("object-cover", out && "opacity-40 grayscale")} />
         ) : null}
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">

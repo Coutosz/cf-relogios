@@ -19,7 +19,7 @@ export default async function CollectionsPage() {
           <ul className="mt-12 grid gap-x-8 gap-y-14 border-t border-line-strong pt-10 md:grid-cols-2 lg:mt-16">
             {collections.map((c, i) => (
               <li key={c.slug} className={i > 1 ? "reveal" : undefined}>
-                <CollectionTile collection={c} index={i} priority={i < 2} />
+                <CollectionTile collection={c} index={i} eager={i < 2} />
               </li>
             ))}
           </ul>

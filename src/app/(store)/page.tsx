@@ -19,7 +19,15 @@ import { getStorefrontConfig } from "@/server/storefront";
 const HERO_SLUG = "ebano";
 
 function HeroImage() {
-  const common = { alt: "", sizes: "(min-width: 1440px) 1360px, 100vw", priority: true, quality: 82 } as const;
+  // Art-directed LCP image: a single preload link would pick the wrong source, so the <img>
+  // itself is eager and high priority (Next 16: `priority` is deprecated).
+  const common = {
+    alt: "",
+    sizes: "(min-width: 1440px) 1360px, 100vw",
+    quality: 82,
+    loading: "eager",
+    fetchPriority: "high",
+  } as const;
   const {
     props: { srcSet: desktop },
   } = getImageProps({ ...common, src: "/brand/hero-desktop.webp", width: 2400, height: 1200 });

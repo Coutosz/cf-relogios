@@ -16,14 +16,15 @@ import { watchTransitionName } from "./transition-names";
 export function ProductCard({
   product,
   index,
-  priority = false,
+  eager = false,
   headingLevel = "h3",
   morph = true,
   sizes = "(min-width: 1440px) 20rem, (min-width: 1280px) 23vw, (min-width: 768px) 31vw, 46vw",
 }: {
   product: ProductCardData;
   index?: number;
-  priority?: boolean;
+  /** Above the fold: load at once with high priority (the first cards of a listing). */
+  eager?: boolean;
   headingLevel?: "h2" | "h3";
   /** Takes part in the card → product page photo morph (one card per slug on a page). */
   morph?: boolean;
@@ -40,7 +41,8 @@ export function ProductCard({
           alt={product.image.alt || product.name}
           fill
           sizes={sizes}
-          priority={priority}
+          loading={eager ? "eager" : undefined}
+          fetchPriority={eager ? "high" : undefined}
           className={cn(
             "object-cover transition-[transform,opacity] duration-[900ms] ease-luxe group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100",
             !product.inStock && "opacity-55 grayscale-[0.5]",
@@ -109,7 +111,7 @@ export function ProductCard({
  */
 export function ProductGrid({
   products,
-  priorityCount = 0,
+  eagerCount = 0,
   headingLevel,
   morph = true,
   numbered = true,
@@ -118,7 +120,8 @@ export function ProductGrid({
   className,
 }: {
   products: ProductCardData[];
-  priorityCount?: number;
+  /** How many of the first cards load eagerly (above the fold). */
+  eagerCount?: number;
   headingLevel?: "h2" | "h3";
   morph?: boolean;
   numbered?: boolean;
@@ -144,7 +147,7 @@ export function ProductGrid({
           <ProductCard
             product={p}
             index={numbered ? startIndex + i : undefined}
-            priority={i < priorityCount}
+            eager={i < eagerCount}
             headingLevel={headingLevel}
             morph={morph}
             sizes={wide ? "(min-width: 1440px) 20rem, (min-width: 1024px) 23vw, 46vw" : undefined}

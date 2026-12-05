@@ -53,7 +53,7 @@ export default async function AboutPage() {
           <figure className="lg:col-span-4 lg:col-start-9 lg:pt-14">
             <div className="halo">
               <div className="plate plate-vignette enter-plate aspect-[4/5]">
-                <Image src="/products/ambar/3.webp" alt="" fill priority sizes="(min-width: 1024px) 26rem, 92vw" className="object-cover" />
+                <Image src="/products/ambar/3.webp" alt="" fill loading="eager" fetchPriority="high" sizes="(min-width: 1024px) 26rem, 92vw" className="object-cover" />
               </div>
             </div>
             <figcaption className="eyebrow mt-3 flex justify-between gap-3 text-mist">
