@@ -32,8 +32,8 @@ export function CartDrawer() {
       closeLabel="Fechar sacola"
       headerExtra={
         mounted && count > 0 ? (
-          <span className="tabular text-[0.8125rem] text-mist">
-            {count} {count === 1 ? "item" : "itens"}
+          <span className="eyebrow text-mist">
+            <span className="num text-ivory">{String(count).padStart(2, "0")}</span> {count === 1 ? "item" : "itens"}
           </span>
         ) : null
       }
