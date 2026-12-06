@@ -1,24 +1,41 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, ViewTransition, type KeyboardEvent, type PointerEvent } from "react";
 import { cn } from "@/components/ui/cn";
-import { ChevronLeftIcon, ChevronRightIcon, ExpandIcon, MinusIcon, PlusIcon } from "@/components/ui/icons";
+import { ChevronLeftIcon, ChevronRightIcon, ExpandIcon, MinusIcon, OrbitIcon, PlusIcon } from "@/components/ui/icons";
 import { Sheet } from "@/components/ui/sheet";
+import { watchTransitionName } from "./transition-names";
+import { Turntable } from "./turntable";
 import { useMediaQuery } from "./use-media-query";
 
 type Img = { url: string; alt: string; width: number; height: number };
+type Spin = { frames: number; width: number; height: number };
 
 /**
  * Product gallery:
- *  - thumbnails + arrow keys (when the gallery has focus) + swipe on touch;
- *  - desktop: a magnifier lens follows the pointer (fine pointers only, not with reduced motion);
- *  - fullscreen viewer (button or Enter) with zoom by buttons, keyboard (+/−/arrows/0),
- *    mouse wheel, double-click/double-tap and two-finger pinch.
+ *  - photos: thumbnails + arrow keys (when the gallery has focus) + swipe on touch;
+ *    desktop magnifier lens (fine pointers only, not with reduced motion);
+ *    fullscreen viewer (button or Enter) with zoom by buttons, keyboard, wheel, double-click and pinch;
+ *  - 360°: when the product has a turntable sequence, a second mode loads it on demand;
+ *  - the main photo shares its view-transition name with the catalog card (morph on navigation).
  */
-export function Gallery({ images, name, illustrative }: { images: Img[]; name: string; illustrative: boolean }) {
+export function Gallery({
+  images,
+  name,
+  slug,
+  illustrative,
+  spin,
+}: {
+  images: Img[];
+  name: string;
+  slug: string;
+  illustrative: boolean;
+  spin?: Spin | null;
+}) {
   const [index, setIndex] = useState(0);
   const [full, setFull] = useState(false);
+  const [mode, setMode] = useState<"fotos" | "360">("fotos");
   const count = images.length;
   const go = useCallback((delta: number) => setIndex((i) => (i + delta + count) % count), [count]);
   const current = images[index];
@@ -49,95 +66,138 @@ export function Gallery({ images, name, illustrative }: { images: Img[]; name: s
   };
 
   if (!current) {
-    return <div className="aspect-[4/5] bg-ink-2" />;
+    return <div className="plate aspect-[4/5]" />;
   }
+
+  const overlayBtn =
+    "label inline-flex h-10 items-center gap-2 bg-night/65 px-3 text-paper transition-colors hover:text-brass focus-visible:outline-offset-2";
 
   return (
     <div className="flex flex-col gap-4 lg:flex-row-reverse lg:gap-5">
       <div className="relative min-w-0 flex-1">
-        <div
-          role="group"
-          aria-roledescription="galeria"
-          aria-label={`Fotos de ${name}`}
-          tabIndex={0}
-          onKeyDown={onKey}
-          onPointerDown={onPointerDown}
-          onPointerUp={onPointerUp}
-          className="relative aspect-[4/5] touch-pan-y overflow-hidden bg-ink-2 focus-visible:outline-offset-4"
-        >
-          {images.map((img, i) => (
-            <Image
-              key={img.url}
-              src={img.url}
-              alt={i === index ? img.alt || name : ""}
-              aria-hidden={i === index ? undefined : true}
-              fill
-              priority={i === 0}
-              sizes="(min-width: 1024px) 52vw, 100vw"
-              className={cn(
-                "object-cover transition-opacity duration-[600ms] ease-luxe motion-reduce:transition-none",
-                i === index ? "opacity-100" : "opacity-0",
+        {spin ? (
+          <div className="mb-3 flex items-center justify-between gap-4 border-b border-line pb-3">
+            <p className="eyebrow whitespace-nowrap text-mist">
+              {mode === "fotos" ? (
+                <>
+                  Foto <span className="num text-ivory">{String(index + 1).padStart(2, "0")}</span> /{" "}
+                  {String(count).padStart(2, "0")}
+                </>
+              ) : (
+                <>Vista 360°<span className="hidden sm:inline"> · {spin.frames} quadros</span></>
               )}
-            />
-          ))}
-          <Lens src={current.url} />
-          <p className="sr-only" aria-live="polite">
-            Foto {index + 1} de {count}
-          </p>
-          {count > 1 ? (
-            <>
-              <button
-                type="button"
-                onClick={() => go(-1)}
-                aria-label="Foto anterior"
-                className="absolute left-2 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center bg-ink/60 text-ivory backdrop-blur-sm transition-colors hover:text-gold lg:hidden"
-              >
-                <ChevronLeftIcon size={18} />
-              </button>
-              <button
-                type="button"
-                onClick={() => go(1)}
-                aria-label="Próxima foto"
-                className="absolute right-2 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center bg-ink/60 text-ivory backdrop-blur-sm transition-colors hover:text-gold lg:hidden"
-              >
-                <ChevronRightIcon size={18} />
-              </button>
-            </>
-          ) : null}
-          <button
-            type="button"
-            onClick={() => setFull(true)}
-            className="label absolute bottom-3 right-3 inline-flex h-10 items-center gap-2 bg-ink/70 px-3 text-ivory backdrop-blur-sm transition-colors hover:text-gold"
-          >
-            <ExpandIcon size={15} /> Ampliar
-          </button>
-          {illustrative ? (
-            <p className="absolute bottom-3 left-3 bg-ink/70 px-2.5 py-1.5 text-[0.6875rem] tracking-[0.06em] text-ivory/85 backdrop-blur-sm">
-              Imagem ilustrativa
             </p>
-          ) : null}
-        </div>
-        {count > 1 ? (
-          <div className="mt-3 flex justify-center gap-1.5 lg:hidden" aria-hidden="true">
-            {images.map((img, i) => (
-              <span key={img.url} className={cn("h-px w-6 transition-colors", i === index ? "bg-gold" : "bg-line-strong")} />
-            ))}
+            <div className="flex" role="group" aria-label="Modo de visualização">
+              <button
+                type="button"
+                aria-pressed={mode === "fotos"}
+                onClick={() => setMode("fotos")}
+                className="label h-9 whitespace-nowrap border border-line-strong px-3 text-mist transition-colors hover:text-ivory aria-pressed:border-ivory aria-pressed:text-ivory"
+              >
+                Fotos
+              </button>
+              <button
+                type="button"
+                aria-pressed={mode === "360"}
+                onClick={() => setMode("360")}
+                className="label -ml-px inline-flex h-9 items-center gap-1.5 whitespace-nowrap border border-line-strong px-3 text-mist transition-colors hover:text-ivory aria-pressed:border-ivory aria-pressed:text-ivory"
+              >
+                <OrbitIcon size={15} /> Girar 360°
+              </button>
+            </div>
           </div>
         ) : null}
+
+        {mode === "360" && spin ? (
+          <Turntable slug={slug} name={name} illustrative={illustrative} {...spin} />
+        ) : (
+          <>
+            <ViewTransition name={watchTransitionName(slug)} share="morph" default="none">
+              <div
+                role="group"
+                aria-roledescription="galeria"
+                aria-label={`Fotos de ${name}`}
+                tabIndex={0}
+                onKeyDown={onKey}
+                onPointerDown={onPointerDown}
+                onPointerUp={onPointerUp}
+                className="plate plate-vignette aspect-[4/5] touch-pan-y focus-visible:outline-offset-4"
+              >
+                {images.map((img, i) => (
+                  <Image
+                    key={img.url}
+                    src={img.url}
+                    alt={i === index ? img.alt || name : ""}
+                    aria-hidden={i === index ? undefined : true}
+                    fill
+                    preload={i === 0}
+                    sizes="(min-width: 1440px) 50rem, (min-width: 1024px) 52vw, 100vw"
+                    className={cn(
+                      "object-cover transition-opacity duration-[600ms] ease-luxe motion-reduce:transition-none",
+                      i === index ? "opacity-100" : "opacity-0",
+                    )}
+                  />
+                ))}
+                <Lens src={current.url} />
+                <p className="sr-only" aria-live="polite">
+                  Foto {index + 1} de {count}
+                </p>
+                {count > 1 ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => go(-1)}
+                      aria-label="Foto anterior"
+                      className="absolute left-2 top-1/2 z-[2] inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center bg-night/60 text-paper transition-colors hover:text-brass lg:hidden"
+                    >
+                      <ChevronLeftIcon size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => go(1)}
+                      aria-label="Próxima foto"
+                      className="absolute right-2 top-1/2 z-[2] inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center bg-night/60 text-paper transition-colors hover:text-brass lg:hidden"
+                    >
+                      <ChevronRightIcon size={18} />
+                    </button>
+                  </>
+                ) : null}
+                <button type="button" onClick={() => setFull(true)} className={cn(overlayBtn, "absolute bottom-3 right-3 z-[2]")}>
+                  <ExpandIcon size={15} /> Ampliar
+                </button>
+                {illustrative ? (
+                  <p className="eyebrow absolute bottom-3 left-3 z-[2] bg-night/60 px-2 py-1 text-paper/75">
+                    Imagem ilustrativa
+                  </p>
+                ) : null}
+              </div>
+            </ViewTransition>
+            {count > 1 ? (
+              <div className="mt-3 flex justify-center gap-1.5 lg:hidden" aria-hidden="true">
+                {images.map((img, i) => (
+                  <span key={img.url} className={cn("h-px w-6 transition-colors", i === index ? "bg-gold" : "bg-line-strong")} />
+                ))}
+              </div>
+            ) : null}
+          </>
+        )}
       </div>
 
       {count > 1 ? (
-        <ul className="hidden gap-3 lg:flex lg:w-20 lg:flex-col" aria-label="Miniaturas">
+        <ul className={cn("hidden gap-3 lg:flex lg:w-20 lg:flex-col", spin && "lg:pt-[3.25rem]")} aria-label="Miniaturas">
           {images.map((img, i) => (
             <li key={img.url}>
               <button
                 type="button"
-                onClick={() => setIndex(i)}
+                onClick={() => {
+                  setMode("fotos");
+                  setIndex(i);
+                }}
                 aria-label={`Ver foto ${i + 1} de ${count}`}
-                aria-current={i === index ? "true" : undefined}
+                aria-current={mode === "fotos" && i === index ? "true" : undefined}
                 className={cn(
-                  "relative block aspect-[4/5] w-full overflow-hidden border transition-[border-color,opacity] duration-[220ms]",
-                  i === index ? "border-gold" : "border-transparent opacity-60 hover:opacity-100",
+                  "plate relative block aspect-[4/5] w-full border transition-[border-color,opacity] duration-[220ms]",
+                  mode === "fotos" && i === index ? "border-brass" : "border-transparent opacity-60 hover:opacity-100",
                 )}
               >
                 <Image src={img.url} alt="" fill sizes="96px" className="object-cover" />
@@ -148,7 +208,7 @@ export function Gallery({ images, name, illustrative }: { images: Img[]; name: s
       ) : null}
 
       <Sheet open={full} onClose={() => setFull(false)} side="full" title={name} closeLabel="Fechar visualização ampliada"
-        headerExtra={<span className="tabular text-[0.8125rem] text-mist">{index + 1} / {count}</span>}
+        headerExtra={<span className="num text-meta text-mist">{String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}</span>}
       >
         {full ? <ZoomPane key={current.url} img={current} name={name} onPrev={count > 1 ? () => go(-1) : undefined} onNext={count > 1 ? () => go(1) : undefined} /> : null}
       </Sheet>
@@ -193,7 +253,7 @@ function Lens({ src }: { src: string }) {
     <div
       ref={ref}
       aria-hidden="true"
-      className="pointer-events-none absolute left-0 top-0 h-44 w-44 rounded-full border border-gold/60 opacity-0 shadow-[0_18px_50px_rgba(0,0,0,0.55)] transition-opacity duration-200"
+      className="pointer-events-none absolute left-0 top-0 z-[3] h-44 w-44 rounded-full border border-brass/70 opacity-0 shadow-[0_18px_50px_rgba(0,0,0,0.55)] transition-opacity duration-200"
       style={{ backgroundImage: `url(${src})`, backgroundRepeat: "no-repeat" }}
     />
   );
@@ -320,7 +380,7 @@ function ZoomPane({ img, name, onPrev, onNext }: { img: Img; name: string; onPre
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
         className={cn(
-          "relative min-h-0 flex-1 touch-none select-none overflow-hidden bg-ink focus-visible:outline-offset-[-4px]",
+          "plate relative min-h-0 flex-1 touch-none select-none focus-visible:outline-offset-[-4px]",
           view.s > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in",
         )}
       >
@@ -344,12 +404,12 @@ function ZoomPane({ img, name, onPrev, onNext }: { img: Img; name: string; onPre
             </button>
           ) : null}
         </div>
-        <p className="hidden text-[0.75rem] text-mist sm:block">Arraste para mover · role, use + e − ou pince para ampliar</p>
+        <p className="eyebrow hidden text-mist sm:block">Arraste para mover · role, + e − ou pinça para ampliar</p>
         <div className="flex items-center gap-1">
           <button type="button" onClick={() => zoomBy(1 / 1.25)} disabled={view.s <= MIN} aria-label="Reduzir zoom" className="inline-flex h-11 w-11 items-center justify-center hover:text-gold disabled:text-mist/40">
             <MinusIcon size={16} />
           </button>
-          <span className="tabular w-12 text-center text-[0.8125rem] text-mist" aria-live="polite">
+          <span className="num w-12 text-center text-meta text-mist" aria-live="polite">
             {pct}%
           </span>
           <button type="button" onClick={() => zoomBy(1.25)} disabled={view.s >= MAX} aria-label="Ampliar zoom" className="inline-flex h-11 w-11 items-center justify-center hover:text-gold disabled:text-mist/40">

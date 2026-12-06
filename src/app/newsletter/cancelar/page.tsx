@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Monogram, Wordmark } from "@/components/brand/logo";
+import { buttonClasses } from "@/components/ui/button";
 
 /**
  * Newsletter unsubscribe confirmation (SEC-11). Opening the link from an e-mail lands here and
@@ -21,47 +23,49 @@ export default async function CancelNewsletterPage({ searchParams }: Props) {
   const done = params.concluido === "1";
   const token = typeof params.token === "string" && TOKEN_RE.test(params.token) ? params.token : null;
 
+  const [title, text] = done
+    ? [
+        "Inscrição cancelada",
+        "Se o link corresponde a uma inscrição ativa, ela foi cancelada e você não receberá mais nossos e-mails de novidades.",
+      ]
+    : token
+      ? ["Cancelar inscrição", "Confirme abaixo para deixar de receber os e-mails de novidades e ofertas da CF Relógios."]
+      : ["Link inválido", "Use o link de cancelamento enviado no e-mail ou peça o cancelamento pela página “Seus dados”."];
+
   return (
-    <main className="grid min-h-screen place-items-center px-4 py-16 font-sans">
-      <div className="w-full max-w-md border border-line bg-ink-2 p-8 text-center">
-        <p className="text-xs uppercase tracking-[0.3em] text-gold">CF Relógios</p>
-        {done ? (
-          <>
-            <h1 className="mt-4 font-serif text-3xl">Inscrição cancelada</h1>
-            <p className="mt-4 text-sm leading-relaxed text-mist">
-              Se o link corresponde a uma inscrição ativa, ela foi cancelada e você não receberá mais nossos e-mails de novidades.
-            </p>
-          </>
-        ) : token ? (
-          <>
-            <h1 className="mt-4 font-serif text-3xl">Cancelar inscrição</h1>
-            <p className="mt-4 text-sm leading-relaxed text-mist">
-              Confirme abaixo para deixar de receber os e-mails de novidades e ofertas da CF Relógios.
-            </p>
-            <form method="post" action="/api/newsletter/unsubscribe" className="mt-8">
+    <div className="flex min-h-svh flex-col">
+      <header className="border-b border-line">
+        <div className="sheet-frame flex h-16 items-center">
+          <Link href="/" aria-label="CF Relógios — início" className="flex items-center gap-2.5 text-ivory">
+            <Monogram cut="small" decorative className="h-7 w-7" />
+            <Wordmark decorative className="h-[0.92rem] w-auto" />
+          </Link>
+        </div>
+      </header>
+      <main className="sheet-frame flex flex-1 items-center">
+        <div className="max-w-xl py-16">
+          <p className="eyebrow flex gap-2 text-mist">
+            <span className="text-gold">Newsletter</span>
+            <span aria-hidden="true">—</span>
+            <span>Cancelamento</span>
+          </p>
+          <h1 className="caps-x mt-5 text-display-md text-ivory">{title}</h1>
+          <p className="mt-5 text-lede leading-relaxed text-mist">{text}</p>
+          {!done && token ? (
+            <form method="post" action="/api/newsletter/unsubscribe" className="mt-9">
               <input type="hidden" name="token" value={token} />
-              <button
-                type="submit"
-                className="inline-flex w-full items-center justify-center bg-gold px-4 py-3 text-xs font-semibold uppercase tracking-widest text-ink transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-              >
+              <button type="submit" className={buttonClasses({ variant: "primary" })}>
                 Cancelar inscrição
               </button>
             </form>
-          </>
-        ) : (
-          <>
-            <h1 className="mt-4 font-serif text-3xl">Link inválido</h1>
-            <p className="mt-4 text-sm leading-relaxed text-mist">
-              Use o link de cancelamento enviado no e-mail ou peça o cancelamento pela página “Seus dados”.
-            </p>
-          </>
-        )}
-        <p className="mt-8 text-sm">
-          <Link href="/" className="text-gold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-gold">
-            Voltar para a loja
-          </Link>
-        </p>
-      </div>
-    </main>
+          ) : null}
+          <p className="mt-9 border-t border-line pt-5 text-small">
+            <Link href="/" className="link-underline text-ivory hover:text-gold">
+              Voltar para a loja
+            </Link>
+          </p>
+        </div>
+      </main>
+    </div>
   );
 }

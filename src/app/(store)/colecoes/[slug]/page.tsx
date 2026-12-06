@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { parseCatalogParams, toCatalogQuery } from "@/components/store/catalog-params";
 import { CatalogView } from "@/components/store/catalog-view";
 import { PageTransition } from "@/components/store/page-transition";
-import { SectionHeading } from "@/components/store/section-heading";
+import { PageHeader } from "@/components/store/section-heading";
 import { ArrowLeftIcon } from "@/components/ui/icons";
 import { listCategories, listProducts } from "@/server/catalog/queries";
 
@@ -40,12 +40,19 @@ export default async function CollectionPage({ params, searchParams }: PageProps
         categories={[]}
         fixedCategory={category.slug}
         header={
-          <>
-            <Link href="/colecoes" className="label link-draw inline-flex items-center gap-2 text-mist hover:text-ivory">
-              <ArrowLeftIcon size={14} /> Coleções
-            </Link>
-            <SectionHeading as="h1" eyebrow="Coleção" title={category.name} lede={category.description ?? undefined} className="mt-8" />
-          </>
+          <PageHeader
+            eyebrow={
+              <>
+                <Link href="/colecoes" className="link-draw inline-flex items-center gap-2 hover:text-ivory">
+                  <ArrowLeftIcon size={13} /> Coleções
+                </Link>
+                <span aria-hidden="true">/</span>
+                <span className="text-ivory">{category.name}</span>
+              </>
+            }
+            title={category.name}
+            lede={category.description ?? undefined}
+          />
         }
       />
     </PageTransition>

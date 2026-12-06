@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Filled } from "@/components/store/filled";
 import { PageTransition } from "@/components/store/page-transition";
-import { SectionHeading } from "@/components/store/section-heading";
+import { PageHeader, SectionHeading } from "@/components/store/section-heading";
 import { SupplierDetails } from "@/components/store/site-footer";
-import { ArrowRightIcon, ClockIcon, MailIcon, PhoneIcon } from "@/components/ui/icons";
-import { Reveal } from "@/components/ui/reveal";
+import { ArrowRightIcon } from "@/components/ui/icons";
 import { store } from "@/config/store";
 
 export const metadata: Metadata = {
@@ -15,73 +14,89 @@ export const metadata: Metadata = {
 };
 
 const TOPICS = [
-  { href: "/entrega", title: "Entrega e frete", text: "Como o frete é calculado pelo CEP e as regras de envio." },
-  { href: "/pagamento", title: "Pagamento", text: "PIX com desconto, cartão de crédito e o ambiente seguro do provedor." },
-  { href: "/trocas-e-devolucoes", title: "Trocas e devoluções", text: "Direito de arrependimento em 7 dias e como solicitar uma troca." },
-  { href: "/seus-dados", title: "Seus dados (LGPD)", text: "Acesso, correção, exclusão e revogação de consentimento." },
+  { href: "/entrega", title: "Entrega e frete", text: "Como o frete é calculado pelo CEP e como o pedido é enviado." },
+  { href: "/pagamento", title: "Pagamento", text: "PIX com desconto ou cartão, no ambiente do provedor de pagamento." },
+  { href: "/trocas-e-devolucoes", title: "Trocas e devoluções", text: "Desistência em 7 dias e garantia legal de 90 dias." },
+  { href: "/seus-dados", title: "Seus dados", text: "Acesso, correção, exclusão e revogação de consentimento (LGPD)." },
 ];
 
 export default function SupportPage() {
   const channels = [
-    { icon: <MailIcon size={20} />, label: "E-mail", value: store.contact.email },
-    { icon: <PhoneIcon size={20} />, label: "Telefone / WhatsApp", value: store.contact.phone },
-    { icon: <ClockIcon size={20} />, label: "Horário", value: store.contact.hours },
+    { label: "E-mail", value: store.contact.email },
+    { label: "Telefone / WhatsApp", value: store.contact.phone },
+    { label: "Horário", value: store.contact.hours },
   ];
   return (
     <PageTransition>
-      <div className="mx-auto max-w-[var(--container-page)] px-5 pt-10 lg:px-8 lg:pt-16">
-        <SectionHeading
-          as="h1"
+      <div className="sheet-frame">
+        <PageHeader
           eyebrow="Atendimento"
-          title="Como podemos ajudar?"
-          lede="Fale com a CF Relógios pelos canais abaixo. Se a dúvida for sobre um pedido, tenha em mãos o número dele (por exemplo, CF-000123)."
+          title="Fale com a loja"
+          lede="Escolha um dos canais abaixo. Se for sobre um pedido, tenha o número em mãos (por exemplo, CF-000123)."
         />
 
-        <ul className="mt-14 grid gap-px border border-line bg-line sm:grid-cols-3">
-          {channels.map((c) => (
-            <li key={c.label} className="flex flex-col gap-4 bg-ink p-6 lg:p-8">
-              <span className="text-gold">{c.icon}</span>
-              <span className="label text-mist">{c.label}</span>
-              <span className="text-[1.0625rem]">
+        <ul className="enter-fade mt-12 grid border-t border-line sm:grid-cols-3">
+          {channels.map((c, i) => (
+            <li
+              key={c.label}
+              className="flex flex-col gap-3 border-b border-line py-6 sm:border-b-0 sm:border-l sm:px-6 sm:first:border-l-0 sm:first:pl-0 lg:py-8"
+            >
+              <span className="eyebrow flex gap-2 text-mist">
+                <span className="text-gold">{String(i + 1).padStart(2, "0")}</span>
+                {c.label}
+              </span>
+              <span className="text-lede text-ivory">
                 <Filled value={c.value} />
               </span>
             </li>
           ))}
         </ul>
 
-        <section aria-labelledby="pedido-h" className="mt-20 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-20">
-          <Reveal>
-            <h2 id="pedido-h" className="text-display-sm">
-              Acompanhar um pedido
-            </h2>
-            <p className="mt-4 max-w-md text-[1rem] leading-relaxed text-mist">
-              Ao finalizar a compra, você recebe o link exclusivo do pedido. Por ele você acompanha o pagamento, a preparação
-              e o envio, com o código de rastreio quando disponível. Guarde esse link.
-            </p>
-          </Reveal>
-          <Reveal delay={100}>
-            <ul className="grid gap-px border border-line bg-line sm:grid-cols-2">
-              {TOPICS.map((t) => (
-                <li key={t.href} className="bg-ink">
-                  <Link href={t.href} className="group flex h-full flex-col gap-2 p-6 transition-colors hover:bg-ink-2">
-                    <span className="flex items-center justify-between font-serif text-[1.25rem]">
-                      {t.title}
-                      <ArrowRightIcon size={16} className="text-mist transition-transform group-hover:translate-x-1 group-hover:text-gold" />
-                    </span>
-                    <span className="text-[0.875rem] text-mist">{t.text}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Reveal>
+        <section aria-labelledby="pedido-h" className="mt-16 lg:mt-24">
+          <SectionHeading id="pedido-h" index="01" eyebrow="Pedido" title="Acompanhar um pedido" />
+          <p className="reveal mt-6 max-w-2xl text-copy leading-relaxed text-mist">
+            Ao finalizar a compra, você recebe o link do pedido. Nele aparecem o pagamento, a preparação e o envio, com o
+            código de rastreio quando houver. Guarde esse link: ele tem um código secreto e é o único acesso ao pedido.
+          </p>
         </section>
 
-        <section aria-labelledby="fornecedor-h" className="mt-20 max-w-3xl">
-          <h2 id="fornecedor-h" className="text-display-sm">
-            Quem atende você
-          </h2>
-          <p className="mt-3 text-[0.9375rem] text-mist">Identificação do fornecedor, exigida para o comércio eletrônico (Decreto nº 7.962/2013).</p>
-          <SupplierDetails className="mt-6 border-t border-line text-[0.9375rem]" />
+        <section aria-labelledby="regras-h" className="mt-16 lg:mt-24">
+          <SectionHeading id="regras-h" index="02" eyebrow="Regras da loja" title="Antes de perguntar" />
+          <ul className="reveal mt-8 border-t border-line">
+            {TOPICS.map((t, i) => (
+              <li key={t.href} className="border-b border-line">
+                <Link
+                  href={t.href}
+                  className="group grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-baseline gap-x-3 py-5 sm:grid-cols-[3.5rem_minmax(0,16rem)_minmax(0,1fr)_auto] sm:gap-x-6"
+                >
+                  <span aria-hidden="true" className="num text-caption text-gold">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="caps-x text-copy text-ivory transition-colors group-hover:text-gold sm:text-title-2xs">
+                    {t.title}
+                  </span>
+                  <span className="col-start-2 row-start-2 mt-1 text-small text-mist sm:col-start-3 sm:row-start-1 sm:mt-0">
+                    {t.text}
+                  </span>
+                  <ArrowRightIcon
+                    size={16}
+                    className="col-start-3 row-start-1 self-center text-mist transition-transform group-hover:translate-x-1 group-hover:text-gold motion-reduce:transition-none sm:col-start-4"
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="fornecedor-h" className="mt-16 lg:mt-24">
+          <SectionHeading
+            id="fornecedor-h"
+            index="03"
+            eyebrow="Decreto nº 7.962/2013"
+            title="Quem atende você"
+            lede="Identificação do fornecedor, exigida no comércio eletrônico."
+          />
+          <SupplierDetails className="mt-8 max-w-3xl text-body" />
         </section>
       </div>
     </PageTransition>

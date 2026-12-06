@@ -1,23 +1,26 @@
-import { getImageProps } from "next/image";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
-import { DialArc, HandMark, MinuteTrack } from "@/components/brand/motifs";
-import { CollectionTile, getCollectionsWithCovers } from "@/components/store/collections";
-import { NewsletterForm } from "@/components/store/newsletter-form";
+import { CollectionFeature, getCollectionsWithCovers } from "@/components/store/collections";
 import { PageTransition } from "@/components/store/page-transition";
-import { ProductGrid } from "@/components/store/product-card";
-import { SectionHeading } from "@/components/store/section-heading";
+import { pixRuleText } from "@/components/store/pix-rule";
+import { ProductCard, ProductGrid } from "@/components/store/product-card";
+import { ProductRail } from "@/components/store/product-rail";
 import { TrustList } from "@/components/store/trust";
 import { ButtonLink } from "@/components/ui/button";
 import { ArrowRightIcon } from "@/components/ui/icons";
-import { Reveal } from "@/components/ui/reveal";
-import { formatBps } from "@/lib/money";
-import { getBestsellers, getFeaturedProducts } from "@/server/catalog/queries";
+import { Magnetic } from "@/components/ui/magnetic";
+import { formatBps, formatBRL } from "@/lib/money";
+import { getBestsellers, getFeaturedProducts, getProductBySlug } from "@/server/catalog/queries";
 import { getStoreSettings } from "@/server/settings";
 import { getStorefrontConfig } from "@/server/storefront";
 
+/** The watch photographed in the hero render (tools/render/studio.py --hero). */
+const HERO_SLUG = "ebano";
+
 function HeroImage() {
-  const common = { alt: "", sizes: "100vw", priority: true, quality: 82 } as const;
+  // Art-directed LCP image: a single preload link would pick the wrong source, so the <img>
+  // itself is eager and high priority (Next 16: `priority` is deprecated).
+  const common = { alt: "", sizes: "100vw", quality: 82, loading: "eager", fetchPriority: "high" } as const;
   const {
     props: { srcSet: desktop },
   } = getImageProps({ ...common, src: "/brand/hero-desktop.webp", width: 2400, height: 1200 });
@@ -28,188 +31,185 @@ function HeroImage() {
     <picture>
       <source media="(min-width: 768px)" srcSet={desktop} />
       <source srcSet={mobile} />
-      <img
-        {...rest}
-        alt=""
-        className="enter-image absolute inset-0 h-full w-full object-cover object-[50%_100%] md:object-[60%_50%] lg:object-[64%_50%]"
-      />
+      <img {...rest} alt="" className="absolute inset-0 h-full w-full object-cover" />
     </picture>
   );
 }
 
+function SectionTitle({ id, title, href, cta }: { id: string; title: string; href?: string; cta?: string }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      <h2 id={id} className="caps-x text-display-md text-ivory">
+        {title}
+      </h2>
+      {href && cta ? (
+        <Link href={href} className="label link-draw inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-ivory hover:text-gold">
+          {cta} <ArrowRightIcon size={14} />
+        </Link>
+      ) : null}
+    </div>
+  );
+}
+
 export default async function HomePage() {
-  const [config, settings, featured, collections] = await Promise.all([
+  const [config, settings, featured, collections, hero] = await Promise.all([
     getStorefrontConfig(),
     getStoreSettings(),
     getFeaturedProducts(8),
     getCollectionsWithCovers(),
+    getProductBySlug(HERO_SLUG),
   ]);
   const bestsellers = await getBestsellers(settings.bestsellerMinUnits, 4);
 
+  // Campaign band: the dial close-up of a featured watch that is not already a collection tile.
+  const leads = new Set(collections.map((c) => c.leadSlug));
+  const bandPick = featured.find((p) => p.slug !== HERO_SLUG && !leads.has(p.slug)) ?? featured.find((p) => p.slug !== HERO_SLUG);
+  const band = bandPick ? await getProductBySlug(bandPick.slug) : null;
+  const bandImage = band?.images[2] ?? band?.images[0];
+  const pixLine = pixRuleText(settings);
+
+  const heroRef = hero?.variants[0]?.sku;
+  const heroInStock = hero ? hero.variants.some((v) => v.stock > 0) : false;
+  const heroHasPix = hero ? hero.pixEligible && hero.pixPriceCents < hero.priceCents : false;
+
   return (
     <PageTransition>
-      {/* Hero */}
-      <section aria-labelledby="hero-title" className="relative isolate flex flex-col overflow-hidden bg-ink lg:block">
-        {/* Below lg the photo sits under the copy; lg+: full-bleed behind it. */}
-        <div className="relative order-2 -mt-24 aspect-[3/4] w-full md:-mt-16 md:aspect-[2/1] lg:absolute lg:inset-0 lg:mt-0 lg:aspect-auto">
-          <HeroImage />
-          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-ink via-ink/10 to-ink/60 lg:bg-gradient-to-r lg:from-ink/85 lg:via-ink/20 lg:to-transparent" />
-          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-ink to-transparent lg:h-40" />
-        </div>
-        <div className="relative z-10 order-1 mx-auto flex w-full max-w-[var(--container-page)] flex-col px-5 pt-12 md:pt-16 lg:min-h-[min(calc(100svh-7rem),56rem)] lg:justify-center lg:px-8 lg:pb-24">
-          <div className="max-w-xl">
-            <p className="eyebrow enter-rise flex items-center gap-3 text-gold" style={{ ["--i" as string]: 0 }}>
-              <HandMark className="h-3.5 w-3.5" />
-              CF Relógios
-            </p>
-            <h1 id="hero-title" className="enter-rise mt-6 text-display-xl" style={{ ["--i" as string]: 1 }}>
-              O tempo, <em className="font-serif italic text-gold-soft">com presença.</em>
-            </h1>
-            <span aria-hidden="true" className="enter-line mt-8 block h-px w-24 bg-gold" style={{ ["--i" as string]: 2 }} />
-            <p className="enter-rise mt-8 max-w-md text-[1.0625rem] leading-relaxed text-ivory/80" style={{ ["--i" as string]: 3 }}>
-              Relógios de desenho preciso para acompanhar o seu dia. Compra on-line, pagamento no ambiente seguro do
-              provedor
-              {config.pixEnabled ? <> e {formatBps(config.pixDiscountBps)} de desconto no PIX</> : null}.
-            </p>
-            <div className="enter-rise mt-10 flex flex-wrap gap-3" style={{ ["--i" as string]: 4 }}>
-              <ButtonLink href="/relogios" size="lg" icon={<ArrowRightIcon size={16} />}>
-                Comprar relógios
-              </ButtonLink>
-              <ButtonLink href="/colecoes" size="lg" variant="secondary">
-                Ver as coleções
-              </ButtonLink>
-            </div>
+      <h1 className="sr-only">CF Relógios — loja de relógios</h1>
+
+      {/* ── Hero: the photograph edge to edge, the watch's name, price and two actions ── */}
+      <section aria-labelledby="hero-title" className="plate relative isolate overflow-hidden md:h-[min(86svh,54vw)] md:min-h-[34rem]">
+        <div className="relative aspect-[3/4] overflow-hidden md:absolute md:inset-0 md:aspect-auto">
+          <div className="hero-zoom absolute inset-0">
+            <HeroImage />
           </div>
+          <div aria-hidden="true" className="scrim-l absolute inset-0 hidden md:block" />
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0b0b0b] to-transparent md:hidden" />
+        </div>
+
+        <div className="sheet-frame relative z-[2] pt-2 pb-12 md:absolute md:inset-x-0 md:bottom-0 md:pb-16 lg:pb-20">
+          {hero ? (
+            <>
+              <p className="eyebrow enter-fade flex flex-wrap gap-x-3 text-paper/70">
+                {heroRef ? <span>Ref. {heroRef}</span> : null}
+                {hero.illustrativeImages ? <span>Imagem ilustrativa</span> : null}
+              </p>
+              <h2 id="hero-title" className="caps-x mt-7 text-display-xl text-paper md:mt-9">
+                <span className="enter-mask">
+                  <span className="enter-type">{hero.name}</span>
+                </span>
+              </h2>
+              <p className="num enter-fade mt-5 text-copy text-paper/90" style={{ ["--i" as string]: 3 }}>
+                {heroInStock ? (
+                  heroHasPix ? (
+                    <>
+                      {formatBRL(hero.pixPriceCents)} <span className="text-brass">no PIX</span>
+                      <span className="text-paper/55"> · {formatBRL(hero.priceCents)} no cartão</span>
+                    </>
+                  ) : (
+                    formatBRL(hero.priceCents)
+                  )
+                ) : (
+                  "Esgotado"
+                )}
+              </p>
+              <div className="enter-rise mt-8 flex flex-wrap gap-3" style={{ ["--i" as string]: 4 }}>
+                <Magnetic>
+                  <ButtonLink href={`/relogios/${hero.slug}`} size="lg" icon={<ArrowRightIcon size={16} />}>
+                    {heroInStock ? "Comprar" : "Ver detalhes"}
+                  </ButtonLink>
+                </Magnetic>
+                <ButtonLink href="/relogios" size="lg" variant="secondary">
+                  Ver todos
+                </ButtonLink>
+              </div>
+            </>
+          ) : (
+            <>
+              <h2 id="hero-title" className="caps-x text-display-xl text-paper">
+                Relógios
+              </h2>
+              <ButtonLink href="/relogios" size="lg" className="mt-8" icon={<ArrowRightIcon size={16} />}>
+                Ver relógios
+              </ButtonLink>
+            </>
+          )}
         </div>
       </section>
 
-      {/* Collections */}
+      {/* ── Shelf of featured watches ── */}
+      {featured.length ? (
+        <ProductRail
+          id="destaques-title"
+          title="Em destaque"
+          label="Relógios em destaque"
+          className="mt-20 lg:mt-28"
+          action={
+            <Link href="/relogios" className="label link-draw inline-flex items-center gap-2 text-ivory hover:text-gold">
+              Ver todos <ArrowRightIcon size={14} />
+            </Link>
+          }
+        >
+          {featured.map((p, i) => (
+            <li key={p.id}>
+              <ProductCard
+                product={p}
+                eager={i < 2}
+                sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 30vw, (min-width: 640px) 44vw, 74vw"
+              />
+            </li>
+          ))}
+        </ProductRail>
+      ) : null}
+
+      {/* ── Campaign band: the PIX rule over a dial close-up (only while the discount is on) ── */}
+      {pixLine && bandImage ? (
+        <section aria-labelledby="pix-title" className="plate relative isolate mt-20 overflow-hidden lg:mt-28">
+          <div className="relative sm:aspect-[16/9] lg:aspect-[21/9]">
+            <div className="relative aspect-[4/3] sm:absolute sm:inset-0 sm:aspect-auto">
+              <Image src={bandImage.url} alt="" fill sizes="100vw" className="object-cover" />
+              <div aria-hidden="true" className="scrim-l absolute inset-0 max-sm:hidden" />
+              <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0b0b0b] to-transparent sm:hidden" />
+            </div>
+            <div className="sheet-frame relative flex flex-col pt-2 pb-12 sm:absolute sm:inset-0 sm:justify-center sm:py-0">
+              <p className="eyebrow text-paper/70">Pagamento</p>
+              <h2 id="pix-title" className="caps-x mt-3 text-display-lg text-paper">
+                −{formatBps(settings.pixDiscountBps)} no PIX
+              </h2>
+              <p className="mt-4 max-w-sm text-copy leading-relaxed text-paper/80">{pixLine}</p>
+              <ButtonLink href="/relogios" size="lg" className="mt-7 self-start" icon={<ArrowRightIcon size={16} />}>
+                Ver relógios
+              </ButtonLink>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {/* ── Collections as big photo tiles ── */}
       {collections.length ? (
-        <section aria-labelledby="colecoes-title" className="mx-auto mt-16 max-w-[var(--container-page)] px-5 lg:mt-24 lg:px-8">
-          <Reveal>
-            <SectionHeading
-              id="colecoes-title"
-              eyebrow="Coleções"
-              title="Uma coleção para cada estilo"
-              action={
-                <Link href="/colecoes" className="label link-draw text-ivory/85 hover:text-ivory">
-                  Todas as coleções
-                </Link>
-              }
-            />
-          </Reveal>
-          <ul className="mt-10 grid gap-x-5 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">
-            {collections.map((c, i) => (
-              <li key={c.slug}>
-                <Reveal delay={i * 90}>
-                  <CollectionTile collection={c} compact />
-                </Reveal>
+        <section aria-labelledby="colecoes-title" className="sheet-frame mt-20 lg:mt-28">
+          <SectionTitle id="colecoes-title" title="Coleções" href="/colecoes" cta="Todas" />
+          <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+            {collections.map((c) => (
+              <li key={c.slug} className="reveal">
+                <CollectionFeature collection={c} />
               </li>
             ))}
           </ul>
         </section>
       ) : null}
 
-      {/* Featured */}
-      {featured.length ? (
-        <section aria-labelledby="destaques-title" className="mx-auto mt-24 max-w-[var(--container-page)] px-5 lg:mt-36 lg:px-8">
-          <Reveal>
-            <SectionHeading
-              id="destaques-title"
-              eyebrow="Destaques"
-              title="Escolhidos para começar"
-              action={
-                <Link href="/relogios" className="label link-draw text-ivory/85 hover:text-ivory">
-                  Ver todos os relógios
-                </Link>
-              }
-            />
-          </Reveal>
-          <Reveal>
-            <ProductGrid products={featured.slice(0, featured.length >= 8 ? 8 : 4)} className="mt-10" />
-          </Reveal>
-        </section>
-      ) : null}
-
-      {/* Bestsellers: only from real paid orders (hidden until the configured minimum is reached). */}
+      {/* ── Bestsellers: only from real paid orders (hidden until the configured minimum). ── */}
       {bestsellers.length ? (
-        <section aria-labelledby="mais-vendidos-title" className="mx-auto mt-24 max-w-[var(--container-page)] px-5 lg:mt-36 lg:px-8">
-          <Reveal>
-            <SectionHeading id="mais-vendidos-title" eyebrow="Mais vendidos" title="Os preferidos de quem já comprou" />
-          </Reveal>
-          <Reveal>
-            <ProductGrid products={bestsellers} className="mt-10" />
-          </Reveal>
+        <section aria-labelledby="mais-vendidos-title" className="sheet-frame mt-20 lg:mt-28">
+          <SectionTitle id="mais-vendidos-title" title="Mais vendidos" />
+          <ProductGrid products={bestsellers} morph={false} numbered={false} className="reveal mt-8" />
         </section>
       ) : null}
 
-      {/* Institutional (facts only) */}
-      <section aria-labelledby="sobre-title" className="relative mt-24 overflow-hidden border-y border-line bg-ink-2 lg:mt-36">
-        <div className="mx-auto grid max-w-[var(--container-page)] items-center gap-12 px-5 py-20 lg:grid-cols-2 lg:gap-20 lg:px-8 lg:py-28">
-          <Reveal className="relative order-2 lg:order-1">
-            <div className="relative mx-auto aspect-square w-full max-w-[34rem]">
-              <DialArc className="absolute inset-0 h-full w-full text-gold/50" />
-              <div className="absolute inset-[9%] overflow-hidden rounded-full bg-ink">
-                <Image
-                  src="/products/marfim/3.webp"
-                  alt=""
-                  fill
-                  sizes="(min-width: 1024px) 30rem, 80vw"
-                  className="object-cover object-[50%_40%]"
-                />
-              </div>
-            </div>
-            <p className="mt-4 text-center text-[0.75rem] text-mist">Imagem ilustrativa</p>
-          </Reveal>
-          <Reveal className="order-1 lg:order-2" delay={120}>
-            <p className="eyebrow flex items-center gap-2.5 text-gold">
-              <HandMark className="h-3.5 w-3.5" />A CF Relógios
-            </p>
-            <h2 id="sobre-title" className="mt-4 text-display-md">
-              Uma loja de relógios, sem letras miúdas.
-            </h2>
-            <div className="prose-cf mt-6 max-w-lg">
-              <p>
-                A CF Relógios vende relógios pela internet. Em cada produto você vê o preço no PIX e no cartão lado a lado
-                e a disponibilidade do estoque.
-              </p>
-              <p>
-                As regras de entrega, de troca e devolução e de privacidade ficam publicadas antes da compra, e o
-                pagamento é concluído no ambiente seguro do provedor.
-              </p>
-            </div>
-            <Link href="/sobre" className="label link-draw mt-8 inline-flex items-center gap-2 text-ivory hover:text-gold">
-              Conheça a CF Relógios <ArrowRightIcon size={14} />
-            </Link>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Trust */}
-      <section aria-labelledby="confianca-title" className="mx-auto mt-24 max-w-[var(--container-page)] px-5 lg:mt-36 lg:px-8">
-        <Reveal>
-          <h2 id="confianca-title" className="sr-only">
-            Como comprar com tranquilidade
-          </h2>
-          <TrustList pixEnabled={config.pixEnabled} pixDiscountBps={config.pixDiscountBps} className="border border-line" />
-        </Reveal>
-      </section>
-
-      {/* Newsletter */}
-      <section aria-labelledby="newsletter-title" className="mx-auto mt-24 max-w-[var(--container-page)] px-5 lg:mt-36 lg:px-8">
-        <Reveal className="grid gap-10 border-t border-line pt-16 lg:grid-cols-2 lg:gap-20">
-          <div>
-            <MinuteTrack className="mb-10 w-48" />
-            <h2 id="newsletter-title" className="text-display-md">
-              Novidades da CF, quando houver.
-            </h2>
-            <p className="mt-4 max-w-md text-[1rem] leading-relaxed text-mist">
-              Lançamentos, reposições e ofertas por e-mail — somente com a sua autorização, e com cancelamento a qualquer
-              momento.
-            </p>
-          </div>
-          <NewsletterForm tone="feature" className="lg:pt-14" />
-        </Reveal>
+      {/* ── How buying works (facts only) ── */}
+      <section aria-labelledby="como-comprar-title" className="sheet-frame mt-20 mb-4 lg:mt-28">
+        <SectionTitle id="como-comprar-title" title="Como comprar" href="/sobre" cta="Sobre a loja" />
+        <TrustList pixEnabled={config.pixEnabled} pixDiscountBps={config.pixDiscountBps} className="reveal mt-8" />
       </section>
     </PageTransition>
   );

@@ -4,11 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Monogram } from "@/components/brand/logo";
+import { store, supplierLabels } from "@/config/store";
 import { playSound } from "@/components/sound/store";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { Checkbox, Input, Select } from "@/components/ui/field";
-import { AlertIcon, CardIcon, CheckIcon, InfoIcon, LockIcon, PixIcon } from "@/components/ui/icons";
+import { AlertIcon, ArrowRightIcon, CardIcon, CheckIcon, InfoIcon, LockIcon, PixIcon } from "@/components/ui/icons";
 import { Loader } from "@/components/ui/loader";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatCep, formatCpf, formatPhone, onlyDigits, UFS } from "@/lib/br";
@@ -19,6 +20,7 @@ import { checkoutSchema, type CheckoutInput } from "@/lib/checkout/schema";
 import { formatBps, formatBRL } from "@/lib/money";
 import { lookupCep } from "@/server/cart/actions";
 import { placeOrder } from "@/server/checkout/actions";
+import { Filled } from "./filled";
 import { useDualQuote } from "./use-dual-quote";
 import { useMounted } from "./use-mounted";
 
@@ -229,15 +231,21 @@ export function CheckoutForm({ paymentAvailable, sandbox }: Props) {
   const cardTotal = dual.quote?.pricing.totalCents;
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-16">
-      <div className="flex min-w-0 flex-col gap-4">
+    <form onSubmit={onSubmit} noValidate className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-12 lg:gap-8">
+      <div className="flex min-w-0 flex-col lg:col-span-7">
         {/* Mobile: the order summary stays one tap away at the top. */}
-        <details className="group/sum border border-line bg-ink-2 lg:hidden">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 [&::-webkit-details-marker]:hidden">
-            <span className="label text-ivory">
-              Resumo do pedido <span className="text-mist group-open/sum:hidden">· ver</span>
+        <details className="group/sum mb-4 border-y border-line-strong lg:hidden">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 [&::-webkit-details-marker]:hidden">
+            <span className="label flex items-center gap-2.5 text-ivory">
+              <span
+                aria-hidden="true"
+                className="num text-copy leading-none text-gold transition-transform group-open/sum:rotate-45 motion-reduce:transition-none"
+              >
+                +
+              </span>
+              Resumo do pedido
             </span>
-            <span className="tabular font-serif text-[1.25rem] text-gold">{quote ? formatBRL(quote.pricing.totalCents) : "—"}</span>
+            <span className="num shrink-0 text-title-2xs text-gold">{quote ? formatBRL(quote.pricing.totalCents) : "—"}</span>
           </summary>
           <div className="border-t border-line">
             <OrderSummary quote={quote} loading={quoteState.status === "loading"} error={quoteState.error} bare />
@@ -267,20 +275,23 @@ export function CheckoutForm({ paymentAvailable, sandbox }: Props) {
                 stepRefs.current[i] = el;
               }}
               aria-labelledby={`passo-${s.id}`}
-              className={cn("scroll-mt-28 border transition-colors", state === "current" ? "border-line-strong bg-ink-2" : "border-line")}
+              className={cn(
+                "relative scroll-mt-28 border-t transition-colors last:border-b",
+                state === "current" ? "border-ivory" : "border-line-strong",
+              )}
             >
-              <header className="flex items-center justify-between gap-4 px-5 py-5 sm:px-7">
+              <header className="flex items-center justify-between gap-4 py-5">
                 <h2 id={`passo-${s.id}`} className="flex items-center gap-4">
                   <span
                     className={cn(
-                      "tabular inline-flex h-8 w-8 items-center justify-center rounded-full border text-[0.8125rem]",
-                      state === "current" ? "border-gold text-gold" : state === "done" ? "border-gold bg-gold text-ink" : "border-line-strong text-mist",
+                      "num inline-flex h-7 min-w-9 items-center justify-center border px-1.5 text-caption",
+                      state === "current" ? "border-ivory text-ivory" : state === "done" ? "border-gold-deep text-gold" : "border-line-strong text-mist",
                     )}
                     aria-hidden="true"
                   >
-                    {state === "done" && i !== step ? <CheckIcon size={14} /> : i + 1}
+                    {state === "done" && i !== step ? <CheckIcon size={14} /> : String(i + 1).padStart(2, "0")}
                   </span>
-                  <span className={cn("font-serif text-[1.375rem] leading-none", state === "todo" && "text-mist")}>{s.title}</span>
+                  <span className={cn("caps-x text-title-sm leading-none", state === "todo" && "text-mist")}>{s.title}</span>
                   {i === step ? <span className="sr-only">(etapa atual)</span> : null}
                 </h2>
                 {i !== step && i <= maxStep ? (
@@ -293,7 +304,7 @@ export function CheckoutForm({ paymentAvailable, sandbox }: Props) {
               {i !== step && i <= maxStep ? <StepSummary index={i} fields={fields} paymentMethod={paymentMethod} /> : null}
 
               {i === step ? (
-                <div className="px-5 pb-7 sm:px-7">
+                <div className="pb-8">
                   {i === 0 ? (
                     <div className="grid gap-5 sm:grid-cols-2">
                       <Input label="Nome completo" name="name" autoComplete="name" value={fields.name} onChange={(e) => set("name", e.target.value)} onBlur={() => blur("name")} error={errors.name} wrapperClassName="sm:col-span-2" maxLength={120} />
@@ -373,7 +384,7 @@ export function CheckoutForm({ paymentAvailable, sandbox }: Props) {
                           text="Os dados do cartão são digitados apenas na página segura do provedor de pagamento, onde as opções de parcelamento são exibidas."
                         />
                       </div>
-                      <p className="mt-4 flex items-start gap-2 text-[0.8125rem] text-mist">
+                      <p className="mt-4 flex items-start gap-2 text-meta text-mist">
                         <LockIcon size={15} className="mt-px shrink-0" />
                         Ao confirmar, você será levado ao ambiente seguro do provedor de pagamento para concluir.
                       </p>
@@ -381,8 +392,8 @@ export function CheckoutForm({ paymentAvailable, sandbox }: Props) {
                   ) : null}
 
                   {i === 3 ? (
-                    <div className="flex flex-col gap-6">
-                      <dl className="grid gap-x-8 gap-y-4 text-[0.9375rem] sm:grid-cols-2">
+                    <div className="flex flex-col gap-8">
+                      <dl className="grid gap-x-8 gap-y-4 text-body sm:grid-cols-2">
                         <ReviewItem label="Contato">
                           {fields.name}
                           <br />
@@ -398,9 +409,10 @@ export function CheckoutForm({ paymentAvailable, sandbox }: Props) {
                         </ReviewItem>
                         <ReviewItem label="Pagamento">{paymentMethod === "pix" ? "PIX" : "Cartão de crédito"}</ReviewItem>
                         <ReviewItem label="Total">
-                          <span className="tabular font-serif text-[1.25rem] text-gold">{quote ? formatBRL(quote.pricing.totalCents) : "—"}</span>
+                          <span className="num text-title-sm text-gold">{quote ? formatBRL(quote.pricing.totalCents) : "—"}</span>
                         </ReviewItem>
                       </dl>
+                      <ContractSummary quote={quote} paymentMethod={paymentMethod} />
                       <Checkbox
                         name="acceptTerms"
                         checked={acceptTerms}
@@ -432,7 +444,7 @@ export function CheckoutForm({ paymentAvailable, sandbox }: Props) {
 
                   {i < 3 ? (
                     <div className="mt-8 flex justify-end">
-                      <Button type="button" onClick={() => continueFrom(i)} variant="secondary">
+                      <Button type="button" onClick={() => continueFrom(i)} variant="primary" icon={<ArrowRightIcon size={16} />}>
                         Continuar
                       </Button>
                     </div>
@@ -444,7 +456,7 @@ export function CheckoutForm({ paymentAvailable, sandbox }: Props) {
         })}
       </div>
 
-      <aside aria-label="Resumo do pedido" className="lg:sticky lg:top-24 lg:self-start">
+      <aside aria-label="Resumo do pedido" className="lg:sticky lg:top-24 lg:col-span-4 lg:col-start-9 lg:self-start">
         <div className="hidden lg:block">
           <OrderSummary quote={quote} loading={quoteState.status === "loading"} error={quoteState.error} />
         </div>
@@ -486,7 +498,7 @@ export function CheckoutForm({ paymentAvailable, sandbox }: Props) {
                   ? "Confirmar e pagar com PIX"
                   : "Confirmar e pagar com cartão"}
           </Button>
-          <p className="mt-3 text-center text-[0.75rem] text-mist">
+          <p className="eyebrow mt-3 text-center text-mist">
             {step < 3 ? "Complete as etapas para confirmar o pedido." : "Você será redirecionado ao provedor de pagamento."}
           </p>
         </div>
@@ -513,7 +525,7 @@ function StepSummary({ index, fields, paymentMethod }: { index: number; fields: 
   if (index === 1 && fields.street) text = `${fields.street}, ${fields.number} — ${fields.city}/${fields.uf}`;
   if (index === 2) text = paymentMethod === "pix" ? "PIX" : "Cartão de crédito";
   if (!text) return null;
-  return <p className="-mt-2 truncate px-5 pb-5 pl-[4.25rem] text-[0.875rem] text-mist sm:px-7 sm:pl-[4.75rem]">{text}</p>;
+  return <p className="-mt-2 truncate pb-5 pl-[3.25rem] text-small text-mist">{text}</p>;
 }
 
 function PayOption({
@@ -538,27 +550,106 @@ function PayOption({
   return (
     <label
       className={cn(
-        "relative flex cursor-pointer flex-col gap-3 border p-5 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold",
-        checked ? "border-gold bg-ink-3" : "border-line-strong hover:border-mist",
+        "relative flex cursor-pointer flex-col gap-3 border p-5 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold",
+        checked ? "border-ivory" : "border-line-strong hover:border-ivory/60",
       )}
     >
       <input type="radio" name="paymentMethod" value={value} checked={checked} onChange={onChange} className="sr-only" />
       <span className="flex items-center justify-between gap-3">
         <span className={cn("flex items-center gap-3", checked ? "text-gold" : "text-ivory")}>
           {icon}
-          <span className="text-[1rem] text-ivory">{title}</span>
-          {badge ? <span className="label border border-gold/50 px-1.5 py-0.5 text-[0.625rem] text-gold">{badge}</span> : null}
+          <span className="text-copy text-ivory">{title}</span>
+          {badge ? <span className="eyebrow border border-gold/50 px-1.5 py-0.5 text-2xs text-gold">{badge}</span> : null}
         </span>
         <span
           aria-hidden="true"
-          className={cn("inline-flex h-4 w-4 items-center justify-center rounded-full border", checked ? "border-gold" : "border-control")}
+          className={cn("inline-flex h-4 w-4 items-center justify-center rounded-full border", checked ? "border-ivory" : "border-control")}
         >
-          <span className={cn("h-2 w-2 rounded-full bg-gold transition-transform", checked ? "scale-100" : "scale-0")} />
+          <span className={cn("h-2 w-2 rounded-full bg-ivory transition-transform", checked ? "scale-100" : "scale-0")} />
         </span>
       </span>
-      {amount !== undefined ? <span className="tabular font-serif text-[1.375rem] leading-none text-ivory">{formatBRL(amount)}</span> : null}
-      <span className="text-[0.8125rem] leading-relaxed text-mist">{text}</span>
+      {amount !== undefined ? <span className="num text-title-md leading-none tracking-[-0.02em] text-ivory">{formatBRL(amount)}</span> : null}
+      <span className="text-meta leading-relaxed text-mist">{text}</span>
     </label>
+  );
+}
+
+/**
+ * Contract summary shown before the order is placed (Decreto nº 7.962/2013, art. 4º, I):
+ * who sells, what, for how much, delivery, payment and the rights that matter most.
+ * Every value comes from the server quote or src/config/store.ts (PREENCHER until filled).
+ */
+function ContractSummary({ quote, paymentMethod }: { quote: CartQuote | null; paymentMethod: string }) {
+  const labels = supplierLabels();
+  const sh = quote?.shipping;
+  const p = quote?.pricing;
+  const rows: { label: string; value: ReactNode }[] = [
+    {
+      label: "Fornecedor",
+      value: (
+        <>
+          {labels.name}: <Filled value={store.supplier.name} /> · {labels.document}: <Filled value={store.supplier.document} />
+        </>
+      ),
+    },
+    {
+      label: "Produtos",
+      value: quote ? (
+        <ul>
+          {quote.lines.map((l) => (
+            <li key={l.variantId}>
+              {l.quantity}× {l.name}
+              {l.variantName && l.variantName.toLowerCase() !== "padrão" ? ` (${l.variantName})` : ""} —{" "}
+              <span className="num">{formatBRL(l.unitPriceCents * l.quantity)}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        "—"
+      ),
+    },
+    {
+      label: "Frete",
+      value:
+        sh?.status === "ok" && p ? (
+          <>
+            <span className="num">{p.freeShipping || p.shippingCents === 0 ? "Grátis" : formatBRL(p.shippingCents ?? 0)}</span> · prazo:{" "}
+            <Filled value={sh.deliveryEstimate} />
+          </>
+        ) : (
+          "Calculado pelo CEP"
+        ),
+    },
+    {
+      label: "Total",
+      value: p ? (
+        <>
+          <span className="num text-ivory">{formatBRL(p.totalCents)}</span> no {(quote?.paymentMethod ?? paymentMethod) === "pix" ? "PIX" : "cartão"}, pago no
+          ambiente do provedor
+        </>
+      ) : (
+        "—"
+      ),
+    },
+    { label: "Desistência", value: "7 dias a partir do recebimento, com devolução do valor pago (CDC, art. 49)." },
+    { label: "Garantia legal", value: "90 dias para reclamar de defeitos (CDC, art. 26)." },
+    { label: "Atendimento", value: <Filled value={store.contact.email} /> },
+  ];
+  return (
+    <section aria-labelledby="resumo-contrato">
+      <p className="eyebrow text-mist">Decreto nº 7.962/2013, art. 4º</p>
+      <h3 id="resumo-contrato" className="caps-x mt-2 text-lede">
+        Resumo do contrato
+      </h3>
+      <dl className="mt-4 border-t border-line text-meta">
+        {rows.map((r) => (
+          <div key={r.label} className="grid gap-1 border-b border-line py-2.5 sm:grid-cols-[minmax(8rem,max-content)_minmax(0,1fr)] sm:gap-4">
+            <dt className="label text-mist">{r.label}</dt>
+            <dd className="text-ivory/90">{r.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }
 
@@ -582,12 +673,12 @@ function OrderSummary({
   error: string | null;
   bare?: boolean;
 }) {
-  const frame = bare ? "p-5" : "border border-line bg-ink-2 p-6";
+  const frame = bare ? "pb-5" : "border-t border-ivory pt-5";
   if (!quote) {
     return (
       <div className={frame}>
         {error ? (
-          <p className="text-[0.875rem] text-danger" role="alert">
+          <p className="text-small text-danger" role="alert">
             {error}
           </p>
         ) : (
@@ -606,26 +697,26 @@ function OrderSummary({
   return (
     <div className={frame} aria-busy={loading}>
       <div className={cn("flex items-center justify-between", bare && "sr-only")}>
-        <h2 className="font-serif text-[1.375rem]">Resumo</h2>
+        <h2 className="caps-x text-title-sm">Resumo</h2>
         {loading ? <Loader size={16} label="Atualizando valores" /> : null}
       </div>
       <ul className="mt-5 flex flex-col gap-4">
         {quote.lines.map((l) => (
           <li key={l.variantId} className="flex gap-3">
-            <div className="relative aspect-[4/5] w-14 shrink-0 overflow-hidden bg-ink-3">
+            <div className="plate aspect-[4/5] w-14 shrink-0">
               {l.image ? <Image src={l.image.url} alt="" fill sizes="56px" className="object-cover" /> : null}
-              <span className="tabular absolute right-0 top-0 bg-ink/80 px-1 text-[0.6875rem]">{l.quantity}×</span>
+              <span className="num absolute right-0 top-0 z-[2] bg-night/80 px-1 text-tiny text-paper">{l.quantity}×</span>
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[0.9375rem]">{l.name}</p>
-              {l.variantName && l.variantName.toLowerCase() !== "padrão" ? <p className="truncate text-[0.75rem] text-mist">{l.variantName}</p> : null}
-              {l.issue ? <p className="text-[0.75rem] text-danger">{l.issue === "out_of_stock" ? "Esgotado" : `Disponível: ${l.available}`}</p> : null}
+              <p className="title-x truncate text-name-xs">{l.name}</p>
+              {l.variantName && l.variantName.toLowerCase() !== "padrão" ? <p className="truncate text-caption text-mist">{l.variantName}</p> : null}
+              {l.issue ? <p className="text-caption text-danger">{l.issue === "out_of_stock" ? "Esgotado" : `Disponível: ${l.available}`}</p> : null}
             </div>
-            <p className="tabular text-[0.875rem]">{formatBRL(l.unitPriceCents * l.quantity)}</p>
+            <p className="num text-meta">{formatBRL(l.unitPriceCents * l.quantity)}</p>
           </li>
         ))}
       </ul>
-      <dl className={cn("mt-5 border-t border-line pt-4 text-[0.875rem] transition-opacity", loading && "opacity-60")}>
+      <dl className={cn("mt-5 border-t border-line pt-4 text-small transition-opacity", loading && "opacity-60")}>
         <SummaryRow label="Subtotal" value={formatBRL(p.subtotalCents)} />
         {p.couponDiscountCents > 0 ? <SummaryRow label={`Cupom ${quote.coupon?.code ?? ""}`} value={`− ${formatBRL(p.couponDiscountCents)}`} /> : null}
         {p.pixDiscountCents > 0 ? <SummaryRow label={`Desconto PIX (${formatBps(quote.pixDiscountBps)})`} value={`− ${formatBRL(p.pixDiscountCents)}`} gold /> : null}
@@ -637,7 +728,7 @@ function OrderSummary({
         {sh.status === "ok" && sh.deliveryEstimate ? <SummaryRow label="Prazo estimado" value={sh.deliveryEstimate} muted /> : null}
       </dl>
       {quote.coupon && quote.coupon.status !== "applied" ? (
-        <p className="mt-2 flex items-start gap-1.5 text-[0.75rem] text-mist">
+        <p className="mt-2 flex items-start gap-1.5 text-caption text-mist">
           <InfoIcon size={13} className="mt-px shrink-0" />
           {quote.coupon.status === "not_combinable_pix_better"
             ? `No PIX vale o desconto do PIX, maior que o do cupom ${quote.coupon.code}.`
@@ -647,10 +738,10 @@ function OrderSummary({
         </p>
       ) : null}
       <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">
-        <span className="text-[0.9375rem]">Total {quote.paymentMethod === "pix" ? "no PIX" : "no cartão"}</span>
-        <span className="tabular font-serif text-[1.75rem] leading-none text-gold">{formatBRL(p.totalCents)}</span>
+        <span className="text-body">Total {quote.paymentMethod === "pix" ? "no PIX" : "no cartão"}</span>
+        <span className="num text-figure leading-none tracking-[-0.03em] text-gold">{formatBRL(p.totalCents)}</span>
       </div>
-      {sh.status !== "ok" ? <p className="mt-2 text-right text-[0.75rem] text-mist">Frete somado após informar o CEP.</p> : null}
+      {sh.status !== "ok" ? <p className="mt-2 text-right text-caption text-mist">Frete somado após informar o CEP.</p> : null}
       <Link href="/carrinho" className="label link-draw mt-5 inline-block text-mist hover:text-ivory">
         Alterar sacola
       </Link>
@@ -662,7 +753,7 @@ function SummaryRow({ label, value, gold, muted }: { label: string; value: strin
   return (
     <div className="flex items-baseline justify-between gap-4 py-1">
       <dt className={muted ? "text-mist" : "text-ivory/85"}>{label}</dt>
-      <dd className={cn("tabular", gold && "text-gold", muted && "text-mist")}>{value}</dd>
+      <dd className={cn("num text-right", gold && "text-gold", muted && "text-mist")}>{value}</dd>
     </div>
   );
 }
@@ -671,7 +762,7 @@ function Notice({ tone, title, children }: { tone: "info" | "warn" | "error"; ti
   return (
     <div
       className={cn(
-        "flex gap-3 border p-4 text-[0.875rem] leading-relaxed",
+        "mb-4 flex gap-3 border-y py-4 text-small leading-relaxed",
         tone === "info" && "border-line-strong text-ivory/85",
         tone === "warn" && "border-gold/50 text-ivory/90",
         tone === "error" && "border-danger/60 text-ivory/90",
@@ -688,10 +779,11 @@ function Notice({ tone, title, children }: { tone: "info" | "warn" | "error"; ti
 
 function EmptyCheckout() {
   return (
-    <div className="flex flex-col items-center border border-line px-6 py-20 text-center">
-      <Monogram decorative className="h-14 w-14 text-ivory/80" />
-      <p className="mt-8 font-serif text-display-sm">Sua sacola está vazia</p>
-      <p className="mt-3 max-w-sm text-[0.9375rem] text-mist">Adicione um relógio à sacola para finalizar a compra.</p>
+    <div className="flex flex-col items-start border-t border-line-strong py-16">
+      <Monogram decorative className="h-12 w-12 text-ivory/80" />
+      <p className="eyebrow mt-8 text-gold">00 itens</p>
+      <p className="caps-x mt-3 text-display-sm">Sacola vazia</p>
+      <p className="mt-3 max-w-sm text-body text-mist">Adicione um relógio à sacola para finalizar a compra.</p>
       <ButtonLink href="/relogios" variant="secondary" className="mt-8">
         Ver relógios
       </ButtonLink>
@@ -701,15 +793,15 @@ function EmptyCheckout() {
 
 function CheckoutSkeleton() {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-16" aria-busy="true">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-12 lg:gap-8" aria-busy="true">
       <span className="sr-only">Carregando o checkout</span>
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4 lg:col-span-7">
         <Skeleton className="h-72 w-full" />
         <Skeleton className="h-20 w-full" />
         <Skeleton className="h-20 w-full" />
         <Skeleton className="h-20 w-full" />
       </div>
-      <Skeleton className="h-96 w-full" />
+      <Skeleton className="h-96 w-full lg:col-span-4 lg:col-start-9" />
     </div>
   );
 }

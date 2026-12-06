@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useId } from "react";
+import { useActionState, useId, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { Checkbox } from "@/components/ui/field";
@@ -17,21 +17,33 @@ const initial: FormState = { status: "idle", message: "" };
  */
 export function NewsletterForm({ className, tone = "default" }: { className?: string; tone?: "default" | "feature" }) {
   const [state, action, pending] = useActionState(subscribeNewsletter, initial);
+  const [, startTransition] = useTransition();
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const emailErr = state.fieldErrors?.email;
   const consentErr = state.fieldErrors?.consent;
 
   if (state.status === "success") {
     return (
-      <div className={cn("flex items-start gap-3 border border-gold/40 p-5", className)} role="status">
+      <div className={cn("flex items-start gap-3 border-y border-gold-deep py-4", className)} role="status">
         <CheckIcon size={18} className="mt-0.5 shrink-0 text-gold" />
-        <p className="text-[0.9375rem] text-ivory">{state.message}</p>
+        <p className="text-body text-ivory">{state.message}</p>
       </div>
     );
   }
 
   return (
-    <form action={action} className={cn("flex min-w-0 flex-col gap-4", className)} noValidate>
+    <form
+      action={action}
+      className={cn("flex min-w-0 flex-col gap-4", className)}
+      noValidate
+      onSubmit={(event) => {
+        // With JavaScript: submit in a transition instead of React's form action, which resets
+        // the form afterwards and would erase what was typed when the server returns an error.
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        startTransition(() => action(data));
+      }}
+    >
       <div className="flex flex-col gap-2">
         <label htmlFor={`${id}-email`} className="label text-mist">
           Seu e-mail
@@ -56,7 +68,7 @@ export function NewsletterForm({ className, tone = "default" }: { className?: st
             aria-describedby={emailErr ? `${id}-email-err` : undefined}
             className={cn(
               "w-full min-w-0 flex-1 bg-transparent py-3 text-ivory placeholder:text-mist/60 focus:outline-none",
-              tone === "feature" ? "font-serif text-[1.5rem]" : "text-[1rem]",
+              tone === "feature" ? "text-title font-medium tracking-[-0.01em]" : "text-copy",
             )}
           />
           <Button
@@ -71,25 +83,25 @@ export function NewsletterForm({ className, tone = "default" }: { className?: st
           </Button>
         </div>
         {emailErr ? (
-          <p id={`${id}-email-err`} className="flex items-start gap-1.5 text-[0.8125rem] text-danger">
+          <p id={`${id}-email-err`} className="flex items-start gap-1.5 text-meta text-danger">
             <AlertIcon size={15} className="mt-px shrink-0" />
             {emailErr}
           </p>
         ) : null}
       </div>
-      <Checkbox name="consent" label={NEWSLETTER_CONSENT_TEXT} error={consentErr} className="text-[0.8125rem]" />
+      <Checkbox name="consent" label={NEWSLETTER_CONSENT_TEXT} error={consentErr} className="text-meta" />
       {/* Honeypot: hidden from people and assistive tech; bots tend to fill it. */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label htmlFor={`${id}-website`}>Não preencha</label>
         <input id={`${id}-website`} name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
       {state.status === "error" && !emailErr && !consentErr ? (
-        <p className="flex items-start gap-1.5 text-[0.8125rem] text-danger" role="alert">
+        <p className="flex items-start gap-1.5 text-meta text-danger" role="alert">
           <AlertIcon size={15} className="mt-px shrink-0" />
           {state.message}
         </p>
       ) : null}
-      <p className="text-[0.75rem] leading-relaxed text-mist">
+      <p className="text-caption leading-relaxed text-mist">
         Detalhes em{" "}
         <Link href="/politica-de-privacidade" className="link-underline hover:text-ivory">
           Política de Privacidade

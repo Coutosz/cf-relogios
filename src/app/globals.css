@@ -1,104 +1,236 @@
 @import "tailwindcss";
 
 /*
- * CF Relógios — design tokens (shared contract).
+ * CF Relógios — design tokens (shared contract) · direção "Relojoaria técnica".
  * Token NAMES are stable and used by both the storefront and the admin panel.
  * The creative-director owns their VALUES and everything else in this file.
  * Documentation: docs/design-system.md
+ *
+ * Theme: every themable color is a `light-dark(light, dark)` pair. The value is chosen by the
+ * element's `color-scheme`, which comes from (in order):
+ *   1. `<html data-theme="light|dark">` — the visitor's choice, read from the `cf_theme` cookie;
+ *   2. otherwise the system preference (`color-scheme: dark light`).
+ * Any subtree can pin a scheme: `.plate` (the renders are always dark) and the admin panel,
+ * which wraps itself in `data-theme="dark"`.
  */
 @theme {
-  /* ── Color ─────────────────────────────────────────────── */
-  --color-ink: #0b0b0b; /* preto principal — fundo */
-  --color-ink-2: #151515; /* preto secundário — seções, cartões */
-  --color-ink-3: #1c1b1a; /* superfícies elevadas (drawer, inputs) */
-  --color-line: #2a2927; /* divisórias finas */
-  --color-line-strong: #3a3835; /* divisórias de destaque, botões secundários */
-  --color-control: #75716b; /* contorno de campos e seletores (≥ 3:1 sobre ink, ink-2 e ink-3) */
-  --color-gold: #c6a76a; /* dourado champanhe — acentos, foco, números-chave */
-  --color-gold-soft: #d8c08f; /* hover sobre dourado */
-  --color-gold-deep: #8f7646; /* traços finos sobre fundo escuro (não usar em texto) */
-  --color-ivory: #f3f0e9; /* branco quente — texto principal */
-  --color-mist: #929292; /* cinza secundário — texto de apoio (AA sobre ink e ink-2) */
-  --color-success: #7fa88b;
-  --color-danger: #d27a6c;
+  /* ── Color: themable (light value, dark value) ─────────────── */
+  --color-ink: light-dark(#f3f0e9, #0b0b0b); /* fundo base: marfim / preto principal */
+  --color-ink-2: light-dark(#ebe7de, #121110); /* camada: drawer, faixas */
+  --color-ink-3: light-dark(#faf8f3, #1a1917); /* campos de formulário, superfícies elevadas */
+  --color-line: light-dark(#dcd6ca, #2a2825); /* fios de 1 px (decorativos) */
+  --color-line-strong: light-dark(#c4bdaf, #3d3a35); /* fios de destaque */
+  --color-control: light-dark(#857e72, #77726a); /* contorno de campos (≥ 3:1) */
+  --color-gold: light-dark(#7a5f2c, #c6a76a); /* acento em TEXTO (AA nos dois temas) */
+  --color-gold-soft: light-dark(#5f4920, #d8c08f); /* hover do acento */
+  --color-gold-deep: light-dark(#c6a76a, #8f7646); /* fios dourados decorativos (não é texto) */
+  --color-ivory: light-dark(#0b0b0b, #f3f0e9); /* texto principal */
+  --color-mist: light-dark(#5e5a53, #929292); /* texto de apoio */
+  --color-success: light-dark(#3f6b4c, #7fa88b);
+  --color-danger: light-dark(#a4402f, #d27a6c);
 
-  /* ── Type ──────────────────────────────────────────────── */
-  /* Filled by next/font variables in the root layout. */
-  --font-serif: var(--font-display), ui-serif, Georgia, serif;
-  --font-sans: var(--font-text), ui-sans-serif, system-ui, sans-serif;
+  /* ── Color: fixed (same in both themes) ────────────────────── */
+  --color-night: #0b0b0b; /* fundo do estúdio das fotos */
+  --color-paper: #f3f0e9; /* marfim */
+  --color-brass: #c6a76a; /* dourado champanhe para fios e marcas */
 
-  --text-micro: 0.6875rem; /* 11px — rótulos em caixa-alta */
-  --text-micro--line-height: 1.2;
-  --text-display-sm: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  /* ── Type ──────────────────────────────────────────────────── */
+  /* Faces come from src/app/fonts.ts (the only place that names a family). */
+  --font-display: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-body-face, var(--font-display-face)), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body); /* Tailwind's default family = body */
+  --font-serif: var(--font-body); /* legado (admin): títulos do painel na face de texto */
+  --font-mono: var(--font-mono-face), ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* Display scale (display face, always capitals): fluid with clamp(), sized so the longest
+     single word of the catalogue and of the page titles ("MINIMALISTAS", "DEVOLUÇÕES",
+     "ENCONTRADA" ≈ 10 em in Syncopate Bold) fits a 375 px screen. Retune with the face. */
+  --text-micro: 0.6875rem; /* 11 px · mono, caixa-alta */
+  --text-micro--line-height: 1.3;
+  --text-micro--letter-spacing: 0.08em;
+  --text-display-sm: clamp(1rem, 0.9rem + 0.45vw, 1.375rem); /* 16 → 22 */
   --text-display-sm--line-height: 1.15;
-  --text-display-md: clamp(1.875rem, 1.4rem + 2vw, 3rem);
-  --text-display-md--line-height: 1.08;
-  --text-display-lg: clamp(2.375rem, 1.6rem + 3.4vw, 4.75rem);
-  --text-display-lg--line-height: 1.02;
-  --text-display-xl: clamp(2.875rem, 1.7rem + 5.4vw, 7rem);
-  --text-display-xl--line-height: 0.96;
+  --text-display-sm--letter-spacing: 0.06em;
+  --text-display-md: clamp(1.375rem, 1.1rem + 1.1vw, 2.25rem); /* 22 → 36 */
+  --text-display-md--line-height: 1.12;
+  --text-display-md--letter-spacing: 0.04em;
+  --text-display-lg: clamp(1.625rem, 1.2rem + 1.8vw, 3rem); /* 26 → 48 */
+  --text-display-lg--line-height: 1.08;
+  --text-display-lg--letter-spacing: 0.03em;
+  --text-display-xl: clamp(2.5rem, 0.9rem + 6.5vw, 7rem); /* 40 → 112 (the hero sizes itself) */
+  --text-display-xl--line-height: 0.86;
+  --text-display-xl--letter-spacing: 0.01em;
 
-  --tracking-micro: 0.24em;
-  --tracking-label: 0.14em;
-  --tracking-display: -0.018em;
+  /* Product-name sizes (.title-x), named by the height of the capitals they show. Product names
+     keep their catalogue spelling in the DOM (tests and assistive tech read it as written) and
+     are drawn as uniform capitals with synthesized small caps, which the browser draws at ~70 %;
+     --name-scale compensates (1 for a face drawn without small caps). */
+  --text-name-xs: calc(0.875rem * var(--name-scale)); /* as 14 px capitals · linhas de pedido */
+  --text-name-sm: calc(1rem * var(--name-scale)); /* 16 */
+  --text-name: calc(1.125rem * var(--name-scale)); /* 18 · card, sacola */
+  --text-name-md: calc(1.25rem * var(--name-scale)); /* 20 */
+  --text-name-lg: calc(clamp(1.625rem, 1.25rem + 1.6vw, 2.75rem) * var(--name-scale)); /* 26 → 44 · página do produto */
 
-  /* ── Motion ────────────────────────────────────────────── */
-  --ease-luxe: cubic-bezier(0.16, 1, 0.3, 1); /* saídas longas, chegadas suaves */
-  --ease-precise: cubic-bezier(0.65, 0, 0.35, 1); /* movimentos mecânicos */
+  /* Interface / reading sizes (font-size only: line-height and tracking stay with the element). */
+  --text-2xs: 0.625rem; /* 10 */
+  --text-tag: 0.65625rem; /* 10,5 · carimbos (Badge) */
+  --text-tiny: 0.6875rem; /* 11 */
+  --text-label: 0.71875rem; /* 11,5 · rótulos, navegação */
+  --text-caption: 0.75rem; /* 12 */
+  --text-meta: 0.8125rem; /* 13 */
+  --text-small: 0.875rem; /* 14 */
+  --text-body: 0.9375rem; /* 15 */
+  --text-copy: 1rem; /* 16 */
+  --text-lede: 1.0625rem; /* 17 · aberturas, campos grandes */
+  --text-title-2xs: 1.125rem; /* 18 */
+  --text-title-xs: 1.1875rem; /* 19 · nome no card (mobile) */
+  --text-title-sm: 1.25rem; /* 20 */
+  --text-title-md: 1.375rem; /* 22 */
+  --text-title: 1.5rem; /* 24 */
+  --text-title-lg: 1.75rem; /* 28 */
+  --text-headline-sm: 2rem; /* 32 · linhas do índice de coleções */
+  --text-headline: 2.25rem; /* 36 · campo de busca */
+  --text-headline-lg: 2.5rem; /* 40 */
+  --text-figure-sm: 1.625rem; /* 26 · totais em mono */
+  --text-figure: 1.75rem; /* 28 */
+  --text-figure-lg: 1.875rem; /* 30 · preço na página do produto */
+
+  --tracking-micro: 0.08em;
+  --tracking-label: 0.06em;
+  --tracking-display: -0.012em; /* headings in the body face */
+
+  /* ── Motion ────────────────────────────────────────────────── */
+  --ease-luxe: cubic-bezier(0.16, 1, 0.3, 1); /* chegada longa e suave */
+  --ease-precise: cubic-bezier(0.65, 0, 0.35, 1); /* movimento mecânico */
+  --ease-escape: cubic-bezier(0.2, 0.9, 0.25, 1.3); /* "escape": passa um pouco e assenta */
   --duration-micro: 160ms;
   --duration-ui: 280ms;
-  --duration-reveal: 720ms;
+  --duration-reveal: 640ms;
 
-  /* ── Layout ────────────────────────────────────────────── */
-  --container-page: 88rem;
+  /* ── Layout ────────────────────────────────────────────────── */
+  --container-page: 90rem;
   --container-prose: 40rem;
 
   --animate-loader-sweep: loader-sweep 1.2s steps(12) infinite;
   --animate-shimmer: shimmer 1.6s var(--ease-precise) infinite;
 }
 
+/* ── Theme scope ─────────────────────────────────────────────── */
+
+:root {
+  color-scheme: dark light;
+
+  /* ── Typeface metrics ──────────────────────────────────────────
+     The only values tuned to the current faces (see src/app/fonts.ts). Retune them together
+     when a face changes; components never hard-code width, weight or tracking of a face.
+     Display face: Syncopate 400/700 · body: Archivo (normal width) · mono: JetBrains Mono. */
+  --display-stretch: 100%; /* width axis of the display face, if it has one */
+  --display-weight: 700; /* titles and product names */
+  --display-weight-strong: 700; /* the hero word */
+  --display-tracking-caps: 0.06em; /* short titles in capitals */
+  --display-tracking-title: 0.042em; /* product names (≈ 0.06em of the drawn capitals) */
+  --name-caps: all-small-caps; /* product names: uniform capitals, text unchanged */
+  --name-scale: 1.43; /* 1 / 0.7, the size of synthesized small caps */
+  --display-leading: 1.1;
+  --hero-tracking: 0.01em;
+  --hero-leading: 1; /* room above the capitals for the accent of the Ó */
+  --hero-fit: 6.97; /* advance width of "RELÓGIOS" in em, tracking included (re-measured at runtime) */
+  --kicker-size: 0.6875rem; /* 11 px · navigation (display face) */
+  --kicker-weight: 700;
+  --kicker-tracking: 0.16em;
+  --label-size: 0.625rem; /* 10 px · field and table labels (display face) */
+  --label-weight: 700;
+  --label-tracking: 0.14em;
+  --label-col: 7rem; /* minimum width of the label column in fact tables (grows if needed) */
+  --heading-weight: 600; /* h1–h3 without a display class: body face (admin, long headings) */
+  --ui-stretch: 100%; /* buttons */
+  --mono-weight: 450; /* micro-labels (.eyebrow) */
+  /* Film grain, rasterised once by the browser from an SVG filter (data: URI, allowed by the CSP). */
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 0.96  0 0 0 0 0.9  0 0 0 0.05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 0 0.12  0 0 0 0.09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 0 0.12  0 0 0 0.09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 0.96  0 0 0 0 0.9  0 0 0 0.05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Subtrees that pin their own scheme (the photo plates, the admin panel, the <html> theme
+   choice) declare the themable pairs again: a custom property resolves light-dark() against
+   the color-scheme of the element where it is DECLARED, so the :root values would otherwise
+   leak into a dark plate on the light theme. Keep these lines in sync with @theme above. */
+[data-theme],
+.plate {
+  --color-ink: light-dark(#f3f0e9, #0b0b0b);
+  --color-ink-2: light-dark(#ebe7de, #121110);
+  --color-ink-3: light-dark(#faf8f3, #1a1917);
+  --color-line: light-dark(#dcd6ca, #2a2825);
+  --color-line-strong: light-dark(#c4bdaf, #3d3a35);
+  --color-control: light-dark(#857e72, #77726a);
+  --color-gold: light-dark(#7a5f2c, #c6a76a);
+  --color-gold-soft: light-dark(#5f4920, #d8c08f);
+  --color-gold-deep: light-dark(#c6a76a, #8f7646);
+  --color-ivory: light-dark(#0b0b0b, #f3f0e9);
+  --color-mist: light-dark(#5e5a53, #929292);
+  --color-success: light-dark(#3f6b4c, #7fa88b);
+  --color-danger: light-dark(#a4402f, #d27a6c);
+}
+
 @layer base {
   html {
-    color-scheme: dark;
-    background: var(--color-ink);
+    background-color: var(--color-ink);
+    background-image: var(--grain);
+    background-size: 180px 180px;
     color: var(--color-ivory);
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     scroll-padding-top: 6rem;
+    font-synthesis: none;
   }
 
   body {
-    font-family: var(--font-sans);
-    font-feature-settings: "kern", "liga", "tnum" 0;
-    letter-spacing: 0.005em;
+    font-family: var(--font-body);
+    font-stretch: 100%;
+    font-feature-settings: "kern", "liga";
+    letter-spacing: 0.002em;
+    /* Decorative bleeds (halo, crop marks) never create a horizontal scrollbar; clip, unlike
+       hidden, keeps position: sticky working. */
+    overflow-x: clip;
   }
 
   ::selection {
-    background: var(--color-gold);
-    color: var(--color-ink);
+    background: var(--color-brass);
+    color: var(--color-night);
   }
 
   :focus-visible {
     outline: 1px solid var(--color-gold);
     outline-offset: 3px;
-    border-radius: 2px;
+    border-radius: 0;
   }
 
+  /* Plain headings use the body face: the display face is opt-in (.caps-x, .title-x,
+     .display-xl) because it only suits a few words. */
   h1,
   h2,
   h3 {
-    font-family: var(--font-serif);
-    font-weight: 400;
+    font-family: var(--font-body);
+    font-weight: var(--heading-weight);
     letter-spacing: var(--tracking-display);
     text-wrap: balance;
-    font-optical-sizing: auto;
   }
 
   p {
     text-wrap: pretty;
   }
 
-  /* Native form controls follow the dark theme. */
   input,
   select,
   textarea {
@@ -111,34 +243,104 @@
 }
 
 @layer components {
-  /* Uppercase micro-label with wide tracking. */
+  /* Display faces ----------------------------------------------------------------- */
+  .display-xl {
+    font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
+    font-weight: var(--display-weight-strong);
+    font-size: var(--text-display-xl);
+    line-height: var(--text-display-xl--line-height);
+    letter-spacing: var(--text-display-xl--letter-spacing);
+    text-transform: uppercase;
+  }
+  /* Short titles (up to ~5 words): display face, capitals. Long headings stay in the body face. */
+  .caps-x {
+    font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
+    font-weight: var(--display-weight);
+    text-transform: uppercase;
+    letter-spacing: var(--display-tracking-caps);
+    line-height: var(--display-leading);
+  }
+  /* Product names: display face. No text-transform (the text must stay as written in the
+     catalogue); Syncopate's own lowercase mixes small-cap and round forms, so every letter is
+     drawn as a synthesized small capital (uniform capitals). Size with the text-name-* tokens. */
+  .title-x {
+    font-family: var(--font-display);
+    font-stretch: var(--display-stretch);
+    font-weight: var(--display-weight);
+    font-variant-caps: var(--name-caps);
+    font-synthesis-small-caps: auto;
+    letter-spacing: var(--display-tracking-title);
+    line-height: calc(var(--display-leading) / var(--name-scale));
+  }
+  /* The hero word fills the sheet's width exactly: the parent declares
+     `container-type: inline-size`; --fit (default --hero-fit) is the word's advance width in em,
+     re-measured by <FitWord> once the face has loaded. */
+  .hero-word {
+    font-size: calc(100cqi / var(--fit, var(--hero-fit)));
+    line-height: var(--hero-leading);
+    letter-spacing: var(--hero-tracking);
+    white-space: nowrap;
+    overflow-x: clip;
+  }
+  /* Width axis of the display face / of interface type (no-ops for faces without one). */
+  .stretch-display {
+    font-stretch: var(--display-stretch);
+  }
+  .stretch-ui {
+    font-stretch: var(--ui-stretch);
+  }
+
+  /* Navigation and short kickers: display face, small and widely spaced. */
+  .kicker {
+    font-family: var(--font-display);
+    font-size: var(--kicker-size);
+    font-weight: var(--kicker-weight);
+    letter-spacing: var(--kicker-tracking);
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+
+  /* Technical micro-label (mono, caps): section numbers, references, notes. */
   .eyebrow {
-    font-family: var(--font-sans);
+    font-family: var(--font-mono);
     font-size: var(--text-micro);
-    line-height: 1.2;
+    line-height: 1.3;
     letter-spacing: var(--tracking-micro);
     text-transform: uppercase;
-    font-weight: 500;
+    font-weight: var(--mono-weight);
   }
 
+  /* Short label (a few words): fields, filters, fact tables, small actions. Display face. */
   .label {
-    font-size: 0.75rem;
-    letter-spacing: var(--tracking-label);
+    font-family: var(--font-display);
+    font-size: var(--label-size);
+    line-height: 1.4;
+    letter-spacing: var(--label-tracking);
     text-transform: uppercase;
-    font-weight: 500;
+    font-weight: var(--label-weight);
   }
 
+  /* Numbers that line up (prices, quantities, the clock). */
   .tabular {
     font-variant-numeric: tabular-nums lining-nums;
   }
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums slashed-zero;
+    letter-spacing: -0.01em;
+  }
 
-  /* Fine underline that draws from left on hover/focus. */
+  /* Fine underline that draws from the left on hover / focus. */
   .link-draw {
     background-image: linear-gradient(currentColor, currentColor);
     background-size: 0% 1px;
     background-position: 0 100%;
     background-repeat: no-repeat;
-    transition: background-size var(--duration-ui) var(--ease-luxe), color var(--duration-micro) ease;
+    transition:
+      background-size var(--duration-ui) var(--ease-luxe),
+      color var(--duration-micro) ease;
     padding-bottom: 2px;
   }
   .link-draw:hover,
@@ -152,26 +354,107 @@
     text-decoration-thickness: 1px;
     text-underline-offset: 0.22em;
     text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
-    transition: text-decoration-color var(--duration-micro) ease, color var(--duration-micro) ease;
+    transition:
+      text-decoration-color var(--duration-micro) ease,
+      color var(--duration-micro) ease;
   }
   .link-underline:hover {
     text-decoration-color: currentColor;
   }
 
-  /* Subtle cinematic film grain (data URI keeps the CSP happy). */
-  .grain {
+  /* Page frame: centred column with the sheet margins. */
+  .sheet-frame {
+    margin-inline: auto;
+    max-width: var(--container-page);
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 1024px) {
+    .sheet-frame {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  /* Visible column guides (hairlines): 4 columns on mobile, 12 from lg. */
+  .guides {
+    background-image: linear-gradient(to right, var(--color-line) 1px, transparent 1px);
+    background-size: calc(100% / 4) 100%;
+  }
+  @media (min-width: 1024px) {
+    .guides {
+      background-size: calc(100% / 12) 100%;
+    }
+  }
+
+  /* Photo plate: the renders are shot on a near-black sweep; the plate keeps that studio
+     context in both themes (scheme pinned to dark) and adds a soft vignette. */
+  .plate {
     position: relative;
     isolation: isolate;
+    overflow: hidden;
+    color-scheme: dark;
+    background-color: var(--color-night);
+    color: var(--color-paper);
   }
-  .grain::after {
+  .plate-vignette::after {
     content: "";
     position: absolute;
     inset: 0;
-    pointer-events: none;
     z-index: 1;
-    opacity: 0.05;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    pointer-events: none;
+    background: radial-gradient(125% 95% at 50% 46%, transparent 52%, rgb(0 0 0 / 0.42) 100%);
+  }
+
+  /* Warm radial light behind a plate (spills onto the page around it). */
+  .halo {
+    position: relative;
+    isolation: isolate;
+  }
+  .halo::before {
+    content: "";
+    position: absolute;
+    inset: -14% -1.25rem;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--color-brass) 15%, transparent), transparent);
+  }
+  @media (min-width: 1024px) {
+    .halo::before {
+      inset: -14% -2.5rem;
+    }
+  }
+
+  /* Print crop marks at the four corners of a box (hover state of product plates). */
+  .cropmarks {
+    position: relative;
+  }
+  .cropmarks::before {
+    --c: var(--color-gold-deep);
+    --l: 12px;
+    content: "";
+    position: absolute;
+    inset: -7px;
+    z-index: 2;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--c), var(--c)) left top / var(--l) 1px no-repeat,
+      linear-gradient(var(--c), var(--c)) left top / 1px var(--l) no-repeat,
+      linear-gradient(var(--c), var(--c)) right top / var(--l) 1px no-repeat,
+      linear-gradient(var(--c), var(--c)) right top / 1px var(--l) no-repeat,
+      linear-gradient(var(--c), var(--c)) left bottom / var(--l) 1px no-repeat,
+      linear-gradient(var(--c), var(--c)) left bottom / 1px var(--l) no-repeat,
+      linear-gradient(var(--c), var(--c)) right bottom / var(--l) 1px no-repeat,
+      linear-gradient(var(--c), var(--c)) right bottom / 1px var(--l) no-repeat;
+    opacity: 0;
+    transform: scale(1.035);
+    transition:
+      opacity var(--duration-ui) ease,
+      transform 520ms var(--ease-luxe);
+  }
+  .group:hover .cropmarks::before,
+  .group:focus-visible .cropmarks::before,
+  .cropmarks[data-active="true"]::before {
+    opacity: 1;
+    transform: none;
   }
 
   /* Skeleton shimmer */
@@ -181,34 +464,51 @@
     animation: var(--animate-shimmer);
   }
 
-  /* Prose for editorial / legal reading */
+  /* Prose for legal reading */
   .prose-cf {
-    color: color-mix(in oklab, var(--color-ivory) 86%, var(--color-ink));
+    color: color-mix(in oklab, var(--color-ivory) 88%, var(--color-ink));
     font-size: 1rem;
-    line-height: 1.75;
+    line-height: 1.7;
   }
   .prose-cf p + p,
   .prose-cf p + ul,
   .prose-cf ul + p {
-    margin-top: 1.1em;
+    margin-top: 1em;
   }
   .prose-cf ul {
     display: grid;
-    gap: 0.55em;
+    gap: 0.5em;
     padding-left: 0;
   }
   .prose-cf li {
     position: relative;
-    padding-left: 1.4em;
+    padding-left: 1.5em;
   }
   .prose-cf li::before {
     content: "";
     position: absolute;
     left: 0;
-    top: 0.85em;
-    width: 0.65em;
+    top: 0.82em;
+    width: 0.7em;
     height: 1px;
-    background: var(--color-gold);
+    background: var(--color-gold-deep);
+  }
+}
+
+/* Theme toggle glyph: the filled half of the dial points to the active theme. */
+.theme-toggle-half {
+  /* The half disc's box is [0, r] × [−r, r]; the dial centre is its left-middle point. */
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+  rotate: 0deg;
+  transition: rotate 520ms var(--ease-precise);
+}
+[data-theme="light"] .theme-toggle-half {
+  rotate: 180deg;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .theme-toggle-half {
+    rotate: 180deg;
   }
 }
 
@@ -225,15 +525,17 @@
   max-width: 100vw;
   height: 100dvh;
   max-height: 100dvh;
-  background: var(--color-ink-2);
+  background-color: var(--color-ink);
+  background-image: var(--grain);
+  background-size: 180px 180px;
   color: var(--color-ivory);
   overflow: hidden;
   transform: translateX(100%);
   transition:
-    transform 480ms var(--ease-luxe),
-    opacity 320ms ease,
-    overlay 480ms allow-discrete,
-    display 480ms allow-discrete;
+    transform 460ms var(--ease-luxe),
+    opacity 300ms ease,
+    overlay 460ms allow-discrete,
+    display 460ms allow-discrete;
 }
 .sheet[open] {
   transform: none;
@@ -282,9 +584,12 @@
   width: 100vw;
   height: 100dvh;
   border: 0;
-  background: var(--color-ink);
   opacity: 0;
   transform: none;
+  color-scheme: dark;
+  background-color: var(--color-night);
+  background-image: none;
+  color: var(--color-paper);
 }
 .sheet[data-side="full"][open] {
   opacity: 1;
@@ -297,12 +602,12 @@
 .sheet::backdrop {
   background: rgb(0 0 0 / 0);
   transition:
-    background-color 480ms ease,
-    overlay 480ms allow-discrete,
-    display 480ms allow-discrete;
+    background-color 460ms ease,
+    overlay 460ms allow-discrete,
+    display 460ms allow-discrete;
 }
 .sheet[open]::backdrop {
-  background: rgb(0 0 0 / 0.64);
+  background: rgb(8 7 6 / 0.62);
 }
 @starting-style {
   .sheet[open]::backdrop {
@@ -313,7 +618,7 @@ html:has(.sheet[open]) {
   overflow: hidden;
 }
 
-/* ── Motion ─────────────────────────────────────────────── */
+/* ── Keyframes ──────────────────────────────────────────────── */
 
 @keyframes loader-sweep {
   to {
@@ -331,7 +636,7 @@ html:has(.sheet[open]) {
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translate3d(0, 0.6em, 0);
+    transform: translate3d(0, 0.5em, 0);
   }
   to {
     opacity: 1;
@@ -346,24 +651,47 @@ html:has(.sheet[open]) {
     opacity: 1;
   }
 }
-@keyframes hero-image {
+/* A line of type rising out of its own baseline mask. */
+@keyframes type-in {
+  from {
+    transform: translate3d(0, 105%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes plate-in {
   from {
     opacity: 0;
-    transform: scale(1.06);
-    filter: brightness(0.4);
+    transform: scale(1.04);
   }
   to {
     opacity: 1;
-    transform: scale(1);
-    filter: brightness(1);
+    transform: none;
   }
 }
-@keyframes draw-line {
+@keyframes draw-x {
   from {
     transform: scaleX(0);
   }
   to {
-    transform: scaleX(1);
+    transform: none;
+  }
+}
+@keyframes draw-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes draw-stroke {
+  from {
+    stroke-dashoffset: var(--len, 1000);
+  }
+  to {
+    stroke-dashoffset: 0;
   }
 }
 @keyframes cart-bump {
@@ -377,63 +705,102 @@ html:has(.sheet[open]) {
     transform: scale(1);
   }
 }
-@keyframes tick-in {
+@keyframes reveal-up {
   from {
-    transform: rotate(-90deg);
     opacity: 0;
+    transform: translate3d(0, 18px, 0);
   }
   to {
-    transform: none;
     opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hint-drift {
+  0%,
+  100% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
   }
 }
 
-/* Cinematic entrance (home). Pure CSS, starts on first paint, ends in ≈1.3s. */
+/* ── Entrance (pure CSS, starts on first paint, done in ≈ 1.1 s) ──────────── */
+
 @media (prefers-reduced-motion: no-preference) {
-  .enter-image {
-    animation: hero-image 1.4s var(--ease-luxe) both;
+  .enter-plate {
+    animation: plate-in 1.1s var(--ease-luxe) both;
+  }
+  /* A line of display type: <span class="enter-mask"><span class="enter-type">…</span></span> */
+  .enter-mask {
+    display: block;
+    overflow: clip;
+    overflow-clip-margin: 0.14em;
+  }
+  .enter-type {
+    display: block;
+    animation: type-in 0.8s var(--ease-luxe) both;
+    animation-delay: calc(var(--i, 0) * 70ms + 120ms);
   }
   .enter-rise {
-    animation: rise 0.9s var(--ease-luxe) both;
-    animation-delay: calc(var(--i, 0) * 90ms + 250ms);
-  }
-  .enter-card {
     animation: rise 0.7s var(--ease-luxe) both;
-    animation-delay: calc(var(--i, 0) * 60ms + 40ms);
+    animation-delay: calc(var(--i, 0) * 70ms + 260ms);
   }
   .enter-fade {
-    animation: fade 0.9s ease both;
-    animation-delay: calc(var(--i, 0) * 90ms + 450ms);
+    animation: fade 0.7s ease both;
+    animation-delay: calc(var(--i, 0) * 70ms + 300ms);
   }
-  .enter-line {
+  .enter-card {
+    animation: rise 0.6s var(--ease-luxe) both;
+    animation-delay: calc(var(--i, 0) * 45ms + 40ms);
+  }
+  .enter-rule-x {
     transform-origin: left center;
-    animation: draw-line 1.1s var(--ease-luxe) both;
-    animation-delay: calc(var(--i, 0) * 90ms + 300ms);
+    animation: draw-x 0.9s var(--ease-luxe) both;
+    animation-delay: calc(var(--i, 0) * 60ms + 80ms);
   }
-
-  /* Scroll reveal (toggled by <Reveal/>; content stays visible without JS). */
-  [data-reveal="hidden"] {
-    opacity: 0;
-    transform: translate3d(0, 22px, 0);
+  .enter-rule-y {
+    transform-origin: center top;
+    animation: draw-y 1s var(--ease-luxe) both;
+    animation-delay: calc(var(--i, 0) * 40ms);
   }
-  [data-reveal="shown"] {
-    opacity: 1;
-    transform: none;
-    transition:
-      opacity var(--duration-reveal) ease,
-      transform var(--duration-reveal) var(--ease-luxe);
-    transition-delay: calc(var(--reveal-delay, 0) * 1ms);
+  .enter-stroke {
+    stroke-dasharray: var(--len, 1000);
+    animation: draw-stroke 1.1s var(--ease-luxe) both;
+    animation-delay: calc(var(--i, 0) * 80ms + 200ms);
   }
 
   .cart-bump {
     animation: cart-bump 420ms var(--ease-luxe);
   }
   .toast-card {
-    animation: rise 420ms var(--ease-luxe) both;
+    animation: rise 380ms var(--ease-luxe) both;
+  }
+  .drag-hint {
+    animation: hint-drift 1.6s var(--ease-precise) 3;
   }
 }
 
-/* View transitions: subtle crossfade of the page body; header stays anchored. */
+/* ── Scroll-driven reveals (CSS only; without support everything is simply visible) ── */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    .reveal-rule {
+      transform-origin: left center;
+      animation: draw-x linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+  }
+}
+
+/* ── View transitions ────────────────────────────────────────── */
+
 ::view-transition {
   pointer-events: none;
 }
@@ -448,20 +815,34 @@ html:has(.sheet[open]) {
   animation: none;
 }
 ::view-transition-old(.page) {
-  animation: 160ms ease-in both fade reverse;
+  animation: 140ms ease-in both fade reverse;
 }
 ::view-transition-new(.page) {
   animation:
-    260ms ease-out 80ms both fade,
-    420ms var(--ease-luxe) both vt-rise;
+    240ms ease-out 80ms both fade,
+    400ms var(--ease-luxe) both vt-rise;
 }
 ::view-transition-old(.grid-swap) {
-  animation: 140ms ease-in both fade reverse;
+  animation: 120ms ease-in both fade reverse;
 }
 ::view-transition-new(.grid-swap) {
   animation:
-    240ms ease-out 100ms both fade,
-    380ms var(--ease-luxe) both vt-rise;
+    220ms ease-out 90ms both fade,
+    360ms var(--ease-luxe) both vt-rise;
+}
+/* Shared element: the catalog photo travels to the product page stage. */
+::view-transition-group(.morph) {
+  animation-duration: 440ms;
+  animation-timing-function: var(--ease-luxe);
+  z-index: 50;
+}
+::view-transition-image-pair(.morph) {
+  animation-name: via-blur;
+}
+@keyframes via-blur {
+  30% {
+    filter: blur(2px);
+  }
 }
 @keyframes vt-rise {
   from {
@@ -470,6 +851,15 @@ html:has(.sheet[open]) {
   to {
     transform: none;
   }
+}
+/* Theme switch: the new theme opens as a circle from the toggle (see theme-toggle.tsx). */
+html.theme-switching::view-transition-old(root),
+html.theme-switching::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.theme-switching header {
+  view-transition-name: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -486,5 +876,63 @@ html:has(.sheet[open]) {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ── Retail layer of the home page: full-bleed hero, shelves, photo tiles ─────────────────── */
+@layer components {
+  /* Darkening at the foot of a photo, so capitals placed on it stay readable (AA on paper). */
+  .scrim-b {
+    background: linear-gradient(to top, rgb(0 0 0 / 0.8), rgb(0 0 0 / 0.2) 45%, transparent 72%);
+  }
+  .scrim-l {
+    background: linear-gradient(to right, rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.3) 45%, transparent 78%);
+  }
+  /* The hero photo settles from a slight push-in (once, on load). */
+  .hero-zoom {
+    animation: hero-zoom 1.8s var(--ease-luxe) both;
+  }
+  /* Horizontal shelf: one card ≈ 3/4 of a phone, 2 on tablet, 3–4 on desktop. */
+  .rail {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 74%;
+    gap: 0.75rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-bottom: 0.25rem;
+  }
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+  .rail > * {
+    scroll-snap-align: start;
+  }
+  @media (min-width: 640px) {
+    .rail {
+      grid-auto-columns: calc((100% - 1rem) / 2.2);
+      gap: 1rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .rail {
+      grid-auto-columns: calc((100% - 2rem) / 3);
+    }
+  }
+  @media (min-width: 1280px) {
+    .rail {
+      grid-auto-columns: calc((100% - 3rem) / 4);
+    }
+  }
+}
+
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.07);
+  }
+  to {
+    transform: none;
   }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input, Select, Textarea } from "@/components/ui/field";
 import { AlertIcon, CheckIcon } from "@/components/ui/icons";
@@ -21,19 +21,31 @@ const TYPES = [
 /** LGPD data-subject request (art. 18). Progressive enhancement: works without JavaScript. */
 export function DataRequestForm() {
   const [state, action, pending] = useActionState(submitDataRequest, initial);
+  const [, startTransition] = useTransition();
   const fe = state.fieldErrors ?? {};
 
   if (state.status === "success") {
     return (
-      <div className="flex items-start gap-3 border border-gold/40 bg-ink-2 p-6" role="status">
+      <div className="flex items-start gap-3 border-y border-gold-deep py-5" role="status">
         <CheckIcon size={20} className="mt-0.5 shrink-0 text-gold" />
-        <p className="text-[1rem] leading-relaxed">{state.message}</p>
+        <p className="text-copy leading-relaxed">{state.message}</p>
       </div>
     );
   }
 
   return (
-    <form action={action} noValidate className="flex flex-col gap-5">
+    <form
+      action={action}
+      noValidate
+      className="flex flex-col gap-5"
+      onSubmit={(event) => {
+        // With JavaScript: submit in a transition instead of React's form action, which resets
+        // the form afterwards and would erase what was typed when the server returns an error.
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        startTransition(() => action(data));
+      }}
+    >
       <Select label="Tipo de solicitação" name="type" defaultValue="" error={fe.type} required>
         <option value="" disabled>
           Selecione
@@ -53,9 +65,9 @@ export function DataRequestForm() {
         <label htmlFor="dr-website">Não preencha</label>
         <input id="dr-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
-      <p className="text-[0.8125rem] leading-relaxed text-mist">{DATA_REQUEST_NOTICE}</p>
+      <p className="text-meta leading-relaxed text-mist">{DATA_REQUEST_NOTICE}</p>
       {state.status === "error" ? (
-        <p className="flex items-start gap-2 text-[0.875rem] text-danger" role="alert">
+        <p className="flex items-start gap-2 text-small text-danger" role="alert">
           <AlertIcon size={16} className="mt-px shrink-0" />
           {state.message}
         </p>

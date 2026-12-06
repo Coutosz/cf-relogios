@@ -74,9 +74,9 @@ export function Sheet({
       }}
     >
       <div className="flex h-full flex-col">
-        <header className="flex items-center justify-between gap-4 border-b border-line px-6 py-4">
+        <header className="flex items-center justify-between gap-4 border-b border-line px-6 py-3.5">
           <div className="flex items-baseline gap-3">
-            <h2 id={titleId} className="font-serif text-[1.375rem] leading-tight">
+            <h2 id={titleId} className="caps-x text-copy leading-tight">
               {title}
             </h2>
             {headerExtra}
@@ -91,7 +91,7 @@ export function Sheet({
           </button>
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
-        {footer ? <footer className="border-t border-line bg-ink-2 px-6 py-5">{footer}</footer> : null}
+        {footer ? <footer className="border-t border-line px-6 py-5">{footer}</footer> : null}
       </div>
     </dialog>
   );

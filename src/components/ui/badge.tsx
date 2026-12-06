@@ -11,12 +11,12 @@ const tones: Record<Tone, string> = {
   danger: "border-danger/60 text-danger",
 };
 
-/** Small uppercase tag with a hairline border. */
+/** Small mono tag with a hairline border (reads like a stamp on a technical sheet). */
 export function Badge({ children, tone = "neutral", className }: { children: ReactNode; tone?: Tone; className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex h-6 items-center gap-1.5 border px-2.5 text-[0.625rem] font-medium uppercase leading-none tracking-[0.16em] whitespace-nowrap",
+        "inline-flex h-6 items-center gap-1.5 border px-2 font-mono text-tag uppercase leading-none tracking-[0.06em] whitespace-nowrap",
         tones[tone],
         className,
       )}

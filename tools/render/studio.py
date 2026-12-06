@@ -10,6 +10,7 @@ Usage (from the repository root):
       --slug ebano --out .render/ebano [--shots front,three_quarter,detail] \
       [--scale 1.0] [--samples 160]
   ... -- --hero --out .render/brand          (home hero: desktop + mobile)
+  ... -- --slug ebano --out .render/ebano-360 --turntable 36   (360° sequence: tt_000.png …)
 
 Outputs PNG files (<shot>.png) that tools/render/render.mjs converts to WebP.
 Modeling units: millimetres inside a root empty scaled to metres.
@@ -42,6 +43,9 @@ def parse_args():
     p.add_argument("--samples", type=int, default=160)
     p.add_argument("--cpu", action="store_true")
     p.add_argument("--light", type=float, default=1.0, help="global light multiplier (look development)")
+    p.add_argument("--turntable", type=int, default=0, help="render an N-frame 360° turntable instead of the stills")
+    p.add_argument("--frames", default="", help="turntable: comma-separated frame indices to render (default: all)")
+    p.add_argument("--resume", action="store_true", help="turntable: skip frames that already exist in --out")
     return p.parse_args(argv)
 
 
@@ -1176,6 +1180,15 @@ def set_shot(scene, cam, root, focus, shot, info):
         look_at(cam, (0.003, 0.0, 0.002))
         cd.dof.use_dof = True
         cd.dof.aperture_fstop = 4.0
+    elif shot == "turntable":
+        # 360° sequence: same studio and lens family, camera pulled back so the widest
+        # silhouette (strap loop seen from the side) fits the 4:5 frame at every angle.
+        # A slightly higher eye line than "front" reads the rotation in depth.
+        cd.lens = 100
+        cam.location = (0.0, -0.50, 0.085)
+        look_at(cam, (0.0, 0.0, -0.006))
+        cd.dof.use_dof = True
+        cd.dof.aperture_fstop = 16
     elif shot == "hero_desktop":
         # Frontal perspective with lens shift: the watch sits in the right third,
         # leaving the left side dark for the headline.
@@ -1206,7 +1219,31 @@ SHOT_SIZE = {
     "detail": (1600, 2000),
     "hero_desktop": (2400, 1200),
     "hero_mobile": (1080, 1440),
+    "turntable": (960, 1200),
 }
+
+
+def render_turntable(scene, cam, root, focus, info, args):
+    """The watch turns on a virtual turntable (world Z axis) under the fixed light rig, so
+    shadows and reflections stay physically consistent from frame to frame. Frame i is
+    rotated by i * 360/N degrees counter-clockwise seen from above: increasing the index
+    moves the dial towards the right of the frame."""
+    n = args.turntable
+    w, h = SHOT_SIZE["turntable"]
+    scene.render.resolution_x = int(w * args.scale)
+    scene.render.resolution_y = int(h * args.scale)
+    scene.render.resolution_percentage = 100
+    set_shot(scene, cam, root, focus, "turntable", info)
+    wanted = [int(x) for x in args.frames.split(",") if x.strip()] if args.frames else range(n)
+    for i in wanted:
+        path = os.path.join(os.path.abspath(args.out), f"tt_{i:03d}.png")
+        if args.resume and os.path.exists(path) and os.path.getsize(path) > 0:
+            continue  # already rendered by an interrupted run
+        root.rotation_euler = (math.radians(90), 0, math.radians(i * 360.0 / n))
+        bpy.context.view_layer.update()
+        scene.render.filepath = path
+        bpy.ops.render.render(write_still=True)
+        print("RENDERED", scene.render.filepath)
 
 
 def main():
@@ -1231,6 +1268,10 @@ def main():
 
     build_studio(scene)
     cam = make_camera(scene)
+
+    if args.turntable:
+        render_turntable(scene, cam, root, focus, info, args)
+        return
 
     shots = ["hero_desktop", "hero_mobile"] if args.hero else [s.strip() for s in args.shots.split(",") if s.strip()]
     for shot in shots:

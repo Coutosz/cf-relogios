@@ -7,7 +7,7 @@ import { cn } from "./cn";
 export function Loader({ size = 28, label = "Carregando", className }: { size?: number; label?: string; className?: string }) {
   return (
     <span role="status" className={cn("inline-flex items-center gap-3", className)}>
-      <svg width={size} height={size} viewBox="-20 -20 40 40" aria-hidden="true" className="shrink-0">
+      <svg width={size} height={size} viewBox="-20 -20 40 40" aria-hidden="true" className="shrink-0 text-mist">
         <circle r="17.5" fill="none" stroke="var(--color-line-strong)" strokeWidth="1" />
         {Array.from({ length: 12 }, (_, i) => {
           const t = (i / 12) * Math.PI * 2;
@@ -18,7 +18,7 @@ export function Loader({ size = 28, label = "Carregando", className }: { size?: 
               y1={-Math.cos(t) * 13.5}
               x2={Math.sin(t) * 16}
               y2={-Math.cos(t) * 16}
-              stroke={i === 0 ? "var(--color-gold)" : "var(--color-mist)"}
+              stroke={i === 0 ? "var(--color-gold)" : "currentColor"}
               strokeWidth={i % 3 === 0 ? 1.4 : 0.8}
             />
           );

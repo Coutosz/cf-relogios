@@ -10,14 +10,17 @@ type PriceProps = {
   pixDiscountBps: number;
   /** Max card installments configured in the store (null = not shown). */
   maxInstallments?: number | null;
+  /** One-line PIX rule built on the server from the store settings (page size only). */
+  pixRule?: string | null;
   size?: "card" | "page";
   className?: string;
 };
 
 /**
  * Price presentation. All values come from the server (cents); this component only formats.
- *  - card: PIX price (gold) + card price, compact.
- *  - page: PIX price, savings in R$, card price and the condition text.
+ * Figures are set in mono with tabular digits so they align like a price list.
+ *  - card: PIX price + card price, compact.
+ *  - page: spec rows (PIX, savings, card) and the PIX rule in one line.
  */
 export function PriceBlock({
   priceCents,
@@ -25,64 +28,71 @@ export function PriceBlock({
   pixEligible,
   pixDiscountBps,
   maxInstallments,
+  pixRule,
   size = "card",
   className,
 }: PriceProps) {
   const hasPix = pixEligible && pixPriceCents < priceCents;
-  const savings = priceCents - pixPriceCents;
   const pct = formatBps(pixDiscountBps);
-
-  if (!hasPix) {
-    return (
-      <div className={cn("tabular", className)}>
-        <p className={cn(size === "page" ? "text-2xl" : "text-[0.9375rem]", "text-ivory")}>{formatBRL(priceCents)}</p>
-        {size === "page" && maxInstallments && maxInstallments > 1 ? (
-          <p className="mt-1 text-sm text-mist">No cartão, em até {maxInstallments}x no checkout do provedor de pagamento.</p>
-        ) : null}
-      </div>
-    );
-  }
+  const installments = maxInstallments && maxInstallments > 1 ? maxInstallments : null;
 
   if (size === "card") {
+    if (!hasPix) {
+      return (
+        <div className={cn("num text-small text-ivory", className)}>
+          <p>{formatBRL(priceCents)}</p>
+        </div>
+      );
+    }
     return (
-      <div className={cn("tabular flex flex-col gap-0.5", className)}>
-        <p className="text-[0.9375rem] text-ivory">
-          <span className="text-gold">{formatBRL(pixPriceCents)}</span>
-          <span className="ml-1.5 text-[0.75rem] text-mist">no PIX</span>
+      <div className={cn("num flex flex-col gap-0.5", className)}>
+        <p className="text-small text-ivory">
+          {formatBRL(pixPriceCents)} <span className="text-tiny uppercase tracking-[0.06em] text-gold">no PIX</span>
         </p>
-        <p className="text-[0.75rem] text-mist">
-          ou {formatBRL(priceCents)} no cartão
-        </p>
+        <p className="text-caption text-mist">{formatBRL(priceCents)} no cartão</p>
       </div>
     );
   }
 
+  const row = "grid grid-cols-[minmax(var(--label-col),max-content)_minmax(0,1fr)] items-baseline gap-x-4 border-b border-line py-3";
   return (
-    <div className={cn("tabular", className)}>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <p className="font-serif text-[2.125rem] leading-none text-gold">{formatBRL(pixPriceCents)}</p>
-        <Badge tone="gold">-{pct} no PIX</Badge>
+    <div className={cn("border-t border-line", className)}>
+      {hasPix ? (
+        <div className={row}>
+          <span className="label text-gold">PIX</span>
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2">
+            <p className="num text-figure-lg leading-none tracking-[-0.03em] text-ivory">{formatBRL(pixPriceCents)}</p>
+            <Badge tone="gold">-{pct}</Badge>
+          </div>
+        </div>
+      ) : null}
+      {hasPix ? (
+        <div className={row}>
+          <span className="label text-mist">Economia</span>
+          <p className="text-small text-mist">
+            <span className="num text-gold">{formatBRL(priceCents - pixPriceCents)}</span> pagando no PIX
+          </p>
+        </div>
+      ) : null}
+      <div className={row}>
+        <span className="label text-mist">{hasPix ? "Cartão" : "Preço"}</span>
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <p className={cn("num leading-none", hasPix ? "text-title-2xs text-ivory" : "text-figure-lg tracking-[-0.03em] text-ivory")}>
+            {formatBRL(priceCents)}
+          </p>
+          {installments ? <span className="text-meta text-mist">em até {installments}x no provedor</span> : null}
+        </div>
       </div>
-      <p className="mt-2 text-[0.9375rem] text-ivory">
-        à vista no PIX · você economiza <strong className="font-medium text-gold">{formatBRL(savings)}</strong>
-      </p>
-      <p className="mt-3 text-[0.9375rem] text-ivory/90">
-        ou <span className="text-ivory">{formatBRL(priceCents)}</span> no cartão
-        {maxInstallments && maxInstallments > 1 ? <span className="text-mist">, em até {maxInstallments}x</span> : null}
-      </p>
-      <p className="mt-3 max-w-md text-[0.8125rem] leading-relaxed text-mist">
-        Desconto de {pct} para pagamento via PIX. O total final, com frete e eventual cupom, é calculado no
-        carrinho e confirmado no checkout.
-      </p>
+      {hasPix && pixRule ? <p className="pt-3 text-meta leading-relaxed text-mist">{pixRule}</p> : null}
     </div>
   );
 }
 
-/** "-10% no PIX" marker used on cards. */
+/** "-10% PIX" marker used on cards. */
 export function PixBadge({ bps, className }: { bps: number; className?: string }) {
   return (
     <Badge tone="gold" className={className}>
-      -{formatBps(bps)} no PIX
+      -{formatBps(bps)} PIX
     </Badge>
   );
 }

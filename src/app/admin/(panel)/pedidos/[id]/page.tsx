@@ -54,7 +54,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
         }
       />
 
-      <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="grid min-w-0 content-start gap-6">
           <Card title="Itens">
             <Table caption="Itens do pedido" head={<tr><Th>Produto</Th><Th>SKU</Th><Th className="text-right">Qtd.</Th><Th className="text-right">Unitário</Th><Th className="text-right">Total</Th></tr>}>
