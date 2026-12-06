@@ -1,7 +1,8 @@
 # CF Relógios — e-commerce premium de relógios
 
 Loja virtual completa para uma relojoaria brasileira (pt-BR, BRL), com identidade visual própria
-— *modern luxury + dark editorial + fotografia cinematográfica* —, checkout com **10% de desconto no PIX**
+— direção *relojoaria técnica*: tipografia larga, dados em fonte mono, modo claro e escuro e fotos 3D
+padronizadas —, checkout com **10% de desconto no PIX**
 calculado e validado no servidor, pagamento hospedado no **Mercado Pago** e painel administrativo protegido.
 
 > **Ambiente de demonstração.** Produtos, preços, fretes e fotos deste repositório são **ilustrativos**:
@@ -28,9 +29,11 @@ calculado e validado no servidor, pagamento hospedado no **Mercado Pago** e pain
   inventário automatizado de rotas e ações. Detalhes em [`docs/seguranca`](docs/seguranca/README.md).
 - **LGPD** — coleta mínima, consentimento explícito na newsletter, canal do titular (`/seus-dados`),
   política de privacidade fiel ao que o código faz, retenção e resposta a incidentes documentadas.
-- **Experiência** — animações em CSS que respeitam `prefers-reduced-motion`, View Transitions, zoom de galeria
-  acessível por teclado, sons sutis sintetizados (desligados por padrão), formulários que funcionam sem
-  JavaScript, acessibilidade AA verificada com axe-core.
+- **Experiência** — vitrine no padrão do grande varejo (hero em tela cheia, prateleira com rolagem, faixa de
+  campanha), modo claro/escuro sem piscar (cookie lido no servidor), giro 360° do relógio, animações em CSS que
+  respeitam `prefers-reduced-motion`, View Transitions, zoom de galeria acessível por teclado, sons sutis
+  sintetizados (desligados por padrão), formulários que funcionam sem JavaScript e acessibilidade AA verificada
+  com axe-core.
 
 ## Tecnologias
 
@@ -38,7 +41,7 @@ calculado e validado no servidor, pagamento hospedado no **Mercado Pago** e pain
 |---|---|
 | Framework | Next.js 16 (App Router, Server Components, Server Actions, `proxy.ts`) + React 19 |
 | Linguagem | TypeScript (strict) |
-| Estilo | Tailwind CSS v4 com tokens próprios · fontes self-hosted (Bodoni Moda + Instrument Sans) |
+| Estilo | Tailwind CSS v4 com tokens próprios (`light-dark()`) · fontes self-hosted: Syncopate (títulos), Archivo (texto), JetBrains Mono (preços e referências) |
 | Dados | PostgreSQL via Drizzle ORM · PGlite (Postgres embutido) no desenvolvimento |
 | Validação | Zod (compartilhado entre cliente e servidor) |
 | Pagamentos | Mercado Pago Checkout Pro (REST) + dublê de testes local |
@@ -87,7 +90,7 @@ onde é possível aprovar, recusar ou deixar o pagamento pendente.
 npm run typecheck   # TypeScript
 npm run lint        # ESLint
 npm test            # Vitest
-npm run test:e2e    # Playwright (sobe um build de produção com banco próprio)
+npm run test:e2e    # Playwright (sobe `next dev` na porta 3210 com banco próprio, apagado a cada execução)
 ```
 
 ## Variáveis de ambiente

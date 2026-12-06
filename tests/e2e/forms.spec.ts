@@ -64,12 +64,9 @@ test.describe("LGPD e newsletter", () => {
   });
 });
 
-// D5 (open): the store forms post with <form action={…}> and React 19 resets uncontrolled fields after
-// every action, so a server-side validation error wipes what the person typed. Expected to fail until
-// fixed; Playwright reports "expected to fail, but passed" once it is, so remove the annotation then.
+// D5 (fixed): React 19 resets uncontrolled fields after every <form action={…}>, so the store forms
+// send the typed values back with the validation errors and refill the fields. These keep it fixed.
 test.describe("D5: dados digitados continuam no formulário depois de um erro", () => {
-  test.fail(true, "D5 aberto: formulários da loja são limpos depois de um erro do servidor");
-
   test("solicitação de titular mantém nome, e-mail e tipo", async ({ page }) => {
     const form = dataRequestPage(page);
     await form.goto();
