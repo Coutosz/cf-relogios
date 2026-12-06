@@ -9,7 +9,19 @@ calculado e validado no servidor, pagamento hospedado no **Mercado Pago** e pain
 > as imagens são renders 3D originais (sem marcas de terceiros) e os dados da empresa aparecem como
 > `PREENCHER` até serem fornecidos. Nada foi inventado como se fosse real.
 
-<!-- screenshots -->
+<p align="center">
+  <img src="docs/img/home-escuro.webp" alt="Página inicial no modo escuro: o relógio Ébano em tela cheia, com preço no PIX e no cartão" width="100%">
+</p>
+
+| Catálogo · modo claro | Produto · modo escuro |
+|---|---|
+| ![Catálogo no modo claro, com filtros de coleção e preço](docs/img/catalogo-claro.webp) | ![Página do relógio Ébano com fotos, giro 360° e preços](docs/img/produto-escuro.webp) |
+
+<p align="center">
+  <img src="docs/img/celular-home.webp" alt="Página inicial no celular" width="260">
+  &nbsp;
+  <img src="docs/img/celular-produto.webp" alt="Página de produto no celular, modo claro" width="260">
+</p>
 
 ## Destaques
 
