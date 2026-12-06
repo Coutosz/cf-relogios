@@ -77,6 +77,7 @@ ou um `route.ts` novo — revise-o e atualize a lista.
 | `src/server/checkout/actions.ts` (`placeOrder`, `getPaymentAvailability`) | Zod, limite por IP, recálculo no servidor |
 | `src/server/lgpd/actions.ts` (`subscribeNewsletter`, `submitDataRequest`) | Zod, consentimento explícito, honeypot, limite por IP |
 | `src/server/payments/fake-actions.ts` | Só fora de produção, token do pedido, limite por IP |
+| `src/server/affiliate/actions.ts` (`askAssistant`) | Desligada sem `AFFILIATE_ASSISTANT=true` e as chaves; texto ≤ 300 caracteres, nunca guardado nem registrado; limite por IP (6/10 min) e por dia na loja; saída da IA em JSON validado; só links `https` da Shopee e fotos dos servidores de imagem dela ([`docs/afiliados.md`](../afiliados.md)) |
 | `src/server/admin/auth-actions.ts` | Limite por IP e por e-mail, argon2id |
 | `src/server/admin/*-actions.ts` (demais) | `requireAdmin()` / `requireOwner()` antes de qualquer leitura de dados |
 | `POST /api/admin/products/{id}/images` | `Origin` = `SITE_URL`, `requireAdmin()`, só multipart, corpo ≤ 5 MB + margem |
@@ -155,6 +156,7 @@ Marque cada item antes de vender de verdade. Nenhum item é feito automaticament
 | R10 | Limite de corpo de 6 MB valia para **todas** as server actions (por causa do upload do painel) | **Resolvido (SEC-14):** upload em route handler com `requireAdmin()`, `Origin` e limite próprio; server actions de volta ao padrão de 1 MB |
 | R11 | Mercado Pago em sandbox em produção marcaria pedidos como pagos sem dinheiro real | Checklist: `MERCADOPAGO_SANDBOX=false` e credenciais de produção; o painel mostra “modo de teste” em Configurações |
 | R12 | `npm audit` (só desenvolvimento): `esbuild ≤ 0.24.2` via `drizzle-kit → @esbuild-kit/core-utils`. A falha é no servidor de desenvolvimento do esbuild (`serve`), que esse pacote não usa (só `transform`) | Adicionar em `package.json`: `"overrides": { "@esbuild-kit/core-utils": { "esbuild": "^0.25.0" } }`, rodar `npm install` e conferir `npx drizzle-kit generate` |
+| R13 | Busca na Shopee (quando ligada): muitos IPs diferentes podem gastar créditos da IA | Limite diário da loja (`AFFILIATE_ASSISTANT_DAILY_LIMIT`, em memória por instância) + 6 buscas/10 min por IP; definir também um limite de gasto no Console da Anthropic ([`docs/afiliados.md`](../afiliados.md)) |
 
 ## 5. Como verificar
 

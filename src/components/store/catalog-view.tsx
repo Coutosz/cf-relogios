@@ -25,12 +25,23 @@ type CatalogViewProps = {
   header: ReactNode;
   /** Page size used by the query (keeps the card numbering continuous across pages). */
   pageSize?: number;
+  /** Rendered under "Nenhum relógio encontrado" (the Shopee assistant, when it is on). */
+  emptyExtra?: ReactNode;
 };
 
 const floating = "border border-line-strong bg-ink-2 shadow-[0_28px_60px_-30px_rgb(0_0_0/0.55)]";
 const pad = (n: number) => String(n).padStart(2, "0");
 
-export function CatalogView({ basePath, params, result, categories, fixedCategory, header, pageSize = 12 }: CatalogViewProps) {
+export function CatalogView({
+  basePath,
+  params,
+  result,
+  categories,
+  fixedCategory,
+  header,
+  pageSize = 12,
+  emptyExtra,
+}: CatalogViewProps) {
   const href = (patch: Partial<CatalogParams>) => catalogHref(basePath, params, patch);
   const showCategories = !fixedCategory && categories.length > 0;
   const activeCount = activeFilterCount(params, showCategories);
@@ -172,7 +183,10 @@ export function CatalogView({ basePath, params, result, categories, fixedCategor
                   startIndex={(result.page - 1) * pageSize}
                 />
               ) : (
-                <EmptyState basePath={basePath} hasFilters={activeCount > 0 || Boolean(params.q)} />
+                <>
+                  <EmptyState basePath={basePath} hasFilters={activeCount > 0 || Boolean(params.q)} />
+                  {emptyExtra}
+                </>
               )}
             </div>
           </ViewTransition>

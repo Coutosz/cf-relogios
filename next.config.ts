@@ -34,6 +34,13 @@ const nextConfig: NextConfig = {
     // and the zoomed product photo 90. Keep in sync with every `quality` prop (tests/unit/config).
     qualities: [75, 82, 90],
     localPatterns: [{ pathname: "/products/**" }, { pathname: "/brand/**" }, { pathname: "/media/**" }],
+    // Shopee product photos in the "procura na Shopee" assistant, served through our own origin
+    // (no CSP change, and the shopper's browser never calls Shopee's CDN). Keep in sync with
+    // isShopeeImageHost() in src/server/affiliate/shopee.ts.
+    remotePatterns: [
+      { protocol: "https", hostname: "**.susercontent.com" },
+      { protocol: "https", hostname: "cf.shopee.com.br" },
+    ],
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

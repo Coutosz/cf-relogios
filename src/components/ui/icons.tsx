@@ -60,6 +60,12 @@ export const ArrowRightIcon = (p: IconProps) => (
     <path d="M4 12h15M14 7l5 5-5 5" />
   </Icon>
 );
+/** Leaves the site (opens another store in a new tab). */
+export const ArrowUpRightIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M7 17 17 7M9 7h8v8" />
+  </Icon>
+);
 export const ArrowLeftIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M20 12H5M10 7l-5 5 5 5" />

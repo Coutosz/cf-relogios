@@ -36,6 +36,8 @@ const SERVER_ACTION_FILES = [
   "src/server/lgpd/actions.ts",
   "src/server/payments/fake-actions.ts",
   "src/server/admin/auth-actions.ts",
+  // Off unless configured; rate limited per IP and per day; output only from Shopee's validated data
+  "src/server/affiliate/actions.ts",
   // Admin (requireAdmin / requireOwner first)
   "src/server/admin/category-actions.ts",
   "src/server/admin/coupon-actions.ts",

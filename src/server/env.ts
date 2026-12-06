@@ -39,6 +39,21 @@ const schema = z.object({
    * a single reverse proxy (Vercel, Render, nginx); 2 = e.g. Cloudflare in front of one of those.
    */
   TRUSTED_PROXY_HOPS: z.coerce.number().int().min(1).max(5).default(1),
+  /**
+   * "Não achou? A gente procura na Shopee." Off unless "true" AND the keys below are set
+   * (docs/afiliados.md). ANTHROPIC_API_KEY is read by the Anthropic SDK itself.
+   */
+  AFFILIATE_ASSISTANT: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+  ANTHROPIC_API_KEY: z.string().optional(),
+  SHOPEE_AFFILIATE_APP_ID: z.string().optional(),
+  SHOPEE_AFFILIATE_SECRET: z.string().optional(),
+  /** Only if Shopee gives you another GraphQL address (default: the Brazilian endpoint). */
+  SHOPEE_AFFILIATE_ENDPOINT: z.union([z.url(), z.literal("")]).optional(),
+  /** Searches per day for the whole store (protects the AI bill). */
+  AFFILIATE_ASSISTANT_DAILY_LIMIT: z.coerce.number().int().min(1).max(10_000).default(200),
 });
 
 export type Env = z.infer<typeof schema>;

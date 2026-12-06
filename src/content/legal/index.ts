@@ -47,7 +47,7 @@ export type LegalSlug = (typeof LEGAL_SLUGS)[number];
 /* Shared pieces                                                       */
 /* ------------------------------------------------------------------ */
 
-const UPDATED_AT = "2026-12-05";
+const UPDATED_AT = "2026-12-06";
 const brand = store.brandName;
 const labels = supplierLabels();
 const isPf = store.supplier.type === "pf";
@@ -151,7 +151,7 @@ const privacy: LegalDoc = {
           "Contrato (art. 7º, V): pedido, pagamento, entrega e atendimento.",
           "Obrigação legal (art. 7º, II): guarda dos registros de venda exigidos por lei e resposta a pedidos de titulares.",
           "Exercício de direitos (art. 7º, VI): histórico de pedidos para eventual defesa em processo administrativo ou judicial.",
-          "Legítimo interesse (art. 7º, IX): segurança da loja e prevenção de fraude, como o limite de tentativas e a conferência dos pagamentos.",
+          "Legítimo interesse (art. 7º, IX): segurança da loja e prevenção de fraude, como o limite de tentativas e a conferência dos pagamentos; e a busca na Shopee, que só acontece quando você pede.",
           "Consentimento (art. 7º, I): newsletter. Você pode revogar quando quiser, sem custo.",
         ),
       ],
@@ -164,6 +164,7 @@ const privacy: LegalDoc = {
           "Mercado Pago, que processa os pagamentos: recebe o número e o valor do pedido. Não enviamos CPF, endereço nem telefone. Os dados de pagamento você informa direto a ele, que os trata pela política de privacidade dele.",
           "Correios ou transportadora: nome, endereço, telefone e CPF do destinatário, para a etiqueta e a declaração de conteúdo.",
           "Hospedagem e banco de dados: só para manter a loja no ar.",
+          "Anthropic (inteligência artificial) e Shopee, só se você usar a busca “A gente procura na Shopee”: a Anthropic recebe o texto que você digitar, para entender o pedido, e a Shopee recebe só as palavras de busca. Não guardamos esse texto. Não escreva dados pessoais nele.",
           "Contador ou assessoria, quando necessário para obrigações legais.",
           "Autoridades públicas, quando houver obrigação legal ou ordem judicial.",
         ),
@@ -176,7 +177,8 @@ const privacy: LegalDoc = {
       blocks: [
         p(
           "Alguns prestadores, como hospedagem e pagamento, podem guardar dados em servidores fora do Brasil. " +
-            "Nesse caso, a transferência segue as regras do art. 33 da LGPD.",
+            "A Anthropic processa o texto da busca na Shopee fora do Brasil, como nos Estados Unidos. " +
+            "Nesses casos, a transferência segue as regras do art. 33 da LGPD.",
         ),
         note("PREENCHER: onde os dados ficam guardados (região do provedor de hospedagem e do banco de dados)."),
       ],
@@ -228,6 +230,7 @@ const privacy: LegalDoc = {
           "Para apagar tudo isso, limpe os dados do site no seu navegador.",
           "O painel administrativo usa um cookie de sessão necessário, só para quem administra a loja. Clientes não recebem esse cookie.",
           "No pagamento, o site do Mercado Pago usa os próprios cookies, pela política dele.",
+          `Se você abrir um link da Shopee, o site dela usa os próprios cookies, inclusive para registrar que a visita veio da ${brand} (link de afiliado).`,
         ),
       ],
     },

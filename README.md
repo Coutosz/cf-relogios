@@ -39,6 +39,10 @@ calculado e validado no servidor, pagamento hospedado no **Mercado Pago** e pain
 - **Segurança** — CSP com nonce por requisição, cabeçalhos de segurança, sessões com token aleatório guardado
   só como hash, Argon2id, limites de tentativas, validação com Zod em toda entrada, uploads re-encodados,
   inventário automatizado de rotas e ações. Detalhes em [`docs/seguranca`](docs/seguranca/README.md).
+- **Busca na Shopee com IA (opcional)** — quando o catálogo não tem o relógio, o Claude interpreta o pedido,
+  a loja consulta a API oficial de afiliados da Shopee e mostra opções com link de afiliado e aviso claro de
+  quem vende (CDC). A IA só escolhe entre dados reais da Shopee; nada é inventado. Detalhes em
+  [`docs/afiliados.md`](docs/afiliados.md).
 - **LGPD** — coleta mínima, consentimento explícito na newsletter, canal do titular (`/seus-dados`),
   política de privacidade fiel ao que o código faz, retenção e resposta a incidentes documentadas.
 - **Experiência** — vitrine no padrão do grande varejo (hero em tela cheia, prateleira com rolagem, faixa de
@@ -57,6 +61,7 @@ calculado e validado no servidor, pagamento hospedado no **Mercado Pago** e pain
 | Dados | PostgreSQL via Drizzle ORM · PGlite (Postgres embutido) no desenvolvimento |
 | Validação | Zod (compartilhado entre cliente e servidor) |
 | Pagamentos | Mercado Pago Checkout Pro (REST) + dublê de testes local |
+| IA | Claude (SDK oficial da Anthropic, saída estruturada) + Shopee Affiliate Open API |
 | Imagens | sharp (uploads) · Blender (renders ilustrativos, pipeline em `tools/render`) |
 | Testes | Vitest (unitários e integração com banco em memória) · Playwright (ponta a ponta) |
 
@@ -71,7 +76,7 @@ src/
   config/store.ts     identificação do fornecedor (PREENCHER)
   content/legal/      textos legais
   lib/                código puro compartilhado (preços, dinheiro, CPF/CEP, carrinho, schemas)
-  server/             código exclusivo do servidor (db, auth, catálogo, carrinho, checkout, pagamentos, admin)
+  server/             código exclusivo do servidor (db, auth, catálogo, carrinho, checkout, pagamentos, admin, afiliados)
   proxy.ts            CSP com nonce + proteção otimista do /admin
 drizzle/              migrações SQL
 scripts/              migrate · seed · create-admin
@@ -120,6 +125,7 @@ Veja [`.env.example`](.env.example) — nenhum valor real fica no repositório.
 | `UPLOAD_DIR` | Pasta das imagens enviadas pelo painel |
 | `TRUSTED_PROXY_HOPS` | Quantos proxies seus ficam na frente da aplicação (limites por IP) |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | Opcional: cria o primeiro admin no seed |
+| `AFFILIATE_ASSISTANT`, `ANTHROPIC_API_KEY`, `SHOPEE_AFFILIATE_APP_ID`, `SHOPEE_AFFILIATE_SECRET`, `AFFILIATE_ASSISTANT_DAILY_LIMIT` | Opcional: busca na Shopee com link de afiliado ([`docs/afiliados.md`](docs/afiliados.md)) |
 
 ## Publicação
 
