@@ -68,7 +68,7 @@ export function NewsletterForm({ className, tone = "default" }: { className?: st
             aria-describedby={emailErr ? `${id}-email-err` : undefined}
             className={cn(
               "w-full min-w-0 flex-1 bg-transparent py-3 text-ivory placeholder:text-mist/60 focus:outline-none",
-              tone === "feature" ? "font-display text-title [font-stretch:var(--heading-stretch)]" : "text-copy",
+              tone === "feature" ? "text-title font-medium tracking-[-0.01em]" : "text-copy",
             )}
           />
           <Button

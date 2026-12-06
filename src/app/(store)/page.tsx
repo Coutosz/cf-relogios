@@ -81,7 +81,7 @@ export default async function HomePage() {
           <p className="hidden text-right lg:col-span-3 lg:block">Fig. 01</p>
         </div>
 
-        <h1 id="hero-title" className="display-xl hero-word pt-5 pb-4 text-ivory sm:pt-7 sm:pb-6">
+        <h1 id="hero-title" className="display-xl hero-word pt-3 pb-2 text-ivory sm:pt-4 sm:pb-3">
           <span className="enter-mask">
             <span className="enter-type">Relógios</span>
           </span>
@@ -119,7 +119,7 @@ export default async function HomePage() {
                       <span>Fig. 01</span>
                       {heroRef ? <span>Ref. {heroRef}</span> : null}
                     </span>
-                    <span className="title-x mt-2 flex items-center justify-between text-title-md">
+                    <span className="title-x mt-2 flex items-center justify-between text-name-md">
                       {hero.name}
                       <ArrowRightIcon size={18} className="text-paper/60 transition-transform duration-[280ms] ease-precise group-hover:translate-x-1 group-hover:text-brass" />
                     </span>

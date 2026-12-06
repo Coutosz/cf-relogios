@@ -39,25 +39,37 @@
   --font-display: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-body-face, var(--font-display-face)), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-body); /* Tailwind's default family = body */
-  --font-serif: var(--font-display); /* legado (admin) */
+  --font-serif: var(--font-body); /* legado (admin): títulos do painel na face de texto */
   --font-mono: var(--font-mono-face), ui-monospace, "SFMono-Regular", Menlo, monospace;
 
-  /* Scale: fluid with clamp(); tracking tightens as size grows. */
+  /* Display scale (display face, always capitals): fluid with clamp(), sized so the longest
+     single word of the catalogue and of the page titles ("MINIMALISTAS", "DEVOLUÇÕES",
+     "ENCONTRADA" ≈ 10 em in Syncopate Bold) fits a 375 px screen. Retune with the face. */
   --text-micro: 0.6875rem; /* 11 px · mono, caixa-alta */
   --text-micro--line-height: 1.3;
   --text-micro--letter-spacing: 0.08em;
-  --text-display-sm: clamp(1.25rem, 1.08rem + 0.7vw, 1.625rem); /* 20 → 26 */
-  --text-display-sm--line-height: 1.1;
-  --text-display-sm--letter-spacing: -0.012em;
-  --text-display-md: clamp(1.75rem, 1.3rem + 1.9vw, 3rem); /* 28 → 48 */
-  --text-display-md--line-height: 1;
-  --text-display-md--letter-spacing: -0.022em;
-  --text-display-lg: clamp(2.25rem, 1.45rem + 3.4vw, 4.5rem); /* 36 → 72 */
-  --text-display-lg--line-height: 0.94;
-  --text-display-lg--letter-spacing: -0.03em;
-  --text-display-xl: clamp(3rem, 0.9rem + 8.6vw, 9.5rem); /* 48 → 152 */
+  --text-display-sm: clamp(1rem, 0.9rem + 0.45vw, 1.375rem); /* 16 → 22 */
+  --text-display-sm--line-height: 1.15;
+  --text-display-sm--letter-spacing: 0.06em;
+  --text-display-md: clamp(1.375rem, 1.1rem + 1.1vw, 2.25rem); /* 22 → 36 */
+  --text-display-md--line-height: 1.12;
+  --text-display-md--letter-spacing: 0.04em;
+  --text-display-lg: clamp(1.625rem, 1.2rem + 1.8vw, 3rem); /* 26 → 48 */
+  --text-display-lg--line-height: 1.08;
+  --text-display-lg--letter-spacing: 0.03em;
+  --text-display-xl: clamp(2.5rem, 0.9rem + 6.5vw, 7rem); /* 40 → 112 (the hero sizes itself) */
   --text-display-xl--line-height: 0.86;
-  --text-display-xl--letter-spacing: -0.04em;
+  --text-display-xl--letter-spacing: 0.01em;
+
+  /* Product-name sizes (.title-x), named by the height of the capitals they show. Product names
+     keep their catalogue spelling in the DOM (tests and assistive tech read it as written) and
+     are drawn as uniform capitals with synthesized small caps, which the browser draws at ~70 %;
+     --name-scale compensates (1 for a face drawn without small caps). */
+  --text-name-xs: calc(0.875rem * var(--name-scale)); /* as 14 px capitals · linhas de pedido */
+  --text-name-sm: calc(1rem * var(--name-scale)); /* 16 */
+  --text-name: calc(1.125rem * var(--name-scale)); /* 18 · card, sacola */
+  --text-name-md: calc(1.25rem * var(--name-scale)); /* 20 */
+  --text-name-lg: calc(clamp(1.625rem, 1.25rem + 1.6vw, 2.75rem) * var(--name-scale)); /* 26 → 44 · página do produto */
 
   /* Interface / reading sizes (font-size only: line-height and tracking stay with the element). */
   --text-2xs: 0.625rem; /* 10 */
@@ -85,7 +97,7 @@
 
   --tracking-micro: 0.08em;
   --tracking-label: 0.06em;
-  --tracking-display: -0.022em;
+  --tracking-display: -0.012em; /* headings in the body face */
 
   /* ── Motion ────────────────────────────────────────────────── */
   --ease-luxe: cubic-bezier(0.16, 1, 0.3, 1); /* chegada longa e suave */
@@ -110,17 +122,29 @@
 
   /* ── Typeface metrics ──────────────────────────────────────────
      The only values tuned to the current faces (see src/app/fonts.ts). Retune them together
-     when a face changes; components never hard-code width, weight or tracking of a face. */
-  --display-stretch: 125%; /* width of display type (100% if the face has no width axis) */
-  --display-weight: 560; /* titles and names */
-  --display-weight-strong: 600; /* the hero word */
-  --display-tracking-caps: -0.008em; /* titles in capitals */
-  --display-tracking-title: -0.018em; /* names in mixed case */
-  --heading-stretch: 118%; /* default h1–h3 */
-  --heading-weight: 500;
-  --ui-stretch: 112%; /* buttons, navigation */
-  --hero-fit: 6.45; /* advance width of the hero word in em (corrected at runtime if off) */
-  --mono-weight: 450; /* micro-labels (.eyebrow, .label) */
+     when a face changes; components never hard-code width, weight or tracking of a face.
+     Display face: Syncopate 400/700 · body: Archivo (normal width) · mono: JetBrains Mono. */
+  --display-stretch: 100%; /* width axis of the display face, if it has one */
+  --display-weight: 700; /* titles and product names */
+  --display-weight-strong: 700; /* the hero word */
+  --display-tracking-caps: 0.06em; /* short titles in capitals */
+  --display-tracking-title: 0.042em; /* product names (≈ 0.06em of the drawn capitals) */
+  --name-caps: all-small-caps; /* product names: uniform capitals, text unchanged */
+  --name-scale: 1.43; /* 1 / 0.7, the size of synthesized small caps */
+  --display-leading: 1.1;
+  --hero-tracking: 0.01em;
+  --hero-leading: 1; /* room above the capitals for the accent of the Ó */
+  --hero-fit: 6.97; /* advance width of "RELÓGIOS" in em, tracking included (re-measured at runtime) */
+  --kicker-size: 0.6875rem; /* 11 px · navigation (display face) */
+  --kicker-weight: 700;
+  --kicker-tracking: 0.16em;
+  --label-size: 0.625rem; /* 10 px · field and table labels (display face) */
+  --label-weight: 700;
+  --label-tracking: 0.14em;
+  --label-col: 7rem; /* minimum width of the label column in fact tables (grows if needed) */
+  --heading-weight: 600; /* h1–h3 without a display class: body face (admin, long headings) */
+  --ui-stretch: 100%; /* buttons */
+  --mono-weight: 450; /* micro-labels (.eyebrow) */
   /* Film grain, rasterised once by the browser from an SVG filter (data: URI, allowed by the CSP). */
   --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 0.96  0 0 0 0 0.9  0 0 0 0.05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
@@ -192,11 +216,12 @@
     border-radius: 0;
   }
 
+  /* Plain headings use the body face: the display face is opt-in (.caps-x, .title-x,
+     .display-xl) because it only suits a few words. */
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
-    font-stretch: var(--heading-stretch);
+    font-family: var(--font-body);
     font-weight: var(--heading-weight);
     letter-spacing: var(--tracking-display);
     text-wrap: balance;
@@ -228,33 +253,38 @@
     letter-spacing: var(--text-display-xl--letter-spacing);
     text-transform: uppercase;
   }
-  /* Model names and short titles: expanded capitals. */
+  /* Short titles (up to ~5 words): display face, capitals. Long headings stay in the body face. */
   .caps-x {
     font-family: var(--font-display);
     font-stretch: var(--display-stretch);
     font-weight: var(--display-weight);
     text-transform: uppercase;
     letter-spacing: var(--display-tracking-caps);
+    line-height: var(--display-leading);
   }
-  /* Product names: expanded, mixed case (proper nouns keep their accents and capitals). */
+  /* Product names: display face. No text-transform (the text must stay as written in the
+     catalogue); Syncopate's own lowercase mixes small-cap and round forms, so every letter is
+     drawn as a synthesized small capital (uniform capitals). Size with the text-name-* tokens. */
   .title-x {
     font-family: var(--font-display);
     font-stretch: var(--display-stretch);
     font-weight: var(--display-weight);
+    font-variant-caps: var(--name-caps);
+    font-synthesis-small-caps: auto;
     letter-spacing: var(--display-tracking-title);
-    line-height: 1.02;
+    line-height: calc(var(--display-leading) / var(--name-scale));
   }
   /* The hero word fills the sheet's width exactly: the parent declares
      `container-type: inline-size`; --fit (default --hero-fit) is the word's advance width in em,
      re-measured by <FitWord> once the face has loaded. */
   .hero-word {
     font-size: calc(100cqi / var(--fit, var(--hero-fit)));
-    line-height: 0.8;
-    letter-spacing: -0.035em;
+    line-height: var(--hero-leading);
+    letter-spacing: var(--hero-tracking);
     white-space: nowrap;
     overflow-x: clip;
   }
-  /* Width of the display face for titles / for interface type (buttons, navigation). */
+  /* Width axis of the display face / of interface type (no-ops for faces without one). */
   .stretch-display {
     font-stretch: var(--display-stretch);
   }
@@ -262,7 +292,17 @@
     font-stretch: var(--ui-stretch);
   }
 
-  /* Technical micro-label (mono, caps). */
+  /* Navigation and short kickers: display face, small and widely spaced. */
+  .kicker {
+    font-family: var(--font-display);
+    font-size: var(--kicker-size);
+    font-weight: var(--kicker-weight);
+    letter-spacing: var(--kicker-tracking);
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+
+  /* Technical micro-label (mono, caps): section numbers, references, notes. */
   .eyebrow {
     font-family: var(--font-mono);
     font-size: var(--text-micro);
@@ -272,14 +312,14 @@
     font-weight: var(--mono-weight);
   }
 
-  /* Field / filter label (mono, caps, a touch larger). */
+  /* Short label (a few words): fields, filters, fact tables, small actions. Display face. */
   .label {
-    font-family: var(--font-mono);
-    font-size: 0.71875rem;
-    line-height: 1.35;
-    letter-spacing: var(--tracking-label);
+    font-family: var(--font-display);
+    font-size: var(--label-size);
+    line-height: 1.4;
+    letter-spacing: var(--label-tracking);
     text-transform: uppercase;
-    font-weight: var(--mono-weight);
+    font-weight: var(--label-weight);
   }
 
   /* Numbers that line up (prices, quantities, the clock). */

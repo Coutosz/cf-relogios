@@ -72,7 +72,7 @@ export default function SupportPage() {
                   <span aria-hidden="true" className="num text-caption text-gold">
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <span className="title-x text-title-2xs text-ivory transition-colors group-hover:text-gold sm:text-title-sm">
+                  <span className="caps-x text-copy text-ivory transition-colors group-hover:text-gold sm:text-title-2xs">
                     {t.title}
                   </span>
                   <span className="col-start-2 row-start-2 mt-1 text-small text-mist sm:col-start-3 sm:row-start-1 sm:mt-0">

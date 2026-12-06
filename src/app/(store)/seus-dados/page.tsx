@@ -66,14 +66,14 @@ export default function DataRightsPage() {
               <Label index="02">Encarregado pelos dados</Label>
             </h2>
             <dl className="mt-5 border-t border-line text-body">
-              <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 border-b border-line py-3">
-                <dt className="eyebrow pt-0.5 text-mist">Nome</dt>
+              <div className="grid grid-cols-[minmax(var(--label-col),max-content)_minmax(0,1fr)] gap-3 border-b border-line py-3">
+                <dt className="label pt-0.5 text-mist">Nome</dt>
                 <dd>
                   <Filled value={store.dpo.name} />
                 </dd>
               </div>
-              <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 border-b border-line py-3">
-                <dt className="eyebrow pt-0.5 text-mist">E-mail</dt>
+              <div className="grid grid-cols-[minmax(var(--label-col),max-content)_minmax(0,1fr)] gap-3 border-b border-line py-3">
+                <dt className="label pt-0.5 text-mist">E-mail</dt>
                 <dd>
                   <Filled value={store.dpo.email} />
                 </dd>

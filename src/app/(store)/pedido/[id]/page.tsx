@@ -65,8 +65,8 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/pe
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[7rem_minmax(0,1fr)] gap-3 border-b border-line py-3">
-      <dt className="eyebrow pt-0.5 text-mist">{label}</dt>
+    <div className="grid grid-cols-[minmax(var(--label-col),max-content)_minmax(0,1fr)] gap-3 border-b border-line py-3">
+      <dt className="label pt-0.5 text-mist">{label}</dt>
       <dd className="min-w-0">{children}</dd>
     </div>
   );
@@ -177,11 +177,11 @@ function OrderView({ order }: { order: PublicOrder }) {
               </div>
               <div className="min-w-0 flex-1">
                 {item.slug ? (
-                  <Link href={`/relogios/${item.slug}`} className="title-x text-body hover:text-gold">
+                  <Link href={`/relogios/${item.slug}`} className="title-x text-name-xs hover:text-gold">
                     {item.name}
                   </Link>
                 ) : (
-                  <p className="title-x text-body">{item.name}</p>
+                  <p className="title-x text-name-xs">{item.name}</p>
                 )}
                 <p className="num text-caption text-mist">
                   {item.variantName && item.variantName.toLowerCase() !== "padrão" ? `${item.variantName} · ` : ""}

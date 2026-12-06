@@ -143,8 +143,8 @@ export function LegalDocument({ slug }: { slug: LegalSlug }) {
           />
           <dl className="enter-fade grid self-end border-t border-line text-meta lg:col-span-3 lg:col-start-10">
             {facts.map(([label, value]) => (
-              <div key={label} className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 border-b border-line py-2.5">
-                <dt className="eyebrow pt-0.5 text-mist">{label}</dt>
+              <div key={label} className="grid grid-cols-[minmax(var(--label-col),max-content)_minmax(0,1fr)] gap-3 border-b border-line py-2.5">
+                <dt className="label pt-0.5 text-mist">{label}</dt>
                 <dd className="num text-ivory">{value}</dd>
               </div>
             ))}
@@ -197,7 +197,7 @@ export function LegalDocument({ slug }: { slug: LegalSlug }) {
                   {pad(i + 1)}
                 </span>
                 <div className="min-w-0">
-                  <h2 id={`${s.id}-h`} className="title-x mt-2 text-title-sm text-ivory sm:text-title md:mt-0">
+                  <h2 id={`${s.id}-h`} className="mt-2 text-title-sm leading-snug text-ivory sm:text-title md:mt-0">
                     {s.heading}
                   </h2>
                   <div className="prose-cf mt-4 max-w-[var(--container-prose)]">

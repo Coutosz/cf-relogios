@@ -143,7 +143,9 @@ function StockLine({ stock }: { stock: number }) {
   return (
     <p className="label flex items-center gap-2 text-ivory/90">
       <span aria-hidden="true" className="h-1.5 w-1.5 bg-success" />
-      Em estoque · {String(stock).padStart(2, "0")} {stock === 1 ? "unidade" : "unidades"}
+      <span>
+        Em estoque · <span className="num">{String(stock).padStart(2, "0")}</span> {stock === 1 ? "unidade" : "unidades"}
+      </span>
     </p>
   );
 }

@@ -54,7 +54,7 @@ export function PriceBlock({
     );
   }
 
-  const row = "grid grid-cols-[5.5rem_minmax(0,1fr)] items-baseline gap-x-4 border-b border-line py-3";
+  const row = "grid grid-cols-[minmax(var(--label-col),max-content)_minmax(0,1fr)] items-baseline gap-x-4 border-b border-line py-3";
   return (
     <div className={cn("border-t border-line", className)}>
       {hasPix ? (

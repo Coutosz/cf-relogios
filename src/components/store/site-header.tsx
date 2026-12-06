@@ -27,7 +27,7 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-const navText = "text-label font-medium uppercase tracking-[0.08em] stretch-ui";
+const navText = "kicker";
 
 export function SiteHeader({ categories }: { categories: Category[] }) {
   const pathname = usePathname();
@@ -52,7 +52,7 @@ export function SiteHeader({ categories }: { categories: Category[] }) {
           </IconButton>
           <Link href="/" aria-label="CF Relógios — início" className="group flex items-center gap-2.5 py-2">
             <Monogram decorative cut="small" className="h-7 w-7 shrink-0 text-ivory" />
-            <Wordmark decorative className="h-[0.78rem] w-auto text-ivory transition-opacity group-hover:opacity-80 sm:h-[0.85rem]" />
+            <Wordmark decorative className="h-[0.8rem] w-auto text-ivory transition-opacity group-hover:opacity-80 sm:h-[0.92rem]" />
           </Link>
         </div>
 
@@ -152,7 +152,7 @@ function SearchPanel({ open, onClose, categories }: { open: boolean; onClose: ()
             enterKeyHint="search"
             maxLength={80}
             placeholder="Nome ou estilo"
-            className="w-full min-w-0 bg-transparent font-display text-title font-medium leading-tight tracking-[-0.02em] text-ivory [font-stretch:var(--heading-stretch)] placeholder:text-mist/70 focus:outline-none sm:text-headline"
+            className="w-full min-w-0 bg-transparent text-title font-medium leading-tight tracking-[-0.02em] text-ivory placeholder:text-mist/70 focus:outline-none sm:text-headline"
           />
           <button type="submit" className="label mb-2 inline-flex items-center gap-2 text-ivory hover:text-gold">
             Buscar <ArrowRightIcon size={16} />

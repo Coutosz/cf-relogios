@@ -236,10 +236,16 @@ export function CheckoutForm({ paymentAvailable, sandbox }: Props) {
         {/* Mobile: the order summary stays one tap away at the top. */}
         <details className="group/sum mb-4 border-y border-line-strong lg:hidden">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 [&::-webkit-details-marker]:hidden">
-            <span className="label text-ivory">
-              Resumo do pedido <span className="text-mist group-open/sum:hidden">· ver</span>
+            <span className="label flex items-center gap-2.5 text-ivory">
+              <span
+                aria-hidden="true"
+                className="num text-copy leading-none text-gold transition-transform group-open/sum:rotate-45 motion-reduce:transition-none"
+              >
+                +
+              </span>
+              Resumo do pedido
             </span>
-            <span className="num text-title-2xs text-gold">{quote ? formatBRL(quote.pricing.totalCents) : "—"}</span>
+            <span className="num shrink-0 text-title-2xs text-gold">{quote ? formatBRL(quote.pricing.totalCents) : "—"}</span>
           </summary>
           <div className="border-t border-line">
             <OrderSummary quote={quote} loading={quoteState.status === "loading"} error={quoteState.error} bare />
@@ -553,7 +559,7 @@ function PayOption({
         <span className={cn("flex items-center gap-3", checked ? "text-gold" : "text-ivory")}>
           {icon}
           <span className="text-copy text-ivory">{title}</span>
-          {badge ? <span className="label border border-gold/50 px-1.5 py-0.5 text-2xs text-gold">{badge}</span> : null}
+          {badge ? <span className="eyebrow border border-gold/50 px-1.5 py-0.5 text-2xs text-gold">{badge}</span> : null}
         </span>
         <span
           aria-hidden="true"
@@ -637,7 +643,7 @@ function ContractSummary({ quote, paymentMethod }: { quote: CartQuote | null; pa
       </h3>
       <dl className="mt-4 border-t border-line text-meta">
         {rows.map((r) => (
-          <div key={r.label} className="grid gap-1 border-b border-line py-2.5 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-4">
+          <div key={r.label} className="grid gap-1 border-b border-line py-2.5 sm:grid-cols-[minmax(8rem,max-content)_minmax(0,1fr)] sm:gap-4">
             <dt className="label text-mist">{r.label}</dt>
             <dd className="text-ivory/90">{r.value}</dd>
           </div>
@@ -702,7 +708,7 @@ function OrderSummary({
               <span className="num absolute right-0 top-0 z-[2] bg-night/80 px-1 text-tiny text-paper">{l.quantity}×</span>
             </div>
             <div className="min-w-0 flex-1">
-              <p className="title-x truncate text-body">{l.name}</p>
+              <p className="title-x truncate text-name-xs">{l.name}</p>
               {l.variantName && l.variantName.toLowerCase() !== "padrão" ? <p className="truncate text-caption text-mist">{l.variantName}</p> : null}
               {l.issue ? <p className="text-caption text-danger">{l.issue === "out_of_stock" ? "Esgotado" : `Disponível: ${l.available}`}</p> : null}
             </div>

@@ -15,7 +15,7 @@ export default async function RootNotFound() {
         <div className="sheet-frame flex h-16 items-center">
           <Link href="/" aria-label="CF Relógios — início" className="flex items-center gap-2.5 text-ivory">
             <Monogram cut="small" decorative className="h-7 w-7" />
-            <Wordmark decorative className="h-[0.85rem] w-auto" />
+            <Wordmark decorative className="h-[0.92rem] w-auto" />
           </Link>
         </div>
       </header>

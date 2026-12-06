@@ -144,7 +144,7 @@ function CartLine({
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <Link href={`/relogios/${line.slug}`} onClick={onNavigate} className="title-x text-title-2xs hover:text-gold">
+            <Link href={`/relogios/${line.slug}`} onClick={onNavigate} className="title-x text-name hover:text-gold">
               {line.name}
             </Link>
             {showVariant ? <p className="mt-1 text-meta text-mist">{line.variantName}</p> : null}

@@ -90,7 +90,7 @@ export function ProductCard({
           )}
         </div>
         <div className="mt-4 flex flex-col gap-2.5">
-          <Heading className="title-x text-title-xs text-ivory transition-colors group-hover:text-gold sm:text-title-md">
+          <Heading className="title-x break-words text-name-xs text-ivory transition-colors group-hover:text-gold sm:text-name xl:text-name-md">
             {product.name}
           </Heading>
           <PriceBlock

@@ -85,7 +85,7 @@ export function CollectionRow({ collection: c, index }: { collection: Collection
         {String(index + 1).padStart(2, "0")}
       </span>
       <span className="min-w-0">
-        <span className="caps-x block text-lede leading-none break-words min-[400px]:text-title-sm text-ivory transition-transform duration-[520ms] ease-luxe group-hover:translate-x-2 motion-reduce:transform-none sm:text-headline-sm lg:text-headline-lg">
+        <span className="caps-x block text-copy leading-none break-words text-ivory transition-transform duration-[520ms] ease-luxe group-hover:translate-x-2 motion-reduce:transform-none md:text-title-md lg:text-headline-sm xl:text-headline-lg">
           {c.name}
         </span>
         <span className="eyebrow mt-2 block text-mist sm:hidden">{count(c.count)}</span>

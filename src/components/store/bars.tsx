@@ -33,7 +33,7 @@ export function StoreNotices({
             <span>
               <span className="text-gold">PIX −{formatBps(pixDiscountBps)}</span> nos produtos elegíveis
             </span>
-            <Link href="/pagamento" className="link-draw hidden text-ivory sm:inline">
+            <Link href="/pagamento" className="link-draw hidden shrink-0 whitespace-nowrap text-ivory sm:inline">
               Ver regras
             </Link>
           </p>

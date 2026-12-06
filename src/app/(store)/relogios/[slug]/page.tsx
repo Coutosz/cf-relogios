@@ -147,7 +147,7 @@ export default async function ProductPage({ params }: PageProps<"/relogios/[slug
                 {refs[0] ? <span>Ref. {refs[0]}</span> : null}
                 {product.category ? <span className="text-gold">{product.category.name}</span> : null}
               </p>
-              <h1 className="title-x mt-4 text-display-lg text-ivory">{product.name}</h1>
+              <h1 className="title-x mt-4 break-words text-name-lg text-ivory">{product.name}</h1>
               {product.shortDescription ? (
                 <p className="mt-4 max-w-md text-lede leading-relaxed text-ivory/80">{product.shortDescription}</p>
               ) : null}
@@ -162,7 +162,7 @@ export default async function ProductPage({ params }: PageProps<"/relogios/[slug
                 pixRule={pixRule}
               />
               <dl className="mt-8 text-meta">
-                <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-baseline gap-x-4 border-y border-line py-3">
+                <div className="grid grid-cols-[minmax(var(--label-col),max-content)_minmax(0,1fr)] items-baseline gap-x-4 border-y border-line py-3">
                   <dt className="label text-mist">Frete</dt>
                   <dd className="text-ivory/85">
                     Calculado pelo CEP na sacola, separado do preço.
@@ -174,11 +174,11 @@ export default async function ProductPage({ params }: PageProps<"/relogios/[slug
                     </Link>
                   </dd>
                 </div>
-                <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-baseline gap-x-4 border-b border-line py-3">
+                <div className="grid grid-cols-[minmax(var(--label-col),max-content)_minmax(0,1fr)] items-baseline gap-x-4 border-b border-line py-3">
                   <dt className="label text-mist">Pagamento</dt>
                   <dd className="text-ivory/85">No ambiente do provedor. Não recebemos os dados do cartão.</dd>
                 </div>
-                <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-baseline gap-x-4 border-b border-line py-3">
+                <div className="grid grid-cols-[minmax(var(--label-col),max-content)_minmax(0,1fr)] items-baseline gap-x-4 border-b border-line py-3">
                   <dt className="label text-mist">Desistência</dt>
                   <dd className="text-ivory/85">
                     7 dias após o recebimento (CDC, art. 49).{" "}
@@ -210,7 +210,7 @@ export default async function ProductPage({ params }: PageProps<"/relogios/[slug
             <dl className="reveal mt-6 border-t border-line-strong">
               {sheet.map((s) => (
                 <div key={s.label} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 border-b border-line py-3">
-                  <dt className="label text-mist">{s.label}</dt>
+                  <dt className="eyebrow pt-0.5 text-mist">{s.label}</dt>
                   <dd className="text-body text-ivory">{s.value}</dd>
                 </div>
               ))}

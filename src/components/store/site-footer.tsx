@@ -35,7 +35,7 @@ const COLUMNS = [
   },
 ] as const;
 
-const factRow = "grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline gap-x-3 border-b border-line py-2 first:border-t";
+const factRow = "grid grid-cols-[minmax(var(--label-col),max-content)_minmax(0,1fr)] items-baseline gap-x-3 border-b border-line py-2 first:border-t";
 
 /**
  * Supplier identification (Decreto 7.962/2013, art. 2º) — reused on /atendimento and /sobre.
@@ -70,7 +70,7 @@ export function SupplierDetails({ className, compact = false }: { className?: st
         <div
           key={r.label}
           className={
-            compact ? factRow : "grid gap-1 border-b border-line py-3 first:border-t sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4"
+            compact ? factRow : "grid gap-1 border-b border-line py-3 first:border-t sm:grid-cols-[minmax(10rem,max-content)_minmax(0,1fr)] sm:gap-4"
           }
         >
           <dt className="label text-mist">{r.label}</dt>
@@ -168,7 +168,7 @@ export function SiteFooter({
 
         {/* Row 3 — signature */}
         <div className="flex flex-col gap-5 border-t border-line py-8 sm:flex-row sm:items-center sm:justify-between">
-          <Wordmark decorative className="h-[0.7rem] w-auto text-ivory/80" />
+          <Wordmark decorative className="h-[0.8rem] w-auto text-ivory/80" />
           <p className="eyebrow flex flex-wrap gap-x-5 gap-y-1 text-mist">
             <span>
               © {year} {store.brandName}
