@@ -1,17 +1,16 @@
-import { getImageProps } from "next/image";
+import Image, { getImageProps } from "next/image";
 import Link from "next/link";
-import { LiveRing } from "@/components/brand/clock";
-import { CollectionRow, getCollectionsWithCovers } from "@/components/store/collections";
+import { CollectionFeature, getCollectionsWithCovers } from "@/components/store/collections";
 import { PageTransition } from "@/components/store/page-transition";
-import { ProductGrid } from "@/components/store/product-card";
-import { SectionHeading } from "@/components/store/section-heading";
+import { pixRuleText } from "@/components/store/pix-rule";
+import { ProductCard, ProductGrid } from "@/components/store/product-card";
+import { ProductRail } from "@/components/store/product-rail";
 import { TrustList } from "@/components/store/trust";
 import { ButtonLink } from "@/components/ui/button";
-import { FitWord } from "@/components/ui/fit-word";
 import { ArrowRightIcon } from "@/components/ui/icons";
 import { Magnetic } from "@/components/ui/magnetic";
-import { formatBRL } from "@/lib/money";
-import { getBestsellers, getFeaturedProducts, getProductBySlug, listProducts } from "@/server/catalog/queries";
+import { formatBps, formatBRL } from "@/lib/money";
+import { getBestsellers, getFeaturedProducts, getProductBySlug } from "@/server/catalog/queries";
 import { getStoreSettings } from "@/server/settings";
 import { getStorefrontConfig } from "@/server/storefront";
 
@@ -21,13 +20,7 @@ const HERO_SLUG = "ebano";
 function HeroImage() {
   // Art-directed LCP image: a single preload link would pick the wrong source, so the <img>
   // itself is eager and high priority (Next 16: `priority` is deprecated).
-  const common = {
-    alt: "",
-    sizes: "(min-width: 1440px) 1360px, 100vw",
-    quality: 82,
-    loading: "eager",
-    fetchPriority: "high",
-  } as const;
+  const common = { alt: "", sizes: "100vw", quality: 82, loading: "eager", fetchPriority: "high" } as const;
   const {
     props: { srcSet: desktop },
   } = getImageProps({ ...common, src: "/brand/hero-desktop.webp", width: 2400, height: 1200 });
@@ -43,151 +36,162 @@ function HeroImage() {
   );
 }
 
-const pad = (n: number) => String(n).padStart(2, "0");
+function SectionTitle({ id, title, href, cta }: { id: string; title: string; href?: string; cta?: string }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      <h2 id={id} className="caps-x text-display-md text-ivory">
+        {title}
+      </h2>
+      {href && cta ? (
+        <Link href={href} className="label link-draw inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-ivory hover:text-gold">
+          {cta} <ArrowRightIcon size={14} />
+        </Link>
+      ) : null}
+    </div>
+  );
+}
 
 export default async function HomePage() {
-  const [config, settings, featured, collections, all, hero] = await Promise.all([
+  const [config, settings, featured, collections, hero] = await Promise.all([
     getStorefrontConfig(),
     getStoreSettings(),
     getFeaturedProducts(8),
     getCollectionsWithCovers(),
-    listProducts({ pageSize: 1 }),
     getProductBySlug(HERO_SLUG),
   ]);
   const bestsellers = await getBestsellers(settings.bestsellerMinUnits, 4);
-  const heroRef = hero?.variants[0]?.sku;
-  const heroHasPix = hero ? hero.pixEligible && hero.pixPriceCents < hero.priceCents : false;
-  let section = 0;
-  const next = () => pad(++section);
 
-  const lede = (
-    <>
-      Preço no PIX e no cartão lado a lado, frete calculado pelo CEP e 7 dias para desistir depois de receber.
-    </>
-  );
+  // Campaign band: the dial close-up of a featured watch that is not already a collection tile.
+  const leads = new Set(collections.map((c) => c.leadSlug));
+  const bandPick = featured.find((p) => p.slug !== HERO_SLUG && !leads.has(p.slug)) ?? featured.find((p) => p.slug !== HERO_SLUG);
+  const band = bandPick ? await getProductBySlug(bandPick.slug) : null;
+  const bandImage = band?.images[2] ?? band?.images[0];
+  const pixLine = pixRuleText(settings);
+
+  const heroRef = hero?.variants[0]?.sku;
+  const heroInStock = hero ? hero.variants.some((v) => v.stock > 0) : false;
+  const heroHasPix = hero ? hero.pixEligible && hero.pixPriceCents < hero.priceCents : false;
 
   return (
     <PageTransition>
-      {/* ── Hero: index line, the word, the plate with a live minute ring over the watch ── */}
-      <section aria-labelledby="hero-title" className="sheet-frame [container-type:inline-size]">
-        <div className="eyebrow grid grid-cols-2 gap-x-4 gap-y-1 border-b border-line py-3 text-mist lg:grid-cols-12">
-          <p className="lg:col-span-3">
-            <span className="text-ivory">{pad(all.total)}</span> modelos
-          </p>
-          <p className="text-right lg:col-span-3 lg:text-left">
-            <span className="text-ivory">{pad(collections.length)}</span> coleções
-          </p>
-          <p className="hidden lg:col-span-3 lg:block">Frete calculado pelo CEP</p>
-          <p className="hidden text-right lg:col-span-3 lg:block">Fig. 01</p>
-        </div>
+      <h1 className="sr-only">CF Relógios — loja de relógios</h1>
 
-        <h1 id="hero-title" className="display-xl hero-word pt-3 pb-2 text-ivory sm:pt-4 sm:pb-3">
-          <span className="enter-mask">
-            <span className="enter-type">Relógios</span>
-          </span>
-        </h1>
-        <FitWord targetId="hero-title" />
-
-        <div className="halo">
-          <div className="plate plate-vignette enter-plate aspect-[3/4] md:aspect-[2/1]">
+      {/* ── Hero: the photograph edge to edge, the watch's name, price and two actions ── */}
+      <section aria-labelledby="hero-title" className="plate relative isolate overflow-hidden md:h-[min(86svh,54vw)] md:min-h-[34rem]">
+        <div className="relative aspect-[3/4] overflow-hidden md:absolute md:inset-0 md:aspect-auto">
+          <div className="hero-zoom absolute inset-0">
             <HeroImage />
-            {/* Minute ring centred on the watch dial (coordinates measured on the render). */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute top-[65.3%] left-[48.5%] z-[2] aspect-square w-[66%] -translate-x-1/2 -translate-y-1/2 text-paper/55 md:top-[48.3%] md:left-[61.2%] md:w-[33%]"
-            >
-              <LiveRing className="h-full w-full" />
-            </div>
-
-            <div className="absolute inset-0 z-[3] hidden flex-col justify-end p-8 md:flex lg:p-12">
-              <div className="flex items-end justify-between gap-10">
-                <div className="max-w-[24rem] enter-rise" style={{ ["--i" as string]: 3 }}>
-                  <p className="text-lede leading-relaxed text-paper/85">{lede}</p>
-                  <Magnetic className="mt-7">
-                    <ButtonLink href="/relogios" size="lg" icon={<ArrowRightIcon size={16} />}>
-                      Ver relógios
-                    </ButtonLink>
-                  </Magnetic>
-                </div>
-                {hero ? (
-                  <Link
-                    href={`/relogios/${hero.slug}`}
-                    className="group enter-fade hidden w-[15rem] shrink-0 border-t border-paper/30 pt-3 text-paper lg:block"
-                    style={{ ["--i" as string]: 5 }}
-                  >
-                    <span className="eyebrow flex justify-between text-paper/60">
-                      <span>Fig. 01</span>
-                      {heroRef ? <span>Ref. {heroRef}</span> : null}
-                    </span>
-                    <span className="title-x mt-2 flex items-center justify-between text-name-md">
-                      {hero.name}
-                      <ArrowRightIcon size={18} className="text-paper/60 transition-transform duration-[280ms] ease-precise group-hover:translate-x-1 group-hover:text-brass" />
-                    </span>
-                    <span className="num mt-1 block text-meta text-paper/75">
-                      {formatBRL(heroHasPix ? hero.pixPriceCents : hero.priceCents)}
-                      {heroHasPix ? " no PIX" : ""}
-                    </span>
-                    {hero.illustrativeImages ? <span className="eyebrow mt-2 block text-paper/50">Imagem ilustrativa</span> : null}
-                  </Link>
-                ) : null}
-              </div>
-            </div>
           </div>
+          <div aria-hidden="true" className="scrim-l absolute inset-0 hidden md:block" />
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0b0b0b] to-transparent md:hidden" />
         </div>
 
-        {/* Below md the copy sits under the plate. */}
-        <div className="border-b border-line pt-6 pb-10 md:hidden">
-          <p className="text-copy leading-relaxed text-ivory/85">{lede}</p>
-          <ButtonLink href="/relogios" size="lg" block className="mt-6" icon={<ArrowRightIcon size={16} />}>
-            Ver relógios
-          </ButtonLink>
+        <div className="sheet-frame relative z-[2] pt-2 pb-12 md:absolute md:inset-x-0 md:bottom-0 md:pb-16 lg:pb-20">
           {hero ? (
-            <Link href={`/relogios/${hero.slug}`} className="eyebrow mt-5 flex justify-between gap-3 text-mist">
-              <span>
-                Fig. 01 — <span className="text-ivory">{hero.name}</span>
-              </span>
-              {hero.illustrativeImages ? <span>Imagem ilustrativa</span> : null}
-            </Link>
-          ) : null}
+            <>
+              <p className="eyebrow enter-fade flex flex-wrap gap-x-3 text-paper/70">
+                {heroRef ? <span>Ref. {heroRef}</span> : null}
+                {hero.illustrativeImages ? <span>Imagem ilustrativa</span> : null}
+              </p>
+              <h2 id="hero-title" className="caps-x mt-7 text-display-xl text-paper md:mt-9">
+                <span className="enter-mask">
+                  <span className="enter-type">{hero.name}</span>
+                </span>
+              </h2>
+              <p className="num enter-fade mt-5 text-copy text-paper/90" style={{ ["--i" as string]: 3 }}>
+                {heroInStock ? (
+                  heroHasPix ? (
+                    <>
+                      {formatBRL(hero.pixPriceCents)} <span className="text-brass">no PIX</span>
+                      <span className="text-paper/55"> · {formatBRL(hero.priceCents)} no cartão</span>
+                    </>
+                  ) : (
+                    formatBRL(hero.priceCents)
+                  )
+                ) : (
+                  "Esgotado"
+                )}
+              </p>
+              <div className="enter-rise mt-8 flex flex-wrap gap-3" style={{ ["--i" as string]: 4 }}>
+                <Magnetic>
+                  <ButtonLink href={`/relogios/${hero.slug}`} size="lg" icon={<ArrowRightIcon size={16} />}>
+                    {heroInStock ? "Comprar" : "Ver detalhes"}
+                  </ButtonLink>
+                </Magnetic>
+                <ButtonLink href="/relogios" size="lg" variant="secondary">
+                  Ver todos
+                </ButtonLink>
+              </div>
+            </>
+          ) : (
+            <>
+              <h2 id="hero-title" className="caps-x text-display-xl text-paper">
+                Relógios
+              </h2>
+              <ButtonLink href="/relogios" size="lg" className="mt-8" icon={<ArrowRightIcon size={16} />}>
+                Ver relógios
+              </ButtonLink>
+            </>
+          )}
         </div>
       </section>
 
-      {/* ── 01 Coleção (featured products) ── */}
+      {/* ── Shelf of featured watches ── */}
       {featured.length ? (
-        <section aria-labelledby="destaques-title" className="sheet-frame mt-20 lg:mt-32">
-          <SectionHeading
-            id="destaques-title"
-            index={next()}
-            eyebrow="Seleção"
-            title="Em destaque"
-            action={
-              <Link href="/relogios" className="label link-draw inline-flex items-center gap-2 text-ivory hover:text-gold">
-                Ver todos os relógios <ArrowRightIcon size={14} />
-              </Link>
-            }
-          />
-          <ProductGrid products={featured.slice(0, featured.length >= 8 ? 8 : 4)} className="reveal mt-10" />
+        <ProductRail
+          id="destaques-title"
+          title="Em destaque"
+          label="Relógios em destaque"
+          className="mt-20 lg:mt-28"
+          action={
+            <Link href="/relogios" className="label link-draw inline-flex items-center gap-2 text-ivory hover:text-gold">
+              Ver todos <ArrowRightIcon size={14} />
+            </Link>
+          }
+        >
+          {featured.map((p, i) => (
+            <li key={p.id}>
+              <ProductCard
+                product={p}
+                eager={i < 2}
+                sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 30vw, (min-width: 640px) 44vw, 74vw"
+              />
+            </li>
+          ))}
+        </ProductRail>
+      ) : null}
+
+      {/* ── Campaign band: the PIX rule over a dial close-up (only while the discount is on) ── */}
+      {pixLine && bandImage ? (
+        <section aria-labelledby="pix-title" className="plate relative isolate mt-20 overflow-hidden lg:mt-28">
+          <div className="relative sm:aspect-[16/9] lg:aspect-[21/9]">
+            <div className="relative aspect-[4/3] sm:absolute sm:inset-0 sm:aspect-auto">
+              <Image src={bandImage.url} alt="" fill sizes="100vw" className="object-cover" />
+              <div aria-hidden="true" className="scrim-l absolute inset-0 max-sm:hidden" />
+              <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0b0b0b] to-transparent sm:hidden" />
+            </div>
+            <div className="sheet-frame relative flex flex-col pt-2 pb-12 sm:absolute sm:inset-0 sm:justify-center sm:py-0">
+              <p className="eyebrow text-paper/70">Pagamento</p>
+              <h2 id="pix-title" className="caps-x mt-3 text-display-lg text-paper">
+                −{formatBps(settings.pixDiscountBps)} no PIX
+              </h2>
+              <p className="mt-4 max-w-sm text-copy leading-relaxed text-paper/80">{pixLine}</p>
+              <ButtonLink href="/relogios" size="lg" className="mt-7 self-start" icon={<ArrowRightIcon size={16} />}>
+                Ver relógios
+              </ButtonLink>
+            </div>
+          </div>
         </section>
       ) : null}
 
-      {/* ── 02 Coleções (index table) ── */}
+      {/* ── Collections as big photo tiles ── */}
       {collections.length ? (
-        <section aria-labelledby="colecoes-title" className="sheet-frame mt-20 lg:mt-32">
-          <SectionHeading
-            id="colecoes-title"
-            index={next()}
-            eyebrow="Índice"
-            title="Coleções"
-            action={
-              <Link href="/colecoes" className="label link-draw inline-flex items-center gap-2 text-ivory hover:text-gold">
-                Todas as coleções <ArrowRightIcon size={14} />
-              </Link>
-            }
-          />
-          <ul className="mt-8 border-t border-line-strong">
-            {collections.map((c, i) => (
+        <section aria-labelledby="colecoes-title" className="sheet-frame mt-20 lg:mt-28">
+          <SectionTitle id="colecoes-title" title="Coleções" href="/colecoes" cta="Todas" />
+          <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+            {collections.map((c) => (
               <li key={c.slug} className="reveal">
-                <CollectionRow collection={c} index={i} />
+                <CollectionFeature collection={c} />
               </li>
             ))}
           </ul>
@@ -196,25 +200,15 @@ export default async function HomePage() {
 
       {/* ── Bestsellers: only from real paid orders (hidden until the configured minimum). ── */}
       {bestsellers.length ? (
-        <section aria-labelledby="mais-vendidos-title" className="sheet-frame mt-20 lg:mt-32">
-          <SectionHeading id="mais-vendidos-title" index={next()} eyebrow="Pedidos pagos" title="Mais vendidos" />
-          <ProductGrid products={bestsellers} morph={false} className="reveal mt-10" />
+        <section aria-labelledby="mais-vendidos-title" className="sheet-frame mt-20 lg:mt-28">
+          <SectionTitle id="mais-vendidos-title" title="Mais vendidos" />
+          <ProductGrid products={bestsellers} morph={false} numbered={false} className="reveal mt-8" />
         </section>
       ) : null}
 
-      {/* ── Como comprar (facts only) ── */}
-      <section aria-labelledby="como-comprar-title" className="sheet-frame mt-20 lg:mt-32">
-        <SectionHeading
-          id="como-comprar-title"
-          index={next()}
-          eyebrow="Compra"
-          title="Como comprar"
-          action={
-            <Link href="/sobre" className="label link-draw inline-flex items-center gap-2 text-ivory hover:text-gold">
-              Sobre a loja <ArrowRightIcon size={14} />
-            </Link>
-          }
-        />
+      {/* ── How buying works (facts only) ── */}
+      <section aria-labelledby="como-comprar-title" className="sheet-frame mt-20 mb-4 lg:mt-28">
+        <SectionTitle id="como-comprar-title" title="Como comprar" href="/sobre" cta="Sobre a loja" />
         <TrustList pixEnabled={config.pixEnabled} pixDiscountBps={config.pixDiscountBps} className="reveal mt-8" />
       </section>
     </PageTransition>

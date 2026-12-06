@@ -878,3 +878,61 @@ html.theme-switching header {
     scroll-behavior: auto !important;
   }
 }
+
+/* ── Retail layer of the home page: full-bleed hero, shelves, photo tiles ─────────────────── */
+@layer components {
+  /* Darkening at the foot of a photo, so capitals placed on it stay readable (AA on paper). */
+  .scrim-b {
+    background: linear-gradient(to top, rgb(0 0 0 / 0.8), rgb(0 0 0 / 0.2) 45%, transparent 72%);
+  }
+  .scrim-l {
+    background: linear-gradient(to right, rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.3) 45%, transparent 78%);
+  }
+  /* The hero photo settles from a slight push-in (once, on load). */
+  .hero-zoom {
+    animation: hero-zoom 1.8s var(--ease-luxe) both;
+  }
+  /* Horizontal shelf: one card ≈ 3/4 of a phone, 2 on tablet, 3–4 on desktop. */
+  .rail {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 74%;
+    gap: 0.75rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-bottom: 0.25rem;
+  }
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+  .rail > * {
+    scroll-snap-align: start;
+  }
+  @media (min-width: 640px) {
+    .rail {
+      grid-auto-columns: calc((100% - 1rem) / 2.2);
+      gap: 1rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .rail {
+      grid-auto-columns: calc((100% - 2rem) / 3);
+    }
+  }
+  @media (min-width: 1280px) {
+    .rail {
+      grid-auto-columns: calc((100% - 3rem) / 4);
+    }
+  }
+}
+
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.07);
+  }
+  to {
+    transform: none;
+  }
+}

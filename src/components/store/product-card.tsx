@@ -77,7 +77,11 @@ export function ProductCard({
     <article className="group relative">
       <Link href={`/relogios/${product.slug}`} className="block focus-visible:outline-offset-[10px]">
         <div className="eyebrow mb-3 flex items-baseline justify-between gap-3 text-mist">
-          <span aria-hidden="true" className="num text-gold">{index !== undefined ? String(index + 1).padStart(2, "0") : "—"}</span>
+          {index !== undefined ? (
+            <span aria-hidden="true" className="num text-gold">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+          ) : null}
           {product.category ? <span className="truncate">{product.category.name}</span> : null}
         </div>
         <div className="cropmarks">

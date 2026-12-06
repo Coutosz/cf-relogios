@@ -2,20 +2,27 @@ import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/components/ui/cn";
 import { ArrowRightIcon } from "@/components/ui/icons";
-import { listCategories, listProducts } from "@/server/catalog/queries";
+import { getProductBySlug, listCategories, listProducts } from "@/server/catalog/queries";
 
-/** Collection cover: the editorial cover when set, otherwise the first product photo of the collection. */
+/**
+ * Collection covers: the editorial cover when set, otherwise the first product photo of the
+ * collection. `detail` is the close-up used by the big home tiles: the editorial cover, else the
+ * lead watch's third photo (the dial macro of the render set), else the cover.
+ */
 export async function getCollectionsWithCovers() {
   const categories = await listCategories();
   return Promise.all(
     categories.map(async (c) => {
       const first = await listProducts({ category: c.slug, pageSize: 1 });
+      const lead = first.items[0];
       const cover = c.coverImage
         ? { url: c.coverImage, alt: c.name }
-        : first.items[0]?.image
-          ? { url: first.items[0].image.url, alt: first.items[0].image.alt }
+        : lead?.image
+          ? { url: lead.image.url, alt: lead.image.alt }
           : null;
-      return { slug: c.slug, name: c.name, description: c.description, cover, count: first.total };
+      const macro = !c.coverImage && lead ? (await getProductBySlug(lead.slug))?.images[2] : undefined;
+      const detail = macro ? { url: macro.url, alt: macro.alt } : cover;
+      return { slug: c.slug, name: c.name, description: c.description, cover, detail, leadSlug: lead?.slug ?? null, count: first.total };
     }),
   );
 }
@@ -63,6 +70,40 @@ export function CollectionTile({
         <ArrowRightIcon size={20} className="mt-6 text-mist transition-transform duration-[280ms] ease-precise group-hover:translate-x-1 group-hover:text-gold" />
         {c.description ? <p className="col-span-2 max-w-md text-body text-mist">{c.description}</p> : null}
       </div>
+    </Link>
+  );
+}
+
+/**
+ * Big photo tile (home page): the dial close-up fills the tile, the name sits on it in capitals,
+ * the photo eases in on hover. Always dark (`.plate`), whatever the theme.
+ */
+export function CollectionFeature({ collection: c, className }: { collection: Collection; className?: string }) {
+  return (
+    <Link
+      href={`/colecoes/${c.slug}`}
+      className={cn("group plate relative block aspect-[16/10] overflow-hidden focus-visible:outline-offset-4 sm:aspect-[3/4]", className)}
+    >
+      {c.detail ? (
+        <Image
+          src={c.detail.url}
+          alt=""
+          fill
+          sizes="(min-width: 1280px) 23vw, (min-width: 768px) 46vw, 92vw"
+          className="object-cover transition-transform duration-[1400ms] ease-luxe group-hover:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+        />
+      ) : null}
+      <span aria-hidden="true" className="scrim-b absolute inset-0" />
+      <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 lg:p-6">
+        <span className="min-w-0">
+          <span className="eyebrow block text-paper/70">{count(c.count)}</span>
+          <span className="caps-x mt-2 block text-display-sm break-words text-paper">{c.name}</span>
+        </span>
+        <ArrowRightIcon
+          size={20}
+          className="mb-1 shrink-0 text-paper/70 transition-transform duration-[280ms] ease-precise group-hover:translate-x-1 group-hover:text-brass"
+        />
+      </span>
     </Link>
   );
 }
